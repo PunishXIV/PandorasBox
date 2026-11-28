@@ -1,3 +1,4 @@
+using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Colors;
 using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility.Raii;
@@ -5,10 +6,13 @@ using Dalamud.Interface.Windowing;
 using Dalamud.Utility;
 using ECommons;
 using ECommons.DalamudServices;
+using ECommons.ExcelServices;
 using ECommons.ImGuiMethods;
-using Dalamud.Bindings.ImGui;
+using FFXIVClientStructs.FFXIV.Client.UI;
+using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using PandorasBox.Features;
 using PandorasBox.Features.ChatFeature;
+using PandorasBox.Features.UI;
 using PandorasBox.FeaturesSetup;
 using PandorasBox.IPC;
 using PunishLib.ImGuiMethods;
@@ -33,6 +37,10 @@ internal class MainWindow : Window {
         };
         Flags = ImGuiWindowFlags.NoScrollbar;
         RespectCloseHotkey = false;
+
+#if DEBUG
+        IsOpen = true;
+#endif
     }
 
     public static void Dispose() {
@@ -140,6 +148,10 @@ internal class MainWindow : Window {
                     foreach (var window in Enum.GetValues(typeof(OpenWindow))) {
                         if ((OpenWindow)window == OpenWindow.None) continue;
 
+#if !DEBUG
+                        if ((OpenWindow)window == OpenWindow.Debug) continue;
+#endif
+
                         if (ImGui.Selectable($"{window}", OpenWindow == (OpenWindow)window)) {
                             OpenWindow = (OpenWindow)window;
                         }
@@ -212,6 +224,9 @@ internal class MainWindow : Window {
                             case OpenWindow.About:
                                 AboutTab.Draw("Pandora's Box");
                                 break;
+                            case OpenWindow.Debug:
+                                DebugTabDraw();
+                                break;
                         }
                     }
                 }
@@ -222,6 +237,31 @@ internal class MainWindow : Window {
                 ImGui.EndTable();
             }
             ImGui.EndTable();
+        }
+    }
+
+    private unsafe void DebugTabDraw() {
+        try {
+            AgentContentsMvp* agent = (AgentContentsMvp*)UIModule.Instance()->GetAgentModule()->GetAgentByInternalId(AgentId.ContentsMvp);
+            if (agent == null) {
+                ImGui.Text("AgentContentsMvp is null");
+                return;
+            }
+
+            ImGui.Text($"{agent->CandidateCount} candidates found");
+
+            if (agent->Candidates == null) {
+                ImGui.Text("Candidates is null");
+                return;
+            }
+
+            for (var i = 0; i < agent->CandidateCount; i++) {
+                var com = agent->Candidates[i];
+                ImGui.Text($"ID: {com.ContentId} | Name: {com.Name.ToString()} | Job: {(Job)com.ClassJobId} | InParty: {com.IsInParty} | Selectable: {com.IsSelectable}");
+            }
+        }
+        catch (Exception ex) {
+            ImGui.Text($"Error: {ex}");
         }
     }
 
@@ -319,5 +359,6 @@ public enum OpenWindow {
     Chat,
     Other,
     Commands,
-    About
+    About,
+    Debug,
 }

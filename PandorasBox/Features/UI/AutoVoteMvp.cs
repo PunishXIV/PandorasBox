@@ -1,20 +1,26 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Game.Addon.Lifecycle;
 using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
+using Dalamud.Game.ClientState.Objects.SubKinds;
+using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Game.ClientState.Party;
 using Dalamud.Game.Text.SeStringHandling;
 using Dalamud.Game.Text.SeStringHandling.Payloads;
 using ECommons;
 using ECommons.DalamudServices;
+using ECommons.GameFunctions;
 using ECommons.GameHelpers;
 using FFXIVClientStructs.FFXIV.Client.Game;
+using FFXIVClientStructs.FFXIV.Client.System.String;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
+using FFXIVClientStructs.FFXIV.Client.UI.Info;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using PandorasBox.FeaturesSetup;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.InteropServices;
 
 namespace PandorasBox.Features.UI;
 
@@ -24,7 +30,6 @@ public class AutoVoteMvp : Feature {
     public override FeatureType FeatureType => FeatureType.UI;
 
     public override bool UseAutoConfig => false;
-    private List<string> PremadePartyID { get; set; } = [];
     private List<uint> DeadPlayers { get; set; } = [];
     private Dictionary<uint, int> DeathTracker { get; set; } = [];
 
@@ -39,38 +44,16 @@ public class AutoVoteMvp : Feature {
     public Configs Config { get; private set; } = null!;
 
     public override unsafe void Enable() {
-        if (GameMain.Instance()->CurrentContentFinderConditionId != 0) {
-            var payload = PandoraPayload.Payloads.ToList();
-            payload.Add(new TextPayload(" [Auto-Commendation] Please note as this feature was enabled mid-duty, it may not operate correctly if you have queued into the duty with other players in your party before joining."));
-            Svc.Chat.Print(new SeString(payload));
-        }
         Config = LoadConfig<Configs>() ?? new Configs();
         Svc.Framework.Update += FrameworkUpdate;
         Svc.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, "BannerMIP", OnBannerSetup);
-        Svc.Condition.ConditionChange += UpdatePartyCache;
         base.Enable();
-    }
-
-    private void UpdatePartyCache(Dalamud.Game.ClientState.Conditions.ConditionFlag flag, bool value) {
-        if (Svc.Condition.Any()) {
-            if (flag == Dalamud.Game.ClientState.Conditions.ConditionFlag.WaitingForDuty && value) {
-                foreach (var partyMember in Svc.Party) {
-                    Svc.Log.Debug($"Adding {partyMember.Name.GetText()} {partyMember.EntityId} to premade list");
-                    PremadePartyID.Add(partyMember.Name.GetText());
-                }
-            }
-
-            if (flag == Dalamud.Game.ClientState.Conditions.ConditionFlag.BoundByDuty && !value) {
-                PremadePartyID.Clear();
-            }
-        }
     }
 
     public override void Disable() {
         SaveConfig(Config);
         Svc.Framework.Update -= FrameworkUpdate;
         Svc.AddonLifecycle.UnregisterListener(OnBannerSetup);
-        Svc.Condition.ConditionChange -= UpdatePartyCache;
         base.Disable();
     }
 
@@ -117,28 +100,30 @@ public class AutoVoteMvp : Feature {
     }
 
     private unsafe int ChoosePlayer(AtkUnitBase* bannerWindow) {
-        var hud = UIModule.Instance()->GetAgentModule()->GetAgentHUD();
-        if (hud == null) throw new Exception("HUD is empty!");
+        var agentList = GetCandidatesFromAgent().ToList();
+        List<IPlayerCharacter> list = [];
 
-        var list = Svc.Party.Where(i => i.EntityId != Svc.Objects.LocalPlayer?.GameObjectId && i.GameObject != null && !PremadePartyID.Any(y => y == i.Name.TextValue))
-                .Select(PartyMember => (Math.Max(0, GetPartySlotIndex(PartyMember.EntityId, hud) - 1), PartyMember))
-                .ToList();
+        foreach (var obj in Svc.Objects.OfType<IPlayerCharacter>()) {
+            if (obj.Struct()->ContentId == 0) continue;
+            if (agentList.Any(x => x != 0 && x == obj.Struct()->ContentId))
+                list.Add(obj);
+        }
 
         if (!list.Any()) return -1;
 
         if (Config.ExcludeDeaths) {
             foreach (var deadPlayers in DeathTracker) {
                 if (deadPlayers.Value >= Config.HowManyDeaths) {
-                    list.RemoveAll(x => x.PartyMember.EntityId == deadPlayers.Key);
+                    list.RemoveAll(x => x.EntityId == deadPlayers.Key);
                 }
             }
         }
 
-        var tanks = list.Where(i => i.PartyMember.ClassJob.Value.Role == 1);
-        var healer = list.Where(i => i.PartyMember.ClassJob.Value.Role == 4);
-        var dps = list.Where(i => i.PartyMember.ClassJob.Value.Role is 2 or 3);
+        var tanks = list.Where(i => i.ClassJob.Value.Role == 1);
+        var healer = list.Where(i => i.ClassJob.Value.Role == 4);
+        var dps = list.Where(i => i.ClassJob.Value.Role is 2 or 3);
 
-        (int index, IPartyMember member) voteTarget = new();
+        IPlayerCharacter voteTarget = null;
         switch (Config.Priority) {
             //tank
             case 0:
@@ -164,34 +149,57 @@ public class AutoVoteMvp : Feature {
                 break;
         }
 
-        if (voteTarget.member == null) return -1;
+        if (voteTarget == null) return -1;
 
-        for (int i = 22; i <= 22 + 7; i++) {
-            if (bannerWindow->AtkValues[i].Type != AtkValueType.String) continue;
-            var name = bannerWindow->AtkValues[i].String.ToString();
-            if (name == voteTarget.member.Name.TextValue) {
-                if (!Config.HideChat) {
-                    var payload = PandoraPayload.Payloads.ToList();
-                    payload.AddRange(
-                    [
-                        new TextPayload("Commend given to "),
-                        voteTarget.member.ClassJob.Value!.Role switch
-                        {
-                            1 => new IconPayload(BitmapFontIcon.Tank),
-                            4 => new IconPayload(BitmapFontIcon.Healer),
-                            _ => new IconPayload(BitmapFontIcon.DPS),
-                        },
-                        new PlayerPayload(voteTarget.member.Name.TextValue, voteTarget.member.World.Value.RowId),
-                    ]);
-                    Svc.Chat.Print(new SeString(payload));
-                }
+        var indexInAgent = agentList.IndexOf(voteTarget.Struct()->ContentId);
+        Svc.Log.Debug($"Voting for {voteTarget.Name.TextValue} at index {indexInAgent}");
 
-                Svc.Log.Debug($"Commed {name} at index {i}, {bannerWindow->AtkValues[i - 14].UInt}");
-                return (int)bannerWindow->AtkValues[i - 14].UInt;
-            }
+        return indexInAgent;
+
+        //for (int i = 22; i <= 22 + 7; i++) {
+        //    if (bannerWindow->AtkValues[i].Type != AtkValueType.String) continue;
+        //    var name = bannerWindow->AtkValues[i].String.ToString();
+        //    if (name == voteTarget.Name.TextValue) {
+        //        if (!Config.HideChat) {
+        //            var payload = PandoraPayload.Payloads.ToList();
+        //            payload.AddRange(
+        //            [
+        //                new TextPayload("Commend given to "),
+        //                voteTarget.ClassJob.Value!.Role switch
+        //                {
+        //                    1 => new IconPayload(BitmapFontIcon.Tank),
+        //                    4 => new IconPayload(BitmapFontIcon.Healer),
+        //                    _ => new IconPayload(BitmapFontIcon.DPS),
+        //                },
+        //                new PlayerPayload(voteTarget.Name.TextValue, voteTarget.HomeWorld.Value.RowId),
+        //            ]);
+        //            Svc.Chat.Print(new SeString(payload));
+        //        }
+
+                
+        //        Svc.Log.Debug($"Commed {name} at index {i} | {bannerWindow->AtkValues[i - 14].UInt} | {indexInAgent}");
+        //        return (int)bannerWindow->AtkValues[i - 14].UInt;
+        //    }
+        //}
+
+        //return -1;
+    }
+
+    private unsafe List<ulong> GetCandidatesFromAgent() {
+        AgentContentsMvp* agent = (AgentContentsMvp*)UIModule.Instance()->GetAgentModule()->GetAgentByInternalId(AgentId.ContentsMvp);
+        if (agent == null || agent->Candidates == null) return [];
+        var candidates = new List<ulong>();
+        var infoProxy = InfoProxyPartyMember.Instance()->CharDataSpan.ToArray();
+        for (var i = 0; i < agent->CandidateCount; i++) {
+            var com = agent->Candidates[i];
+            if (com.ContentId == 0) continue;
+            if (!com.IsSelectable) continue;
+            if (!com.IsInParty) continue;
+            InfoProxyCommonList.CharacterData? partyMember = infoProxy.Any(x => x.ContentId == com.ContentId) ? infoProxy.First(x => x.ContentId == com.ContentId) : null;
+            if (partyMember == null) continue;
+            candidates.Add(partyMember?.ContentId ?? 0);
         }
-
-        return -1;
+        return candidates;
     }
 
     private static unsafe int GetPartySlotIndex(uint GameObjectId, AgentHUD* hud) {
@@ -252,4 +260,20 @@ public class AutoVoteMvp : Feature {
         if (hasChanged)
             SaveConfig(Config);
     };
+}
+
+[StructLayout(LayoutKind.Explicit, Size = 0x38)]
+public unsafe partial struct AgentContentsMvp {
+    [FieldOffset(0x28)] public CommendationCandidate* Candidates;
+    [FieldOffset(0x30)] public uint CandidateCount;
+}
+
+/// <summary>A candidate snapshot shared by the list and portrait commendation agents.</summary>
+[StructLayout(LayoutKind.Explicit, Size = 0x78)]
+public struct CommendationCandidate {
+    [FieldOffset(0x00)] public Utf8String Name;
+    [FieldOffset(0x68)] public ulong ContentId;
+    [FieldOffset(0x70)] public uint ClassJobId;
+    [FieldOffset(0x74)] public bool IsInParty;
+    [FieldOffset(0x75)] public bool IsSelectable;
 }

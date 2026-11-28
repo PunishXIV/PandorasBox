@@ -35,7 +35,7 @@ internal class AfkDummyReset : Feature {
                     TaskManager.Abort();
                 }
 
-                var delay = Config.InactivityTimer * 1000 + Svc.Data.GetExcelSheet<Lumina.Excel.Sheets.Action>().GetRow(actionManager->GetAdjustedActionId(actionId)).Cast100ms * 100;
+                var delay = Svc.Data.GetExcelSheet<Lumina.Excel.Sheets.Action>().TryGetRow(actionManager->GetAdjustedActionId(actionId), out var act) ? Config.InactivityTimer * 1000 + act.Cast100ms * 100 : Config.InactivityTimer * 1000;
                 TaskManager.EnqueueDelay(delay);
                 TaskManager.Enqueue(() => { Chat.SendMessage("/presetenmity"); });
             }
