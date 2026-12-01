@@ -1,4 +1,5 @@
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface;
 using Dalamud.Interface.Colors;
 using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility.Raii;
@@ -26,16 +27,21 @@ using ThreadLoadImageHandler = ECommons.ImGuiMethods.ThreadLoadImageHandler;
 namespace PandorasBox.UI;
 
 internal class MainWindow : Window {
-    public OpenWindow OpenWindow { get; private set; } = OpenWindow.None;
+    public OpenWindow OpenWindow { get; private set; } = OpenWindow.Actions;
 
-    public bool ThemePushed = false;
+    /// <summary>Jumps to a tab, optionally filling the search box (clearing the Enabled-only filter).</summary>
+    public void GoTo(OpenWindow tab, string search = "") {
+        OpenWindow = tab;
+        searchString = search;
+        enabledOnly = false;
+    }
 
     public MainWindow() : base($"{P.Name} {P.GetType().Assembly.GetName().Version}###PandorasBox") {
         SizeConstraints = new WindowSizeConstraints {
             MinimumSize = new Vector2(375, 330),
             MaximumSize = new Vector2(float.MaxValue, float.MaxValue)
         };
-        Flags = ImGuiWindowFlags.NoScrollbar;
+        Flags = ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse;
         RespectCloseHotkey = false;
 
 #if DEBUG
@@ -44,84 +50,114 @@ internal class MainWindow : Window {
     }
 
     public static void Dispose() {
+        AccentLogo.Dispose();
 
     }
 
+    private Theme.Scope? themeScope;
+
     public override void PreDraw() {
-        if (!Config.DisabledTheme && !ThemePushed) {
-            ImGui.PushStyleColor(ImGuiCol.Text, new Vector4(1, 1, 1, 1));
-            ImGui.PushStyleColor(ImGuiCol.TextDisabled, new Vector4(0.5f, 0.5f, 0.5f, 1));
-            ImGui.PushStyleColor(ImGuiCol.WindowBg, new Vector4(0.03f, 0.17f, 0.04f, 0.94f));
-            ImGui.PushStyleColor(ImGuiCol.ChildBg, new Vector4(0, 0, 0, 0));
-            ImGui.PushStyleColor(ImGuiCol.PopupBg, new Vector4(0.08f, 0.08f, 0.08f, 0.94f));
-            ImGui.PushStyleColor(ImGuiCol.Border, new Vector4(0.38f, 1, 0, 0.5f));
-            ImGui.PushStyleColor(ImGuiCol.BorderShadow, new Vector4(0.01f, 0.13f, 0, 0.63f));
-            ImGui.PushStyleColor(ImGuiCol.FrameBg, new Vector4(0.17f, 0.48f, 0.16f, 0.54f));
-            ImGui.PushStyleColor(ImGuiCol.FrameBgHovered, new Vector4(0.26f, 0.98f, 0.32f, 0.4f));
-            ImGui.PushStyleColor(ImGuiCol.FrameBgActive, new Vector4(0.26f, 0.98f, 0.17f, 0.67f));
-            ImGui.PushStyleColor(ImGuiCol.TitleBg, new Vector4(0.01f, 0.07f, 0.01f, 1f));
-            ImGui.PushStyleColor(ImGuiCol.TitleBgActive, new Vector4(0, 0.56f, 0.09f, 0.51f));
-            ImGui.PushStyleColor(ImGuiCol.TitleBgCollapsed, new Vector4(0, 0.56f, 0.09f, 0.51f));
-            ImGui.PushStyleColor(ImGuiCol.MenuBarBg, new Vector4(0, 0.29f, 0.68f, 1));
-            ImGui.PushStyleColor(ImGuiCol.ScrollbarBg, new Vector4(0, 0.15f, 0, 0.53f));
-            ImGui.PushStyleColor(ImGuiCol.ScrollbarGrab, new Vector4(0.1f, 0.41f, 0.06f, 1));
-            ImGui.PushStyleColor(ImGuiCol.ScrollbarGrabHovered, new Vector4(0, 0.66f, 0.04f, 1));
-            ImGui.PushStyleColor(ImGuiCol.ScrollbarGrabActive, new Vector4(0.04f, 0.87f, 0, 1f));
-            ImGui.PushStyleColor(ImGuiCol.CheckMark, new Vector4(0.26f, 0.98f, 0.4f, 1f));
-            ImGui.PushStyleColor(ImGuiCol.SliderGrab, new Vector4(0.21f, 0.61f, 0f, 1f));
-            ImGui.PushStyleColor(ImGuiCol.SliderGrabActive, new Vector4(0.36f, 0.87f, .22f, 1));
-            ImGui.PushStyleColor(ImGuiCol.Button, new Vector4(0, 0.6f, 0.05f, 0.4f));
-            ImGui.PushStyleColor(ImGuiCol.ButtonHovered, new Vector4(.2f, 78f, .32f, 1));
-            ImGui.PushStyleColor(ImGuiCol.ButtonActive, new Vector4(0, .57f, .07f, 1));
-            ImGui.PushStyleColor(ImGuiCol.Header, new Vector4(.12f, .82f, .28f, .31f));
-            ImGui.PushStyleColor(ImGuiCol.HeaderHovered, new Vector4(0, 0.74f, .11f, .8f));
-            ImGui.PushStyleColor(ImGuiCol.HeaderActive, new Vector4(.09f, .69f, .04f, 1));
-            ImGui.PushStyleColor(ImGuiCol.Separator, new Vector4(0.09f, 0.67f, 0.01f, 0.50f));
-            ImGui.PushStyleColor(ImGuiCol.SeparatorHovered, new Vector4(0.32f, 0.75f, 0.10f, 0.78f));
-            ImGui.PushStyleColor(ImGuiCol.SeparatorActive, new Vector4(0.10f, 0.75f, 0.11f, 1.00f));
-            ImGui.PushStyleColor(ImGuiCol.ResizeGrip, new Vector4(0.32f, 0.98f, 0.26f, 0.20f));
-            ImGui.PushStyleColor(ImGuiCol.ResizeGripHovered, new Vector4(0.26f, 0.98f, 0.28f, 0.67f));
-            ImGui.PushStyleColor(ImGuiCol.ResizeGripActive, new Vector4(0.22f, 0.69f, 0.06f, 0.95f));
-            ImGui.PushStyleColor(ImGuiCol.Tab, new Vector4(0.18f, 0.58f, 0.18f, 0.86f));
-            ImGui.PushStyleColor(ImGuiCol.TabHovered, new Vector4(0.26f, 0.98f, 0.28f, 0.80f));
-            ImGui.PushStyleColor(ImGuiCol.TabActive, new Vector4(0.20f, 0.68f, 0.24f, 1.00f));
-            ImGui.PushStyleColor(ImGuiCol.TabUnfocused, new Vector4(0.07f, 0.15f, 0.08f, 0.97f));
-            ImGui.PushStyleColor(ImGuiCol.TabUnfocusedActive, new Vector4(0.14f, 0.42f, 0.19f, 1.00f));
-            ImGui.PushStyleColor(ImGuiCol.PlotLines, new Vector4(0.61f, 0.61f, 0.61f, 1.00f));
-            ImGui.PushStyleColor(ImGuiCol.PlotHistogramHovered, new Vector4(1.00f, 0.43f, 0.35f, 1.00f));
-            ImGui.PushStyleColor(ImGuiCol.PlotHistogram, new Vector4(0.90f, 0.70f, 0.00f, 1.00f));
-            ImGui.PushStyleColor(ImGuiCol.PlotHistogramHovered, new Vector4(1.00f, 0.60f, 0.00f, 1.00f));
-            ImGui.PushStyleColor(ImGuiCol.TableHeaderBg, new Vector4(0.19f, 0.19f, 0.20f, 1.00f));
-            ImGui.PushStyleColor(ImGuiCol.TableBorderStrong, new Vector4(0.31f, 0.31f, 0.35f, 1.00f));
-            ImGui.PushStyleColor(ImGuiCol.TableBorderLight, new Vector4(0.23f, 0.23f, 0.25f, 1.00f));
-            ImGui.PushStyleColor(ImGuiCol.TableRowBg, new Vector4(0.00f, 0.00f, 0.00f, 0.00f));
-            ImGui.PushStyleColor(ImGuiCol.TableRowBgAlt, new Vector4(1.00f, 1.00f, 1.00f, 0.06f));
-            ImGui.PushStyleColor(ImGuiCol.TextSelectedBg, new Vector4(0.00f, 0.89f, 0.20f, 0.35f));
-            ImGui.PushStyleColor(ImGuiCol.DragDropTarget, new Vector4(1.00f, 1.00f, 0.00f, 0.90f));
-            ImGui.PushStyleColor(ImGuiCol.NavHighlight, new Vector4(0.26f, 0.98f, 0.35f, 1.00f));
-            ImGui.PushStyleColor(ImGuiCol.NavWindowingHighlight, new Vector4(1.00f, 1.00f, 1.00f, 0.70f));
-            ImGui.PushStyleColor(ImGuiCol.NavWindowingDimBg, new Vector4(0.80f, 0.80f, 0.80f, 0.20f));
-            ImGui.PushStyleColor(ImGuiCol.ModalWindowDimBg, new Vector4(0.80f, 0.80f, 0.80f, 0.35f));
-
-            ThemePushed = true;
-
-        }
+        if (themeScope == null)
+            themeScope = Theme.Apply();
         base.PreDraw();
     }
 
     public override void PostDraw() {
-        if (ThemePushed) {
-            ImGui.PopStyleColor(52);
-            ThemePushed = false;
-        }
+        themeScope?.Dispose();
+        themeScope = null;
         base.PostDraw();
     }
 
+    private static void DrawAccentSwatches() {
+        var size = Theme.Px(14f);
+        var gap = Theme.Px(Theme.Space.Xs);
+        var total = Theme.AccentPresets.Length * size + (Theme.AccentPresets.Length - 1) * gap;
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + MathF.Max(0f, (ImGui.GetContentRegionAvail().X - total) / 2f));
+        var dl = ImGui.GetWindowDrawList();
+        for (var i = 0; i < Theme.AccentPresets.Length; i++) {
+            var colour = Theme.AccentPresets[i];
+            var pos = ImGui.GetCursorScreenPos();
+            if (ImGui.InvisibleButton($"###accent{i}", new Vector2(size, size))) {
+                Config.AccentColor = colour;
+                Config.Save();
+            }
+            var selected = Config.AccentColor == colour;
+            var c = ImGui.IsItemHovered() ? Vector4.Lerp(colour, Vector4.One, 0.17f) : colour;
+            dl.AddCircleFilled(pos + new Vector2(size / 2f), size / 2f, Theme.U32(c));
+            if (selected)
+                dl.AddCircle(pos + new Vector2(size / 2f), size / 2f + Theme.Px(2f), Theme.U32(Theme.Text), 0, Theme.Px(1.5f));
+            if (i < Theme.AccentPresets.Length - 1) ImGui.SameLine(0, gap);
+        }
+        ImGui.Spacing();
+    }
+
     private string searchString = string.Empty;
-    private readonly List<BaseFeature> filteredFeatures = [];
+    private static FontAwesomeIcon IconFor(OpenWindow tab) => tab switch {
+        OpenWindow.Actions => FontAwesomeIcon.Bolt,
+        OpenWindow.UI => FontAwesomeIcon.WindowMaximize,
+        OpenWindow.Targets => FontAwesomeIcon.Crosshairs,
+        OpenWindow.Chat => FontAwesomeIcon.Comments,
+        OpenWindow.Other => FontAwesomeIcon.Cubes,
+        OpenWindow.Commands => FontAwesomeIcon.Terminal,
+        OpenWindow.About => FontAwesomeIcon.InfoCircle,
+        OpenWindow.Debug => FontAwesomeIcon.Bug,
+        _ => FontAwesomeIcon.Circle,
+    };
+
+    private bool enabledOnly;
     private bool hornybonk;
 
+    private bool Matches(BaseFeature feature) =>
+        feature.Description.Contains(searchString, StringComparison.CurrentCultureIgnoreCase) ||
+        feature.Name.Contains(searchString, StringComparison.CurrentCultureIgnoreCase);
+
+    private BaseFeature[] Filter(IEnumerable<BaseFeature> features) =>
+        [.. enabledOnly ? features.Where(x => x.Enabled) : features];
+
+    /// <summary>Search box with a hint, plus an "Enabled only" filter chip.</summary>
+    private void DrawTopBar(bool showEnabledChip = true) {
+        var chipWidth = showEnabledChip ? ImGui.CalcTextSize("Enabled only").X + Theme.Px(Theme.Space.Md) * 2f : 0f;
+        var gap = Theme.Px(Theme.Space.Sm);
+        var width = MathF.Max(Theme.Px(80f), ImGui.GetContentRegionAvail().X - chipWidth - gap - ImGui.GetStyle().ScrollbarSize);
+
+        if (Widgets.SearchBox("###FeatureSearch", "Search features... (Ctrl+F)", ref searchString, width, 500)) {
+            if (searchString.Equals("ERP", StringComparison.CurrentCultureIgnoreCase) && !hornybonk) {
+                hornybonk = true;
+                Util.OpenLink("https://www.youtube.com/watch?v=oO-gc3Lh-oI");
+            }
+            else {
+                hornybonk = false;
+            }
+        }
+        if (showEnabledChip) {
+            ImGui.SameLine(0, gap);
+            if (Widgets.Chip("###EnabledOnly", "Enabled only", enabledOnly))
+                enabledOnly = !enabledOnly;
+        }
+
+        ImGui.Spacing();
+    }
+
     public override void Draw() {
+        // Accent gradient line along the bottom edge of the title bar
+        {
+            var winPos = ImGui.GetWindowPos();
+            var winSize = ImGui.GetWindowSize();
+            var draw = ImGui.GetWindowDrawList();
+            draw.PushClipRect(winPos, winPos + winSize, false);
+            var y = winPos.Y + ImGui.GetFrameHeight();
+            var from = Theme.U32(Theme.AccentFrom);
+            var to = Theme.U32(Theme.AccentTo);
+            draw.AddRectFilledMultiColor(new Vector2(winPos.X, y), new Vector2(winPos.X + winSize.X, y + Theme.Px(2f)), from, to, to, from);
+            draw.PopClipRect();
+        }
+
+        // Shortcuts: Ctrl+K opens the palette, Ctrl+F focuses the search box
+        if (ImGui.IsWindowFocused(ImGuiFocusedFlags.RootAndChildWindows) && ImGui.GetIO().KeyCtrl) {
+            if (ImGui.IsKeyPressed(ImGuiKey.K, false)) CommandPalette.Open();
+            else if (ImGui.IsKeyPressed(ImGuiKey.F, false)) Widgets.RequestSearchFocus();
+        }
+
         var region = ImGui.GetContentRegionAvail();
         var itemSpacing = ImGui.GetStyle().ItemSpacing;
 
@@ -135,15 +171,15 @@ internal class MainWindow : Window {
                 var regionSize = ImGui.GetContentRegionAvail();
                 ImGui.PushStyleVar(ImGuiStyleVar.SelectableTextAlign, new Vector2(0.5f, 0.5f));
                 if (ImGui.BeginChild($"###PandoraLeft", regionSize with { Y = topLeftSideHeight }, false, ImGuiWindowFlags.NoDecoration)) {
-                    var imagePath = Config.DisabledTheme ? Path.Combine(Svc.PluginInterface.AssemblyLocation.DirectoryName!, "pandora.png") : Path.Combine(Svc.PluginInterface.AssemblyLocation.DirectoryName!, "pandora_g.png");
+                    var imagePath = Path.Combine(Svc.PluginInterface.AssemblyLocation.DirectoryName!, "pandora.png");
 
                     if (ThreadLoadImageHandler.TryGetTextureWrap(imagePath, out var logo)) {
-                        ImGuiEx.LineCentered("###Logo", () => { ImGui.Image(logo.Handle, new(125f.Scale(), 125f.Scale())); });
+                        ImGuiEx.LineCentered("###Logo", () => { ImGui.Image(AccentLogo.Get(logo).Handle, new(125f.Scale(), 125f.Scale())); });
 
                     }
 
                     ImGui.Spacing();
-                    ImGui.Separator();
+                    Theme.GradientDivider();
 
                     foreach (var window in Enum.GetValues(typeof(OpenWindow))) {
                         if ((OpenWindow)window == OpenWindow.None) continue;
@@ -152,79 +188,65 @@ internal class MainWindow : Window {
                         if ((OpenWindow)window == OpenWindow.Debug) continue;
 #endif
 
-                        if (ImGui.Selectable($"{window}", OpenWindow == (OpenWindow)window)) {
+                        if (Widgets.NavItem($"###nav{window}", IconFor((OpenWindow)window), $"{window}", OpenWindow == (OpenWindow)window, ImGui.GetContentRegionAvail().X)) {
                             OpenWindow = (OpenWindow)window;
                         }
                     }
 
+                    Widgets.DrawNavIndicator();
+
                     ImGui.Spacing();
-                    if (Config.DisabledTheme) {
-                        if (ImGui.Selectable("Enable Theme", false)) {
-                            Config.DisabledTheme = false;
-                            Config.Save();
-                        }
-                    }
-                    else {
-                        if (ImGui.Selectable("Disable Theme", false)) {
-                            Config.DisabledTheme = true;
-                            Config.Save();
-                        }
-                    }
-
-                    ImGui.SetCursorPosY(ImGui.GetContentRegionMax().Y - 45f);
-                    ImGuiEx.LineCentered("###Search", () => { ImGui.Text($"Search"); ImGuiComponents.HelpMarker("Searches feature names and descriptions for a given word or phrase."); });
-                    ImGuiEx.SetNextItemFullWidth();
-                    if (ImGui.InputText("###FeatureSearch", ref searchString, 500)) {
-                        if (searchString.Equals("ERP", StringComparison.CurrentCultureIgnoreCase) && !hornybonk) {
-                            hornybonk = true;
-                            Util.OpenLink("https://www.youtube.com/watch?v=oO-gc3Lh-oI");
-                        }
-                        else {
-                            hornybonk = false;
-                        }
-                        filteredFeatures.Clear();
-                        if (searchString.Length > 0) {
-                            foreach (var feature in P.Features) {
-                                if (feature.FeatureType == FeatureType.Commands) continue;
-
-                                if (feature.Description.Contains(searchString, StringComparison.CurrentCultureIgnoreCase) ||
-                                    feature.Name.Contains(searchString, StringComparison.CurrentCultureIgnoreCase))
-                                    filteredFeatures.Add(feature);
-                            }
-                        }
-                    }
+                    DrawAccentSwatches();
                 }
                 ImGui.EndChild();
                 ImGui.PopStyleVar();
                 ImGui.TableNextColumn();
-                if (ImGui.BeginChild($"###PandoraRight", Vector2.Zero, false, (OpenWindow != OpenWindow.None ? ImGuiWindowFlags.AlwaysVerticalScrollbar : ImGuiWindowFlags.None) | ImGuiWindowFlags.NoDecoration)) {
-                    if (filteredFeatures.Count() > 0) {
-                        DrawFeatures(filteredFeatures.ToArray());
+                if (ImGui.BeginChild($"###PandoraRight", Vector2.Zero, false, ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoCollapse)) {
+                    var hasFeatures = OpenWindow is not (OpenWindow.About or OpenWindow.Debug or OpenWindow.None);
+                    if (hasFeatures)
+                        DrawTopBar(showEnabledChip: OpenWindow != OpenWindow.Commands);
+
+                    var searching = searchString.Length > 0 && OpenWindow != OpenWindow.Commands;
+                    if (searching) {
+                        DrawFeatures(Filter(P.Features.Where(x => x.FeatureType != FeatureType.Commands && Matches(x))));
                     }
                     else {
                         switch (OpenWindow) {
                             case OpenWindow.Actions:
-                                DrawFeatures(P.Features.Where(x => x.FeatureType == FeatureType.Actions).ToArray());
+                                DrawFeatures(Filter(P.Features.Where(x => x.FeatureType == FeatureType.Actions)));
                                 break;
                             case OpenWindow.UI:
-                                DrawFeatures(P.Features.Where(x => x.FeatureType == FeatureType.UI).ToArray());
+                                DrawFeatures(Filter(P.Features.Where(x => x.FeatureType == FeatureType.UI)));
                                 break;
                             case OpenWindow.Other:
-                                DrawFeatures(P.Features.Where(x => x.FeatureType == FeatureType.Other).ToArray());
+                                DrawFeatures(Filter(P.Features.Where(x => x.FeatureType == FeatureType.Other)));
                                 break;
                             case OpenWindow.Targets:
-                                DrawFeatures(P.Features.Where(x => x.FeatureType == FeatureType.Targeting).ToArray());
+                                DrawFeatures(Filter(P.Features.Where(x => x.FeatureType == FeatureType.Targeting)));
                                 break;
                             case OpenWindow.Chat:
-                                DrawFeatures(P.Features.Where(x => x.FeatureType == FeatureType.ChatFeature).ToArray());
+                                DrawFeatures(Filter(P.Features.Where(x => x.FeatureType == FeatureType.ChatFeature)));
                                 break;
                             case OpenWindow.Commands:
                                 DrawCommands([.. P.Features.Where(x => x.FeatureType == FeatureType.Commands)]);
                                 break;
                             case OpenWindow.About:
-                                AboutTab.Draw("Pandora's Box");
+                                ImGuiEx.LineCentered("featureHeaderAbout", () => ImGui.Text("About"));
+                                Theme.GradientDivider();
+                                // The About content is drawn by a library component, so it can't be
+                                // restyled directly; a card gives it the same surface as the rest.
+                                // No side padding: PunishLib centres its lines from the window's left
+                                // edge, ignoring padding, so any would put them off centre. The top
+                                // and bottom space is added by hand instead.
+                                using (Widgets.Card("about", 0f)) {
+                                    ImGui.Dummy(new Vector2(0, Theme.Px(Theme.Space.Lg)));
+                                    AboutTab.Draw("Pandora's Box");
+                                    ImGui.Dummy(new Vector2(0, Theme.Px(Theme.Space.Lg)));
+                                }
                                 break;
                             case OpenWindow.Debug:
+                                ImGuiEx.LineCentered("featureHeaderDebug", () => ImGui.Text("Debug"));
+                                Theme.GradientDivider();
                                 DebugTabDraw();
                                 break;
                         }
@@ -238,6 +260,9 @@ internal class MainWindow : Window {
             }
             ImGui.EndTable();
         }
+
+        Widgets.ClearSearchFocusRequest();
+        CommandPalette.Draw(this, ImGui.GetWindowPos(), ImGui.GetWindowSize());
     }
 
     private unsafe void DebugTabDraw() {
@@ -265,61 +290,94 @@ internal class MainWindow : Window {
         }
     }
 
-    private static void DrawCommands(BaseFeature[] features) {
-        if (features == null || !features.Any() || features.Length == 0) return;
+    private void DrawCommands(BaseFeature[] features) {
+        if (features == null || features.Length == 0) return;
         ImGuiEx.LineCentered($"featureHeader{features.First().FeatureType}", () => ImGui.Text($"{features.First().FeatureType}"));
-        ImGui.Separator();
+        Theme.GradientDivider();
 
-        if (ImGui.BeginTable("###CommandsTable", 5, ImGuiTableFlags.Borders)) {
-            ImGui.TableSetupColumn("Name");
-            ImGui.TableSetupColumn("Command");
-            ImGui.TableSetupColumn("Parameters");
-            ImGui.TableSetupColumn("Description");
-            ImGui.TableSetupColumn("Aliases");
+        var query = searchString;
+        var shown = 0;
+        foreach (var feature in features.Cast<CommandFeature>()) {
+            if (feature.Disabled) continue;
+            if (query.Length > 0 && !(feature.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+                || feature.Command.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+                || feature.Description.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+                || feature.Alias.Any(a => a.Contains(query, StringComparison.CurrentCultureIgnoreCase))))
+                continue;
+            shown++;
 
-            ImGui.TableHeadersRow();
-            foreach (var feature in features.Cast<CommandFeature>()) {
-                if (feature.Disabled) continue;
-
-                ImGui.TableNextRow();
-                ImGui.TableNextColumn();
-                ImGui.TextWrapped(feature.Name);
-                ImGui.TableNextColumn();
-                ImGui.TextWrapped(feature.Command);
-                ImGui.TableNextColumn();
-                ImGui.TextWrapped(string.Join(", ", feature.Parameters));
-                ImGui.TableNextColumn();
-                ImGui.TextWrapped($"{feature.Description}");
-                ImGui.TableNextColumn();
-                ImGui.TextWrapped($"{string.Join(", ", feature.Alias)}");
-
+            using var card = Widgets.Card($"cmd{feature.Key}");
+            ImGui.AlignTextToFramePadding();
+            ImGui.TextUnformatted(feature.Name);
+            ImGui.SameLine(0, Theme.Px(Theme.Space.Sm));
+            Widgets.Badge(feature.Command);
+            // Click the command badge area to copy it
+            if (ImGui.IsItemHovered()) {
+                ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+                ImGui.SetTooltip("Click to copy");
+                if (ImGui.IsItemClicked()) ImGui.SetClipboardText(feature.Command);
             }
 
-            ImGui.EndTable();
+            ImGui.PushStyleColor(ImGuiCol.Text, Theme.TextMuted);
+            ImGui.TextWrapped($"{feature.Description}");
+            ImGui.PopStyleColor();
+
+            if (feature.Parameters.Count > 0) {
+                ImGui.PushStyleColor(ImGuiCol.Text, Theme.TextFaint);
+                ImGui.TextUnformatted("Parameters");
+                ImGui.PopStyleColor();
+                foreach (var parameter in feature.Parameters) {
+                    ImGui.SameLine(0, Theme.Px(Theme.Space.Xs));
+                    Widgets.Badge(parameter, Theme.Info);
+                }
+            }
+
+            if (feature.Alias.Length > 0) {
+                ImGui.PushStyleColor(ImGuiCol.Text, Theme.TextFaint);
+                ImGui.TextWrapped($"Aliases: {string.Join(", ", feature.Alias)}");
+                ImGui.PopStyleColor();
+            }
+        }
+
+        if (shown == 0) {
+            ImGui.PushStyleColor(ImGuiCol.Text, Theme.TextMuted);
+            ImGui.TextWrapped("No commands match your search.");
+            ImGui.PopStyleColor();
         }
     }
 
+    private readonly HashSet<string> collapsedCards = [];
+
     private void DrawFeatures(IEnumerable<BaseFeature> features) {
-        if (features == null || !features.Any() || !features.Any()) return;
+        var list = features as BaseFeature[] ?? [.. features];
+        if (list.Length == 0) {
+            ImGui.Spacing();
+            ImGui.PushStyleColor(ImGuiCol.Text, Theme.TextMuted);
+            ImGui.TextWrapped(searchString.Length > 0 || enabledOnly ? "No features match your filters." : "Nothing here yet.");
+            ImGui.PopStyleColor();
+            return;
+        }
 
-        ImGuiEx.LineCentered($"featureHeader{features.First().FeatureType}", () => {
-            if (filteredFeatures.Count > 0) {
-                ImGui.Text($"Search Results");
-            }
-            else
-                ImGui.Text($"{features.First().FeatureType}");
-        });
-        ImGui.Separator();
+        var searching = searchString.Length > 0;
+        ImGuiEx.LineCentered($"featureHeader{list[0].FeatureType}", () => ImGui.Text(searching ? "Search Results" : $"{list[0].FeatureType}"));
+        Theme.GradientDivider();
 
-        foreach (var feature in features) {
-            using (ImRaii.Disabled(feature.FeatureDisabled || feature.GetType() == typeof(AutoTPCoords) && !TeleporterIPC.IsEnabled())) {
+        foreach (var feature in list) {
+            using var card = Widgets.Card(feature.Key);
+            var disabled = feature.FeatureDisabled || feature.GetType() == typeof(AutoTPCoords) && !TeleporterIPC.IsEnabled();
+            var rowStart = ImGui.GetCursorPosX();
+            var rowRight = rowStart + ImGui.GetContentRegionAvail().X;
+
+            // Header row: toggle, name, then badges and a chevron aligned right
+            using (ImRaii.Disabled(disabled)) {
                 var enabled = feature.Enabled;
-                if (ImGui.Checkbox($"###{feature.Name}", ref enabled)) {
+                if (Widgets.ToggleSwitch($"###{feature.Name}", ref enabled)) {
                     if (enabled) {
                         try {
                             feature.Enable();
                             if (feature.Enabled) {
                                 Config.EnabledFeatures.Add(feature.GetType().Name);
+                                Widgets.FlashCard(feature.Key);
                             }
                         }
                         catch (Exception ex) {
@@ -330,7 +388,6 @@ internal class MainWindow : Window {
                         try {
                             feature.Disable();
                             Config.EnabledFeatures.RemoveAll(x => x == feature.GetType().Name);
-
                         }
                         catch (Exception ex) {
                             Svc.Log.Error(ex, $"Failed to enabled {feature.Name}");
@@ -338,15 +395,69 @@ internal class MainWindow : Window {
                     }
                     Config.Save();
                 }
-                ImGui.SameLine();
-                feature.DrawConfig(ref enabled);
-                ImGui.Spacing();
-                ImGui.TextWrapped($"{feature.Description}");
             }
-            if (feature.FeatureDisabled)
-                ImGuiEx.Text(ImGuiColors.DalamudRed, $"Disabled Reason: {feature.DisabledReason}");
 
-            ImGui.Separator();
+            ImGui.SameLine(0, Theme.Px(Theme.Space.Sm));
+            ImGui.AlignTextToFramePadding();
+            ImGui.TextUnformatted(feature.LocalizedName);
+
+            var status = feature.FeatureDisabled ? ("Unavailable", Theme.Danger)
+                : feature.Enabled ? ("Enabled", Theme.Success)
+                : ("Disabled", Theme.TextMuted);
+            var gap = Theme.Px(Theme.Space.Xs);
+            var showCategory = searching;
+            var showChevron = feature.Enabled && feature.HasConfigUI && !disabled;
+
+            var badgesWidth = Widgets.BadgeWidth(status.Item1)
+                + (showCategory ? Widgets.BadgeWidth(feature.FeatureType.ToString()) + gap : 0f)
+                + (showChevron ? ImGui.GetFrameHeight() + gap : 0f);
+            ImGui.SameLine(MathF.Max(ImGui.GetCursorPosX(), rowRight - badgesWidth));
+            ImGui.SetCursorPosY(ImGui.GetCursorPosY() + (ImGui.GetFrameHeight() - ImGui.GetTextLineHeight() - Theme.Px(4f)) / 2f);
+            if (showCategory) {
+                Widgets.Badge(feature.FeatureType.ToString(), Theme.Info);
+                ImGui.SameLine(0, gap);
+            }
+            Widgets.Badge(status.Item1, status.Item2);
+
+            var open = !collapsedCards.Contains(feature.Key);
+            if (showChevron) {
+                ImGui.SameLine(0, gap);
+                ImGui.SetCursorPosY(ImGui.GetCursorPosY() - (ImGui.GetFrameHeight() - ImGui.GetTextLineHeight() - Theme.Px(4f)) / 2f);
+                if (Widgets.ChevronButton($"###chev{feature.Key}", ref open)) {
+                    if (open) collapsedCards.Remove(feature.Key); else collapsedCards.Add(feature.Key);
+                }
+            }
+
+            ImGui.PushStyleColor(ImGuiCol.Text, Theme.TextMuted);
+            ImGui.TextWrapped($"{feature.Description}");
+            ImGui.PopStyleColor();
+
+            if (feature.FeatureDisabled) {
+                // A flat, red-tinted inset card, like conflicting combos in WrathCombo
+                ImGui.Spacing();
+                using (Widgets.Card($"disabled{feature.Key}", Theme.Space.Sm,
+                           Theme.Danger with { W = 0.10f }, Theme.Danger with { W = 0.40f }, raised: false)) {
+                    ImGui.PushStyleColor(ImGuiCol.Text, Theme.Danger);
+                    ImGui.TextWrapped("Disabled");
+                    ImGui.PopStyleColor();
+                    ImGui.Indent();
+                    ImGui.PushStyleColor(ImGuiCol.Text, Theme.Danger);
+                    ImGui.TextWrapped(string.IsNullOrWhiteSpace(feature.DisabledReason) ? "No reason given." : feature.DisabledReason);
+                    ImGui.PopStyleColor();
+                    ImGui.Unindent();
+                }
+            }
+
+            if (showChevron && open) {
+                ImGui.Spacing();
+                ImGui.Separator();
+                ImGui.Spacing();
+                ImGui.BeginGroup();
+                feature.DrawConfigBody();
+                ImGui.EndGroup();
+            }
+
+            Widgets.DrawToggleFlash(feature.Key);
         }
     }
 }

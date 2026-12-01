@@ -260,32 +260,18 @@ public abstract class BaseFeature {
 
     public string LocalizedName => Name;
 
-    public bool DrawConfig(ref bool hasChanged) {
-        var configTreeOpen = false;
-        if ((UseAutoConfig || DrawConfigTree != null) && Enabled) {
-            var x = ImGui.GetCursorPosX();
-            if (ImGui.TreeNode($"{Name}##treeConfig_{GetType().Name}")) {
-                configTreeOpen = true;
-                ImGui.SetCursorPosX(x);
-                ImGui.BeginGroup();
-                if (UseAutoConfig)
-                    DrawAutoConfig();
-                else
-                    DrawConfigTree!(ref hasChanged);
-                ImGui.EndGroup();
-                ImGui.TreePop();
-            }
-        }
-        else {
-            ImGui.PushStyleColor(ImGuiCol.HeaderHovered, 0x0);
-            ImGui.PushStyleColor(ImGuiCol.HeaderActive, 0x0);
-            ImGui.TreeNodeEx(LocalizedName, ImGuiTreeNodeFlags.Leaf | ImGuiTreeNodeFlags.NoTreePushOnOpen);
-            ImGui.PopStyleColor();
-            ImGui.PopStyleColor();
-        }
+    /// <summary>Whether the feature has settings to show when enabled.</summary>
+    public bool HasConfigUI => UseAutoConfig || DrawConfigTree != null;
+
+    /// <summary>Draws just the feature's settings (no tree node) and saves them when changed.</summary>
+    public void DrawConfigBody() {
+        var hasChanged = false;
+        if (UseAutoConfig)
+            DrawAutoConfig();
+        else
+            DrawConfigTree?.Invoke(ref hasChanged);
 
         if (hasChanged && Enabled) ConfigChanged();
-        return configTreeOpen;
     }
 
     protected delegate void DrawConfigDelegate(ref bool hasChanged);

@@ -75,6 +75,7 @@ public class PandorasBox : IDalamudPlugin {
         Svc.PluginInterface.UiBuilder.Draw -= Ws.Draw;
         Svc.PluginInterface.UiBuilder.OpenConfigUi -= DrawConfigUI;
         Ws.RemoveAllWindows();
+        UI.AccentLogo.Dispose();
         ECommonsMain.Dispose();
         PunishLibMain.Dispose();
         FeatureProviders.Clear();

@@ -11,7 +11,7 @@ public class Configuration : IPluginConfiguration {
 
     public List<string> EnabledFeatures = [];
 
-    public bool DisabledTheme = false;
+    public System.Numerics.Vector4 AccentColor = new(1f, 0.451f, 0.345f, 1f); // coral #FF7358
 
     [NonSerialized]
     private IDalamudPluginInterface? pluginInterface;

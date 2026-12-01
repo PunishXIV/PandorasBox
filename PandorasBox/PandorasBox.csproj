@@ -23,7 +23,6 @@
     <ItemGroup>
         <EmbeddedResource Include="Icon.png" CopyToOutputDirectory="Always" />
         <EmbeddedResource Include="pandora.png" CopyToOutputDirectory="Always" />
-        <EmbeddedResource Include="pandora_g.png" CopyToOutputDirectory="Always" />
         <EmbeddedResource Include="PandorasBox.json" CopyToOutputDirectory="Always" />
     </ItemGroup>
 
