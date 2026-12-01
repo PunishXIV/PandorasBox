@@ -104,6 +104,54 @@ internal class MainWindow : Window {
         _ => FontAwesomeIcon.Circle,
     };
 
+    private static readonly Dictionary<string, bool> OsChordWasDown = [];
+
+    /// <summary>
+    ///     Ctrl+K opens the palette, Ctrl+F focuses the search box. Each is read through ImGui and
+    ///     through the operating system's key state: Ctrl+K and Ctrl+F are common game keybinds,
+    ///     and the game (or another plugin) can claim them before ImGui sees them.
+    /// </summary>
+    private static void HandleShortcuts() {
+        var io = ImGui.GetIO();
+
+        // Read the OS state every frame: the edge detection needs that, whether or not we act on it
+        var osPalette = OsChordPressed("palette", 0x4B);
+        var osCtrlF = OsChordPressed("ctrl+f", 0x46);
+
+        var focused = ImGui.IsWindowFocused(ImGuiFocusedFlags.RootAndChildWindows);
+        var hovered = ImGui.IsWindowHovered(ImGuiHoveredFlags.RootAndChildWindows);
+        if (!focused && !hovered) return;
+
+        // Ctrl+K works even while typing in a field (Ctrl+key isn't typing)
+        if ((io.KeyCtrl && ImGui.IsKeyPressed(ImGuiKey.K, false)) || osPalette) {
+            CommandPalette.Open();
+            return;
+        }
+
+        if (io.WantTextInput) return;
+
+        if ((io.KeyCtrl && ImGui.IsKeyPressed(ImGuiKey.F, false)) || osCtrlF)
+            Widgets.RequestSearchFocus();
+    }
+
+    /// <summary>
+    ///     True on the frame Ctrl+<paramref name="virtualKey"/> goes down (with no Alt or Shift),
+    ///     according to the operating system, and only while the game is the foreground window.
+    /// </summary>
+    private static bool OsChordPressed(string name, int virtualKey) {
+        const int vkShift = 0x10, vkControl = 0x11, vkMenu = 0x12;
+
+        var down = ECommons.Interop.WindowFunctions.ApplicationIsActivated()
+            && ECommons.GenericHelpers.IsKeyPressed(virtualKey)
+            && ECommons.GenericHelpers.IsKeyPressed(vkControl)
+            && !ECommons.GenericHelpers.IsKeyPressed(vkMenu)
+            && !ECommons.GenericHelpers.IsKeyPressed(vkShift);
+
+        OsChordWasDown.TryGetValue(name, out var wasDown);
+        OsChordWasDown[name] = down;
+        return down && !wasDown;
+    }
+
     private bool enabledOnly;
     private bool hornybonk;
 
@@ -152,11 +200,7 @@ internal class MainWindow : Window {
             draw.PopClipRect();
         }
 
-        // Shortcuts: Ctrl+K opens the palette, Ctrl+F focuses the search box
-        if (ImGui.IsWindowFocused(ImGuiFocusedFlags.RootAndChildWindows) && ImGui.GetIO().KeyCtrl) {
-            if (ImGui.IsKeyPressed(ImGuiKey.K, false)) CommandPalette.Open();
-            else if (ImGui.IsKeyPressed(ImGuiKey.F, false)) Widgets.RequestSearchFocus();
-        }
+        HandleShortcuts();
 
         var region = ImGui.GetContentRegionAvail();
         var itemSpacing = ImGui.GetStyle().ItemSpacing;
