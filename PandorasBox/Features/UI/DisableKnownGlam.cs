@@ -9,6 +9,7 @@ using Lumina.Excel;
 using Lumina.Excel.Sheets;
 using PandorasBox.FeaturesSetup;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace PandorasBox.Features.UI {
@@ -18,6 +19,15 @@ namespace PandorasBox.Features.UI {
         public override string Description => "Disables items from being transferred to the glamour dresser if it already exists in it";
 
         public override FeatureType FeatureType => FeatureType.UI;
+
+        // Every item that is a piece of a glamour-ready outfit set. Row 0 is a junk row, so it's skipped.
+        private static HashSet<uint>? outfitPieces;
+        private static HashSet<uint> OutfitPieces => outfitPieces ??= Svc.Data.GetExcelSheet<MirageStoreSetItem>()
+            .Where(x => x.RowId != 0)
+            .SelectMany(x => x.Items)
+            .Select(x => x.RowId)
+            .Where(x => x != 0)
+            .ToHashSet();
 
         public override void Enable() {
             Svc.AddonLifecycle.RegisterListener(AddonEvent.PostDraw, "MiragePrismPrismBoxCrystallize", DisableGlams);
@@ -51,8 +61,7 @@ namespace PandorasBox.Features.UI {
                         continue;
 
                     var item = Svc.Data.GetExcelSheet<Item>().GetRow(it);
-                    var sources = sheetManager?.ItemInfoCache.GetItemUses(it);
-                    var isOutfit = sources?.Any(x => x.Type is AllaganLib.GameSheets.Caches.ItemInfoType.GlamourReadySetItem) == true;
+                    var isOutfit = OutfitPieces.Contains(it);
                     for (int p = 0; p <= 32; p++) {
                         try {
                             var renderer = list->GetItemRenderer(p);
