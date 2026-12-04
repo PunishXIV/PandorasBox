@@ -26,7 +26,12 @@ public unsafe class AutoMountGathering : Feature {
         public bool UseOnIsland = false;
         public bool JumpAfterMount = false;
         public bool MoveAfterMount = false;
+        public bool DisableAfterFishing = false;
     }
+
+    // Fishing with a rod counts as gathering too, but there is no node to move on from. Spearfishing
+    // never sets the Fishing condition, so it is unaffected.
+    private bool wasFishing;
 
     public Configs Config { get; private set; } = null!;
 
@@ -42,6 +47,16 @@ public unsafe class AutoMountGathering : Feature {
     }
 
     private void RunFeature(ConditionFlag flag, bool value) {
+        if (flag == ConditionFlag.Fishing && value)
+            wasFishing = true;
+
+        if (flag == ConditionFlag.Gathering && !value) {
+            var fished = wasFishing || Svc.Condition[ConditionFlag.Fishing];
+            wasFishing = false;
+            if (fished && Config.DisableAfterFishing)
+                return;
+        }
+
         if (flag == ConditionFlag.Gathering && !value || GatheredOnIsland(flag, value) && Config.UseOnIsland) {
             TaskManager.Enqueue(() => EzThrottler.Throttle("GatherMount", (int)(Config.ThrottleF * 1000)));
             TaskManager.Enqueue(() => EzThrottler.Check("GatherMount"));
@@ -116,6 +131,7 @@ public unsafe class AutoMountGathering : Feature {
         }
 
         if (ImGui.Checkbox("Use on Island Sanctuary", ref Config.UseOnIsland)) hasChanged = true;
+        if (ImGui.Checkbox("Disable after fishing (spearfishing still mounts)", ref Config.DisableAfterFishing)) hasChanged = true;
         if (ImGui.Checkbox("Jump after mounting", ref Config.JumpAfterMount)) hasChanged = true;
         hasChanged |= ImGui.Checkbox("Start moving after mounting", ref Config.MoveAfterMount);
     };
