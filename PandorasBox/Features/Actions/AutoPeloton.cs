@@ -39,10 +39,36 @@ public unsafe class AutoPeloton : Feature {
 
     public Configs Config { get; private set; } = null!;
 
+    // Set while the feature is enabled, so other features can ask what it is about to do.
+    private static AutoPeloton? active;
+
     public override void Enable() {
         Config = LoadConfig<Configs>() ?? new Configs();
         Svc.Framework.Update += RunFeature;
+        active = this;
         base.Enable();
+    }
+
+    /// <summary>
+    /// True when this feature is enabled and is keeping Peloton up right now: either it is about to use
+    /// it, or the Peloton it used is still running. Sprint should stay out of the way in both cases.
+    /// </summary>
+    public static bool IsHandlingMovementSpeed() => active != null && active.IsHandling();
+
+    private bool IsHandling() {
+        var player = Svc.Objects.LocalPlayer;
+        if (player is null) return false;
+
+        // The same conditions RunFeature and UsePeloton go by.
+        if (IsRpWalking() && !Config.RPWalk) return false;
+        if (Svc.Condition[ConditionFlag.InCombat]) return false;
+        if (Config.OnlyInDuty && GameMain.Instance()->CurrentContentFinderConditionId == 0) return false;
+        if (Config.ExcludeHousing && new Regex("/hou/|/ind/").IsMatch(Svc.Data.GetExcelSheet<TerritoryType>().GetRow(Svc.ClientState.TerritoryType).Bg.ToString())) return false;
+        if (Config.AbortCooldown && AgentCountDownSettingDialog.Instance()->TimeRemaining > 0) return false;
+
+        if (player.StatusList.Any(x => x.StatusId == 1199)) return true;
+
+        return ActionManager.Instance()->GetActionStatus(ActionType.Action, 7557) == 0;
     }
 
     private void RunFeature(IFramework framework) {
@@ -87,6 +113,7 @@ public unsafe class AutoPeloton : Feature {
 
     public override void Disable() {
         Svc.Framework.Update -= RunFeature;
+        if (active == this) active = null;
         SaveConfig(Config);
         base.Disable();
     }

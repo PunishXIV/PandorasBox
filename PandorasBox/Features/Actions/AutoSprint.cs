@@ -24,6 +24,25 @@ public unsafe class AutoSprint : Feature {
         public float ThrottleF = 0.1f;
         public bool RPWalk = false;
         public bool ExcludeHousing = false;
+        public bool SkipWithPelotonActive = false;
+        public bool SkipWithPelotonAvailable = false;
+    }
+
+    private const uint PelotonStatusId = 1199;
+    private const int PelotonLevel = 20;
+
+    // Auto-Peloton handling things here, or, depending on the options, Peloton being up or the current
+    // job being able to put it up.
+    private bool PelotonTakesPriority() {
+        var player = Svc.Objects.LocalPlayer;
+        if (player == null) return false;
+
+        // Also covers Auto-Peloton being about to put Peloton up, so Sprint doesn't get in just before it.
+        if (Config.SkipWithPelotonActive && (player.StatusList.Any(x => x.StatusId == PelotonStatusId) || AutoPeloton.IsHandlingMovementSpeed()))
+            return true;
+
+        // Archer, Bard, Machinist, Dancer.
+        return Config.SkipWithPelotonAvailable && player.ClassJob.RowId is 5 or 23 or 31 or 38 && player.Level >= PelotonLevel;
     }
 
     public Configs Config { get; private set; } = null!;
@@ -49,6 +68,9 @@ public unsafe class AutoSprint : Feature {
         if (IsRpWalking() && !Config.RPWalk)
             return;
 
+        if (PelotonTakesPriority())
+            return;
+
         var am = ActionManager.Instance();
         var isSprintReady = am->GetActionStatus(ActionType.GeneralAction, 4) == 0;
         var hasSprintBuff = Svc.Objects.LocalPlayer?.StatusList.Any(x => x.StatusId == 50);
@@ -65,7 +87,7 @@ public unsafe class AutoSprint : Feature {
         var isSprintReady = am->GetActionStatus(ActionType.GeneralAction, 4) == 0;
         var hasSprintBuff = Svc.Objects.LocalPlayer?.StatusList.Any(x => x.StatusId == 50);
 
-        if (isSprintReady && IsMoving()) {
+        if (isSprintReady && IsMoving() && !PelotonTakesPriority()) {
             am->UseAction(ActionType.GeneralAction, 4);
         }
     }
@@ -81,5 +103,7 @@ public unsafe class AutoSprint : Feature {
         if (ImGui.SliderFloat("Set Delay (seconds)", ref Config.ThrottleF, 0.1f, 10f, "%.1f")) hasChanged = true;
         if (ImGui.Checkbox("Use whilst walk status is toggled", ref Config.RPWalk)) hasChanged = true;
         if (ImGui.Checkbox("Exclude Housing Zones", ref Config.ExcludeHousing)) hasChanged = true;
+        if (ImGui.Checkbox("Don't use while Peloton is active", ref Config.SkipWithPelotonActive)) hasChanged = true;
+        if (ImGui.Checkbox("Don't use on jobs that have Peloton", ref Config.SkipWithPelotonAvailable)) hasChanged = true;
     };
 }
