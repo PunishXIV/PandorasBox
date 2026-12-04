@@ -1,3 +1,5 @@
+using Dalamud.Game.Chat;
+using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Objects.Enums;
 using ECommons.DalamudServices;
 using ECommons.GameHelpers;
@@ -38,6 +40,7 @@ public unsafe class AutoOpenChests : Feature {
     public override void Enable() {
         Config = LoadConfig<Configs>() ?? new Configs();
         Svc.Framework.Update += RunFeature;
+        Svc.Chat.LogMessage += OnLogMessage;
         base.Enable();
     }
 
@@ -46,6 +49,34 @@ public unsafe class AutoOpenChests : Feature {
     // A chest can take a moment to register as opened; don't interact with the same one again straight away.
     private ulong lastChestId;
     private DateTime lastChestRetryTime = DateTime.MinValue;
+
+    // "Now is not the time for that!", the reply to opening a treasure hunt coffer that is still locked
+    // (its guardians are alive, or it belongs to another party).
+    private const uint NotTheTimeLogMessage = 3757;
+
+    // A coffer that answered with the message above. It is left alone while in combat, and for a while
+    // after, so it isn't targeted over and over during the fight.
+    private ulong lockedChestId;
+    private DateTime lockedChestRetryTime = DateTime.MinValue;
+
+    private void OnLogMessage(ILogMessage message) {
+        // The message is a generic one, so only count it when it follows one of our own attempts.
+        if (message.LogMessageId != NotTheTimeLogMessage) return;
+        if (lastChestId == 0 || DateTime.Now > lastChestRetryTime) return;
+
+        lockedChestId = lastChestId;
+        lockedChestRetryTime = DateTime.Now.AddSeconds(30);
+    }
+
+    private bool IsLockedOut(ulong chestId, FFXIVClientStructs.FFXIV.Client.Game.Object.Treasure* chest) {
+        var inCombat = Svc.Condition[ConditionFlag.InCombat];
+
+        // A treasure hunt coffer can't be looted until the fight it started is over.
+        if (inCombat && chest->CofferKind == FFXIVClientStructs.FFXIV.Client.Game.Object.Treasure.TreasureKind.TreasureHunt)
+            return true;
+
+        return chestId == lockedChestId && (inCombat || DateTime.Now < lockedChestRetryTime);
+    }
 
     private void RunFeature(IFramework framework) {
         CloseWindow();
@@ -78,6 +109,8 @@ public unsafe class AutoOpenChests : Feature {
             var tr = (FFXIVClientStructs.FFXIV.Client.Game.Object.Treasure*)obj;
             if (tr->Flags.HasFlag(FFXIVClientStructs.FFXIV.Client.Game.Object.Treasure.TreasureFlags.Opened) ||
                 tr->Flags.HasFlag(FFXIVClientStructs.FFXIV.Client.Game.Object.Treasure.TreasureFlags.FadedOut)) return false;
+
+            if (IsLockedOut(o.GameObjectId, tr)) return false;
 
             return true;
         });
@@ -115,6 +148,7 @@ public unsafe class AutoOpenChests : Feature {
     public override void Disable() {
         SaveConfig(Config);
         Svc.Framework.Update -= RunFeature;
+        Svc.Chat.LogMessage -= OnLogMessage;
         base.Disable();
     }
 }

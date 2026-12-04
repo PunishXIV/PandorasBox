@@ -1,5 +1,5 @@
+using Dalamud.Game.Chat;
 using Dalamud.Game.ClientState.Conditions;
-using Dalamud.Game.Text.SeStringHandling;
 using ECommons;
 using ECommons.Automation;
 using ECommons.DalamudServices;
@@ -69,12 +69,14 @@ public unsafe class AutoInteractGathering : Feature {
         Config = LoadConfig<Configs>() ?? new Configs();
         Svc.Framework.Update += RunFeature;
         Svc.Condition.ConditionChange += TriggerCooldown;
-        Svc.Toasts.ErrorToast += CheckIfLanding;
+        Svc.Chat.LogMessage += CheckIfLanding;
         base.Enable();
     }
 
-    private void CheckIfLanding(ref SeString message, ref bool isHandled) {
-        if (message.GetText() == Svc.Data.GetExcelSheet<LogMessage>().First(x => x.RowId == 7777).Text.ExtractText()) {
+    private const uint LandingLogMessage = 7777;
+
+    private void CheckIfLanding(ILogMessage message) {
+        if (message.LogMessageId == LandingLogMessage) {
             TaskManager.Abort();
             TaskManager.EnqueueDelay(2000);
         }
@@ -172,6 +174,8 @@ public unsafe class AutoInteractGathering : Feature {
     public override void Disable() {
         SaveConfig(Config);
         Svc.Framework.Update -= RunFeature;
+        Svc.Condition.ConditionChange -= TriggerCooldown;
+        Svc.Chat.LogMessage -= CheckIfLanding;
         base.Disable();
     }
 }
