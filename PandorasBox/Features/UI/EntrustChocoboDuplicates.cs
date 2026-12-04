@@ -1,18 +1,16 @@
 using ECommons.DalamudServices;
-using ECommons.ImGuiMethods;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.System.Framework;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using Dalamud.Bindings.ImGui;
 using PandorasBox.FeaturesSetup;
 using PandorasBox.Helpers;
 using PandorasBox.UI;
-using System.Numerics;
 using Lumina.Excel.Sheets;
 using ECommons.UIHelpers.AddonMasterImplementations;
 using System.Linq;
+using System.Numerics;
 using static ECommons.GenericHelpers;
 
 namespace PandorasBox.Features.UI;
@@ -25,82 +23,49 @@ public unsafe class EntrustChocoboDuplicates : Feature {
     private readonly InventoryType[] playerInventory = [InventoryType.Inventory1, InventoryType.Inventory2, InventoryType.Inventory3, InventoryType.Inventory4];
     private readonly InventoryType[] saddlebag = [InventoryType.SaddleBag1, InventoryType.SaddleBag2, InventoryType.PremiumSaddleBag1, InventoryType.PremiumSaddleBag2];
 
-    private Overlays Overlay { get; set; } = null!;
+    private AddonButton? button;
 
     public override void Enable() {
-        Overlay = new(this);
+        button?.Dispose();
+        button = new AddonButton("InventoryBuddy", addon => addon->RootNode, AddonButton.Placement.InsideBottomLeft,
+            label: () => "Entrust Duplicates",
+            onClick: EntrustDuplicates,
+            // The root node extends well below the visible window; this lines the button up with the item counter.
+            cornerMargin: new Vector2(16f, 32f));
+        button.Enable();
         base.Enable();
     }
 
-    public override bool DrawConditions() {
-        return TryGetAddonByName<AtkUnitBase>("InventoryBuddy", out _);
-    }
-    public override void Draw() {
-        if (TryGetAddonByName<AddonInventoryBuddy>("InventoryBuddy", out var addon) && addon->AtkUnitBase.IsVisible && addon->IsFullyLoaded()) {
-            var node = addon->AtkUnitBase.GetNodeById(83);
+    private void EntrustDuplicates() {
+        var inv = InventoryManager.Instance();
+        foreach (var inventory in playerInventory) {
+            var container = inv->GetInventoryContainer(inventory);
+            for (var i = 1; i <= container->Size; i++) {
+                var item = container->GetInventorySlot(i - 1);
+                if (item->ItemId == 0)
+                    continue;
 
-            if (node == null)
-                return;
-
-            var position = AtkResNodeHelper.GetNodePosition(node);
-            var scale = AtkResNodeHelper.GetNodeScale(node);
-            var size = new Vector2(node->Width, node->Height) * scale;
-
-            ImGuiHelpers.ForceNextWindowMainViewport();
-            var pos = position + size with { Y = 0 };
-            pos.X += 12f;
-            ImGuiHelpers.SetNextWindowPosRelativeMainViewport(pos);
-
-            ImGui.PushStyleColor(ImGuiCol.WindowBg, 0);
-            var oldSize = ImGui.GetFont().Scale;
-            ImGui.GetFont().Scale *= scale.X;
-            ImGui.PushFont(ImGui.GetFont());
-            ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 0f.Scale());
-            ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2(3f.Scale(), 3f.Scale()));
-            ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(0f.Scale(), 0f.Scale()));
-            ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f.Scale());
-            ImGui.PushStyleVar(ImGuiStyleVar.WindowMinSize, size);
-            ImGui.Begin($"###DesynthAll{node->NodeId}", ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoNavFocus
-                | ImGuiWindowFlags.AlwaysUseWindowPadding | ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoSavedSettings);
-
-            if (ImGui.Button("Entrust Duplicates")) {
-                var inv = InventoryManager.Instance();
-                foreach (var inventory in playerInventory) {
-                    var container = inv->GetInventoryContainer(inventory);
-                    for (var i = 1; i <= container->Size; i++) {
-                        var item = container->GetInventorySlot(i - 1);
-                        if (item->ItemId == 0)
+                foreach (var saddlebags in saddlebag) {
+                    var saddleContainer = inv->GetInventoryContainer(saddlebags);
+                    for (var p = 1; p <= saddleContainer->Size; p++) {
+                        var saddleItem = saddleContainer->GetInventorySlot(p - 1);
+                        if (saddleItem->ItemId == 0)
                             continue;
 
-                        foreach (var saddlebags in saddlebag) {
-                            var saddleContainer = inv->GetInventoryContainer(saddlebags);
-                            for (var p = 1; p <= saddleContainer->Size; p++) {
-                                var saddleItem = saddleContainer->GetInventorySlot(p - 1);
-                                if (saddleItem->ItemId == 0)
-                                    continue;
+                        var saddleItemData = Svc.Data.GetExcelSheet<Item>().GetRow(saddleItem->ItemId);
+                        if (saddleItemData.IsUnique)
+                            continue;
 
-                                var saddleItemData = Svc.Data.GetExcelSheet<Item>().GetRow(saddleItem->ItemId);
-                                if (saddleItemData.IsUnique)
-                                    continue;
-
-                                if (saddleItem->ItemId == item->ItemId) {
-                                    uint total = (uint)(saddleItem->Quantity + item->Quantity);
-                                    TaskManager.EnqueueDelay(200);
-                                    TaskManager.Enqueue(() => {
-                                        FireInventoryMenu(inventory, item, 56);
-                                    });
-                                }
-                            }
+                        if (saddleItem->ItemId == item->ItemId) {
+                            uint total = (uint)(saddleItem->Quantity + item->Quantity);
+                            TaskManager.EnqueueDelay(200);
+                            TaskManager.Enqueue(() => {
+                                FireInventoryMenu(inventory, item, 56);
+                            });
                         }
                     }
                 }
             }
-
-            ImGui.End();
-            ImGui.PopStyleVar(5);
-            ImGui.GetFont().Scale = oldSize;
-            ImGui.PopFont();
-            ImGui.PopStyleColor();
         }
     }
 
@@ -119,7 +84,8 @@ public unsafe class EntrustChocoboDuplicates : Feature {
     }
 
     public override void Disable() {
-        P.Ws.RemoveWindow(Overlay);
+        button?.Dispose();
+        button = null;
         base.Disable();
     }
 }

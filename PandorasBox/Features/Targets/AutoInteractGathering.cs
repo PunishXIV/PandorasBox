@@ -90,7 +90,7 @@ public unsafe class AutoInteractGathering : Feature {
         if (Svc.Condition[ConditionFlag.Jumping]) return;
         if (Config.ZoneWhitelist.Count > 0 && !Config.ZoneWhitelist.Contains(Player.Territory.RowId)) return;
 
-        var nearbyNodes = Svc.Objects.Where(x => (x.ObjectKind == Dalamud.Game.ClientState.Objects.Enums.ObjectKind.GatheringPoint || x.ObjectKind == Dalamud.Game.ClientState.Objects.Enums.ObjectKind.CardStand) && Vector3.Distance(x.Position, Player.Object!.Position) < 4 && GameObjectHelper.GetHeightDifference(x) <= 4 && x.IsTargetable).ToList();
+        var nearbyNodes = Svc.Objects.Where(x => (x.ObjectKind == Dalamud.Game.ClientState.Objects.Enums.ObjectKind.GatheringPoint || x.ObjectKind == Dalamud.Game.ClientState.Objects.Enums.ObjectKind.ReactionEventObject) && Vector3.Distance(x.Position, Player.Object!.Position) < 4 && GameObjectHelper.GetHeightDifference(x) <= 4 && x.IsTargetable).ToList();
         if (nearbyNodes.Count == 0)
             return;
 
@@ -100,11 +100,11 @@ public unsafe class AutoInteractGathering : Feature {
         if (!nearestNode.IsTargetable)
             return;
 
-        if (Config.ExcludeIsland && MJIManager.Instance()->IsPlayerInSanctuary) {
+        if (Config.ExcludeIsland && InIslandSanctuary()) {
             return;
         }
 
-        if (nearestNode.ObjectKind == Dalamud.Game.ClientState.Objects.Enums.ObjectKind.CardStand && MJIManager.Instance()->IsPlayerInSanctuary && MJIManager.Instance()->CurrentMode == 1) {
+        if (nearestNode.ObjectKind == Dalamud.Game.ClientState.Objects.Enums.ObjectKind.ReactionEventObject && InIslandSanctuary() && MJIManager.Instance()->CurrentMode == 1) {
             if (!TaskManager.IsBusy) {
                 TaskManager.EnqueueDelay((int)(Config.Throttle * 1000));
                 TaskManager.EnqueueWithTimeout(() => { TargetSystem.Instance()->OpenObjectInteraction(baseObj); return true; }, 1000);

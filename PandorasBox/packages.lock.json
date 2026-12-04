@@ -20,6 +20,12 @@
         "resolved": "3.2.1.26",
         "contentHash": "llUY80afPoU11VXKwAKhiAByFHSiiF5OD2BdIeYsHuCz+FRJoku39zga0br7THGY8PzhfH3hVOx8zdFW8d8iEA=="
       },
+      "KamiToolKit": {
+        "type": "Direct",
+        "requested": "[3.0.28, )",
+        "resolved": "3.0.28",
+        "contentHash": "FNissrrkAemW1HXPrTB5A4MXDcyu0Rq4pzJAee3gJZb6mcLjbb23TceQqy7yD/SHCJApRbDZjZ8rEVnuejQjcQ=="
+      },
       "NAudio": {
         "type": "Direct",
         "requested": "[2.1.0, )",

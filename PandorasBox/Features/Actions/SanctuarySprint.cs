@@ -34,7 +34,7 @@ public unsafe class SanctuarySprint : Feature {
     }
 
     private void RunFeature(IFramework framework) {
-        if (!MJIManager.Instance()->IsPlayerInSanctuary)
+        if (!InIslandSanctuary())
             return;
 
         if (IsRpWalking() && !Config.RPWalk)

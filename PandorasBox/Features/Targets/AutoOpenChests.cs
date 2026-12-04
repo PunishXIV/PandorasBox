@@ -43,6 +43,10 @@ public unsafe class AutoOpenChests : Feature {
 
     private static readonly DateTime NextOpenTime = DateTime.Now;
 
+    // A chest can take a moment to register as opened; don't interact with the same one again straight away.
+    private ulong lastChestId;
+    private DateTime lastChestRetryTime = DateTime.MinValue;
+
     private void RunFeature(IFramework framework) {
         CloseWindow();
 
@@ -66,6 +70,8 @@ public unsafe class AutoOpenChests : Feature {
             if (!obj->GetIsTargetable()) return false;
             if ((ObjectKind)obj->ObjectKind != ObjectKind.Treasure) return false;
 
+            if (o.GameObjectId == lastChestId && DateTime.Now < lastChestRetryTime) return false;
+
             foreach (var item in Loot.Instance()->Items)
                 if (item.ChestObjectId == o.GameObjectId) return false;
 
@@ -78,6 +84,8 @@ public unsafe class AutoOpenChests : Feature {
 
         if (treasure == null) return;
         try {
+            lastChestId = treasure.GameObjectId;
+            lastChestRetryTime = DateTime.Now.AddSeconds(3);
             TargetSystem.Instance()->InteractWithObject((FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject*)(void*)treasure.Address);
             if (Config.CloseLootWindow) {
                 CloseWindowTime = DateTime.Now.AddSeconds(0.5);

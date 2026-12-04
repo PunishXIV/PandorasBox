@@ -1,10 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Numerics;
-using Dalamud.Bindings.ImGui;
 using Dalamud.Hooking;
 using ECommons.DalamudServices;
-using ECommons.ImGuiMethods;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
@@ -27,11 +24,17 @@ public unsafe class Desynth : Feature {
     private Dictionary<int, Item> ListItems { get; set; } = [];
     public override FeatureType FeatureType => FeatureType.UI;
 
-    private Overlays Overlay { get; set; } = null!;
+    private AddonButton? button;
 
     private bool Desynthing { get; set; } = false;
     public override void Enable() {
-        Overlay = new(this);
+        button?.Dispose();
+        button = new AddonButton("SalvageItemSelector", addon => addon->GetNodeById(6), AddonButton.Placement.RightOfAnchor,
+            label: () => IsMounted ? "Dismount to Desynth" : Desynthing ? "Desynthing.\nClick to Abort." : "Desynth All",
+            onClick: ToggleDesynth,
+            enabled: () => !IsMounted,
+            pressThroughWhen: () => Desynthing);
+        button.Enable();
         updateItemHook ??= Svc.Hook.HookFromAddress<AddonSalvageItemSelector.Delegates.PopulateSalvageItemListItem>((nint)AddonSalvageItemSelector.MemberFunctionPointers.PopulateSalvageItemListItem, UpdateItemDetour);
         updateItemHook?.Enable();
         base.Enable();
@@ -56,70 +59,18 @@ public unsafe class Desynth : Feature {
         updateItemHook.Original(thisPtr, index, nodeList, listItemRenderer);
     }
 
-    public override bool DrawConditions() => TryGetAddonByName<AddonSalvageItemSelector>("SalvageItemSelector", out _);
+    private static bool IsMounted => Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.Mounted];
 
-    public override void Draw() {
-        try {
-            if (TryGetAddonByName<AddonSalvageItemSelector>("SalvageItemSelector", out var addon)) {
-                var node = addon->AtkUnitBase.GetNodeById(6);
-
-                if (node == null)
-                    return;
-
-                var position = AtkResNodeHelper.GetNodePosition(node);
-                var scale = AtkResNodeHelper.GetNodeScale(node);
-                var size = new Vector2(node->Width, node->Height) * scale;
-
-                ImGuiHelpers.ForceNextWindowMainViewport();
-                var pos = position + size with { Y = 0 };
-                pos.X += 12f;
-                ImGuiHelpers.SetNextWindowPosRelativeMainViewport(pos);
-
-                ImGui.PushStyleColor(ImGuiCol.WindowBg, 0);
-                var oldSize = ImGui.GetFont().Scale;
-                ImGui.GetFont().Scale *= scale.X;
-                ImGui.PushFont(ImGui.GetFont());
-                ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 0f.Scale());
-                ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2(3f.Scale(), 3f.Scale()));
-                ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(0f.Scale(), 0f.Scale()));
-                ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f.Scale());
-                ImGui.PushStyleVar(ImGuiStyleVar.WindowMinSize, size);
-                ImGui.Begin($"###DesynthAll{node->NodeId}", ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoNavFocus
-                    | ImGuiWindowFlags.AlwaysUseWindowPadding | ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoSavedSettings);
-
-                if (Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.Mounted]) {
-                    ImGui.Text("You are mounted, please dismount");
-                }
-                else {
-                    if (!Desynthing) {
-                        if (ImGui.Button($"Desynth All")) {
-                            Desynthing = true;
-                            TaskManager.Enqueue(YesAlready.Lock);
-                            TaskManager.Enqueue(TryDesynthAll);
-                        }
-                    }
-                    else {
-                        if (ImGui.Button("Desynthing. Click to Abort.")) {
-                            Desynthing = false;
-                            TaskManager.Abort();
-                            TaskManager.Enqueue(YesAlready.Unlock);
-                        }
-                    }
-                }
-                ImGui.End();
-                ImGui.PopStyleVar(5);
-                ImGui.GetFont().Scale = oldSize;
-                ImGui.PopFont();
-                ImGui.PopStyleColor();
-            }
-            else {
-                Desynthing = false;
-                TaskManager.Abort();
-                TaskManager.Enqueue(YesAlready.Unlock);
-            }
+    private void ToggleDesynth() {
+        if (!Desynthing) {
+            Desynthing = true;
+            TaskManager.Enqueue(YesAlready.Lock);
+            TaskManager.Enqueue(TryDesynthAll);
         }
-        catch {
-
+        else {
+            Desynthing = false;
+            TaskManager.Abort();
+            TaskManager.Enqueue(YesAlready.Unlock);
         }
     }
 
@@ -161,7 +112,8 @@ public unsafe class Desynth : Feature {
     }
 
     public override void Disable() {
-        P.Ws.RemoveWindow(Overlay);
+        button?.Dispose();
+        button = null;
         updateItemHook?.Disable();
         base.Disable();
     }

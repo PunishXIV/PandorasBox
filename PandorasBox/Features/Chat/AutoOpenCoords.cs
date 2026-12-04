@@ -39,7 +39,9 @@ internal class AutoOpenCoords : Feature {
     }
 
     public List<MapLinkMessage> MapLinkMessageList = [];
-    private readonly int filterDupeTimeout = 5;
+    // A repeat of the same flag inside this window is ignored. Kept short because hunt marks share
+    // spawn points, so the next instance or train can legitimately post the same coordinates.
+    private static readonly TimeSpan FilterDupeTimeout = TimeSpan.FromSeconds(30);
 
     public List<XivChatType> HiddenChatType =
     [
@@ -91,16 +93,12 @@ internal class AutoOpenCoords : Feature {
             if (handler.Sender.TextValue.ToLower() == "sonar" && !Config.IncludeSonar)
                 filteredOut = true;
 
+            MapLinkMessageList.RemoveAll(w => w.RecordTime + FilterDupeTimeout < newMapLinkMessage.RecordTime);
+
             var alreadyInList = MapLinkMessageList.Any(w => {
-                var sameText = w.Text == newMapLinkMessage.Text;
-                var timeoutMin = new TimeSpan(0, filterDupeTimeout, 0);
-                if (newMapLinkMessage.RecordTime < w.RecordTime + timeoutMin) {
-                    var sameX = (int)(w.X * 10) == (int)(newMapLinkMessage.X * 10);
-                    var sameY = (int)(w.Y * 10) == (int)(newMapLinkMessage.Y * 10);
-                    var sameTerritory = w.TerritoryId == newMapLinkMessage.TerritoryId;
-                    return sameTerritory && sameX && sameY;
-                }
-                return sameText;
+                var sameX = (int)(w.X * 10) == (int)(newMapLinkMessage.X * 10);
+                var sameY = (int)(w.Y * 10) == (int)(newMapLinkMessage.Y * 10);
+                return w.TerritoryId == newMapLinkMessage.TerritoryId && sameX && sameY;
             });
 
             if (alreadyInList) filteredOut = true;
@@ -108,26 +106,21 @@ internal class AutoOpenCoords : Feature {
             if (!filteredOut) {
                 if (Config.IgnorePOS && newMapLinkMessage.Text.Contains("Z:")) return;
 
-                MapLinkMessageList.Add(newMapLinkMessage);
-                PlaceMapMarker(newMapLinkMessage);
+                // Only remember flags that were actually placed, so one skipped in combat or in a duty
+                // isn't then treated as a duplicate when it is posted again.
+                if (PlaceMapMarker(newMapLinkMessage))
+                    MapLinkMessageList.Add(newMapLinkMessage);
             }
         }
-
-        try {
-            foreach (var mapLink in MapLinkMessageList.ToList())
-                if (mapLink.RecordTime.Add(new TimeSpan(0, filterDupeTimeout, 0)) < DateTime.Now)
-                    MapLinkMessageList.Remove(mapLink);
-        }
-        catch (Exception ex) { ex.Log(); }
     }
 
-    public unsafe void PlaceMapMarker(MapLinkMessage maplinkMessage) {
+    public unsafe bool PlaceMapMarker(MapLinkMessage maplinkMessage) {
         if (Config.DisableInCombat && Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.InCombat])
-            return;
+            return false;
 
         if (Player.TerritoryIntendedUseEnum is not (City_Area or Open_World or Inn or Starting_Area or Housing_Instances or Residential_Area or Chocobo_Square or Gold_Saucer or Diadem or Barracks)) {
             Svc.Log.Debug($"Not in a city area, skipping map marker placement.");
-            return;
+            return false;
         }
         Svc.Log.Debug($"Viewing {maplinkMessage.Text}");
         var map = Svc.Data.GetExcelSheet<TerritoryType>().GetRow(maplinkMessage.TerritoryId).Map;
@@ -135,11 +128,12 @@ internal class AutoOpenCoords : Feature {
 
         if (Config.DontOpenMap) {
             agentMap->SetFlagMapMarker(maplinkMessage.TerritoryId, map.RowId, maplinkMessage.X, maplinkMessage.Y);
-            return;
+            return true;
         }
 
         var maplink = new MapLinkPayload(maplinkMessage.TerritoryId, map.RowId, maplinkMessage.X, maplinkMessage.Y);
         Svc.GameGui.OpenMapWithMapLink(maplink);
+        return true;
     }
 
     public override void Enable() {

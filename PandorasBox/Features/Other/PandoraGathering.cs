@@ -6,20 +6,21 @@ using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.Objects.SubKinds;
 using Dalamud.Game.Text;
 using Dalamud.Hooking;
-using Dalamud.Interface.Colors;
 using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility.Raii;
 using ECommons;
 using ECommons.DalamudServices;
 using ECommons.Gamepad;
-using ECommons.ImGuiMethods;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
+using KamiToolKit.Core.Enums;
+using KamiToolKit.Services.Controllers;
+using KamiToolKit.UI.Nodes;
+using KamiToolKit.UI.Nodes.Components;
 using Lumina.Excel.Sheets;
 using PandorasBox.FeaturesSetup;
 using PandorasBox.Helpers;
-using PandorasBox.UI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -140,12 +141,6 @@ public unsafe class PandoraGathering : Feature {
 
     private Hook<AddonGathering.Delegates.NotifyQuickGatherState> quickGatherToggle = null!;
 
-    internal Vector4 DarkTheme = new(0.26f, 0.26f, 0.26f, 1f);
-    internal Vector4 LightTheme = new(0.97f, 0.87f, 0.75f, 1f);
-    internal Vector4 ClassicFFTheme = new(0.21f, 0f, 0.68f, 1f);
-    internal Vector4 LightBlueTheme = new(0.21f, 0.36f, 0.59f, 0.25f);
-    internal Vector4 TransparentTheme = new(0, 0, 0, 0);
-
     public override string Name => "Pandora Quick Gather";
 
     public override string Description => "Replaces the Quick Gather checkbox with a new one that enables better quick gathering. Works on all nodes and can be interrupted at any point by disabling the checkbox. Also remembers your settings between sessions.";
@@ -207,7 +202,22 @@ public unsafe class PandoraGathering : Feature {
 
     public override FeatureType FeatureType => FeatureType.Other;
 
-    private Overlays? overlay;
+    // The game's own quick gather nodes, hidden while the Pandora panel takes their place.
+    private static readonly uint[] ReplacedNodeIds = [31, 38, 37, 33, 34];
+
+    private const int PanelColumns = 3;
+    private const int PanelRows = 3;
+    private const float PanelCheckboxHeight = 20f;
+    private const float PanelRowPitch = 26f;
+    private const float PanelTopPadding = 4f;
+    private const float PanelTextTop = PanelTopPadding + PanelRows * PanelRowPitch + 2f;
+    private const float PanelTextHeight = 18f;
+
+    private AddonController? panelController;
+    private ResNode? panel;
+    private TextNode? locationEffectNode;
+    private TextNode? locationEffectNode2;
+    private readonly List<(CheckboxNode Node, Func<bool> IsChecked)> panelCheckboxes = [];
 
     public override bool UseAutoConfig => false;
 
@@ -216,11 +226,16 @@ public unsafe class PandoraGathering : Feature {
     private uint CurrentIntegrity { get; set; } = 0;
     private uint MaxIntegrity { get; set; } = 0;
 
-    public override bool DrawConditions() => TryGetAddonByName<AtkUnitBase>("Gathering", out _);
-
     public override void Enable() {
-        overlay = new Overlays(this);
         Config = LoadConfig<Configs>() ?? new Configs();
+
+        panelController = new AddonController {
+            AddonName = "Gathering",
+            OnSetup = AttachPanel,
+            OnFinalize = DetachPanel,
+            OnUpdate = UpdatePanel,
+        };
+        panelController.Enable();
 
         quickGatherToggle ??= Svc.Hook.HookFromAddress<AddonGathering.Delegates.NotifyQuickGatherState>((nint)AddonGathering.MemberFunctionPointers.NotifyQuickGatherState, QuickGatherToggle);
 
@@ -249,7 +264,8 @@ public unsafe class PandoraGathering : Feature {
     }
 
     public override void Disable() {
-        P.Ws.RemoveWindow(overlay!);
+        panelController?.Dispose();
+        panelController = null;
         SaveConfig(Config);
         quickGatherToggle?.Disable();
         Svc.AddonLifecycle.UnregisterListener(OnEvent);
@@ -257,13 +273,6 @@ public unsafe class PandoraGathering : Feature {
         Svc.Chat.ChatMessage -= CheckRevisit;
         Svc.Framework.Update -= UpdateIntegrity;
 
-        if (TryGetAddonByName<AtkUnitBase>("Gathering", out var addon)) {
-            addon->GetNodeById(38)->ToggleVisibility(true);
-            addon->GetNodeById(37)->ToggleVisibility(true);
-            addon->GetNodeById(33)->ToggleVisibility(true);
-            addon->GetNodeById(34)->ToggleVisibility(true);
-            addon->GetNodeById(31)->ToggleVisibility(true);
-        }
         Svc.Condition.ConditionChange -= ResetCounter;
 
         base.Disable();
@@ -274,175 +283,189 @@ public unsafe class PandoraGathering : Feature {
         base.Dispose();
     }
 
-    public override unsafe void Draw() {
-        if (TryGetAddonByName<AtkUnitBase>("Gathering", out var addon)) {
-            if (!addon->IsVisible) return;
+    private void AttachPanel(AtkUnitBase* addon) {
+        RemovePanel();
 
-            var node = addon->GetNodeById(31);
+        var anchor = addon->GetNodeById(31);
+        if (anchor == null || Svc.Objects.LocalPlayer is not { } player)
+            return;
 
-            if (node->IsVisible())
-                node->ToggleVisibility(false);
+        panel = new ResNode {
+            Position = new Vector2(anchor->X - 15f, anchor->Y),
+            Size = new Vector2(anchor->Width * 1.065f, PanelTextTop + PanelTextHeight * 2),
+        };
+        panel.AttachNode(anchor, NodePosition.AfterTarget);
 
-            var position = AtkResNodeHelper.GetNodePosition(node);
-            var scale = AtkResNodeHelper.GetNodeScale(node);
-            var size = new Vector2(node->Width, node->Height) * scale;
+        var actions = Svc.Data.GetExcelSheet<Action>(Svc.ClientState.ClientLanguage);
+        string Use(uint actionId) => $"Use {actions.GetRow(actionId).Name}";
 
-            Svc.GameConfig.TryGet(Dalamud.Game.Config.SystemConfigOption.ColorThemeType, out uint color);
+        AddPanelCheckbox("Enable P. Gathering", () => Config.Gathering, value => {
+            Config.Gathering = value;
+            if (value && TryGetAddonByName<AddonGathering>("Gathering", out var gathering) && gathering->QuickGatheringComponentCheckBox->IsChecked)
+                QuickGatherToggle(null);
 
-            var theme = TransparentTheme;
-            var isLightTheme = color is 1 or 4 or 7;
+            if (!value)
+                TaskManager.Abort();
+        });
 
-            addon->GetNodeById(38)->ToggleVisibility(false);
-            addon->GetNodeById(37)->ToggleVisibility(false);
-            addon->GetNodeById(33)->ToggleVisibility(false);
-            addon->GetNodeById(34)->ToggleVisibility(false);
+        var rememberItem = AddPanelCheckbox("Remember Item", () => Config.RememberLastNode, value => Config.RememberLastNode = value);
+        if (InDiadem)
+            rememberItem.TextTooltip = "In the Diadem, this will remember the last slot selected and not the last item due to the varying nature of the nodes.";
 
-            LocationEffect = addon->GetNodeById(34)->GetAsAtkTextNode()->NodeText.GetText();
-            LocationEffect2 = addon->GetNodeById(35)->GetAsAtkTextNode()->NodeText.GetText();
-            if (isLightTheme) {
-                ImGui.PushStyleColor(ImGuiCol.Text, new Vector4(0f, 0f, 0f, 1f));
-            }
+        // Yield, bountiful yield, tidings and integrity actions for botanist (17) and miner (16).
+        (uint Yield100, uint Yield500, uint Tidings, uint SolidReason)? jobActions = player.ClassJob.RowId switch {
+            17 => (4087, 224, 21204, 215),
+            16 => (4073, 241, 21203, 232),
+            _ => null,
+        };
 
-            ImGui.PushStyleColor(ImGuiCol.WindowBg, ImGui.GetColorU32(theme));
-            ImGui.PushStyleColor(ImGuiCol.FrameBg, ImGuiColors.DalamudGrey3);
-            ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 0f.Scale());
-            ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(0f.Scale(), 0f.Scale()));
-            ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 1f.Scale());
-            ImGui.PushStyleVar(ImGuiStyleVar.WindowMinSize, size);
-
-            ImGui.GetFont().Scale = scale.X;
-            var oldScale = ImGui.GetIO().FontGlobalScale;
-            ImGui.GetIO().FontGlobalScale = 0.83f;
-            ImGui.PushFont(ImGui.GetFont());
-            size.Y *= 6.3f;
-            size.X *= 1.065f;
-            position.X -= 15f * scale.X;
-
-            ImGuiHelpers.ForceNextWindowMainViewport();
-            ImGuiHelpers.SetNextWindowPosRelativeMainViewport(position);
-            ImGui.SetNextWindowSize(size);
-            ImGui.Begin($"###PandoraGathering{node->NodeId}", ImGuiWindowFlags.NoNavFocus | ImGuiWindowFlags.AlwaysUseWindowPadding | ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoSavedSettings
-                | ImGuiWindowFlags.NoResize);
-
-            ImGui.Dummy(new Vector2(2f));
-
-            ImGui.Columns(3, default, false);
-
-            if (ImGui.Checkbox("Enable P. Gathering", ref Config.Gathering)) {
-                if (Config.Gathering && node->GetAsAtkComponentCheckBox()->IsChecked)
-                    QuickGatherToggle(null);
-
-                if (!Config.Gathering)
-                    TaskManager.Abort();
-
-                SaveConfig(Config);
-            }
-
-            ImGui.NextColumn();
-
-            if (ImGui.Checkbox("Remember Item", ref Config.RememberLastNode))
-                SaveConfig(Config);
-
-            if (ImGui.IsItemHovered() && InDiadem) {
-                ImGui.BeginTooltip();
-                ImGui.Text("In the Diadem, this will remember the last slot selected and not the last item due to the varying nature of the nodes.");
-                ImGui.EndTooltip();
-            }
-            var language = Svc.ClientState.ClientLanguage;
-            switch (Svc.Objects.LocalPlayer!.ClassJob.RowId) {
-                case 17:
-                    ImGui.NextColumn();
-                    if (ImGui.Checkbox($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(4087).Name.ToString()}", ref Config.Use100GPYield)) {
-                        Config.UseGivingLand = false;
-                        Config.UseTwelvesBounty = false;
-                        SaveConfig(Config);
-                    }
-                    ImGui.NextColumn();
-                    if (ImGui.Checkbox($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(224).Name.ToString()}", ref Config.Use500GPYield)) {
-                        Config.UseGivingLand = false;
-                        Config.UseTwelvesBounty = false;
-                        SaveConfig(Config);
-                    }
-                    ImGui.NextColumn();
-                    if (ImGui.Checkbox($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(21204).Name.ToString()}", ref Config.UseTidings)) {
-                        Config.UseGivingLand = false;
-                        Config.UseTwelvesBounty = false;
-                        SaveConfig(Config);
-                    }
-                    ImGui.NextColumn();
-                    if (ImGui.Checkbox($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(215).Name.ToString()}", ref Config.UseSolidReason)) {
-                        SaveConfig(Config);
-                    }
-                    break;
-                case 16:
-                    ImGui.NextColumn();
-                    if (ImGui.Checkbox($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(4073).Name.ToString()}", ref Config.Use100GPYield)) {
-                        Config.UseGivingLand = false;
-                        Config.UseTwelvesBounty = false;
-                        SaveConfig(Config);
-                    }
-                    ImGui.NextColumn();
-                    if (ImGui.Checkbox($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(241).Name.ToString()}", ref Config.Use500GPYield)) {
-                        Config.UseGivingLand = false;
-                        Config.UseTwelvesBounty = false;
-                        SaveConfig(Config);
-                    }
-                    ImGui.NextColumn();
-                    if (ImGui.Checkbox($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(21203).Name.ToString()}", ref Config.UseTidings)) {
-                        Config.UseGivingLand = false;
-                        Config.UseTwelvesBounty = false;
-                        SaveConfig(Config);
-                    }
-                    ImGui.NextColumn();
-                    if (ImGui.Checkbox($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(232).Name.ToString()}", ref Config.UseSolidReason)) {
-                        SaveConfig(Config);
-                    }
-                    break;
-            }
-
-            ImGui.NextColumn();
-            if (ImGui.Checkbox($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(4590).Name.ToString()}", ref Config.UseGivingLand)) {
-                Config.Use100GPYield = false;
-                Config.Use500GPYield = false;
-                Config.UseTidings = false;
-                SaveConfig(Config);
-            }
-
-            ImGui.NextColumn();
-            if (ImGui.Checkbox($"Use {Svc.Data.GetExcelSheet<Action>(language).GetRow(282).Name.ToString().ToTitleCase()}", ref Config.UseTwelvesBounty)) {
-                Config.Use100GPYield = false;
-                Config.Use500GPYield = false;
-                Config.UseTidings = false;
-                SaveConfig(Config);
-            }
-
-            ImGui.NextColumn();
-            if (ImGui.Checkbox($"Reveal Hidden Items", ref Config.UseLuck))
-                SaveConfig(Config);
-
-            ImGui.Columns(1);
-
-            if (LocationEffect.Length > 0) {
-                ImGuiEx.LineCentered("###LocationEffect", () => {
-                    ImGui.Text($"{LocationEffect}");
-                });
-            }
-            if (LocationEffect2.Length > 0) {
-                ImGuiEx.LineCentered("###LocationEffect2", () => {
-                    ImGui.Text($"{LocationEffect2}");
-                });
-            }
-
-            ImGui.End();
-
-            ImGui.GetFont().Scale = 1;
-            ImGui.GetIO().FontGlobalScale = oldScale;
-            ImGui.PopFont();
-
-            ImGui.PopStyleVar(4);
-            ImGui.PopStyleColor(isLightTheme ? 3 : 2);
-
+        if (jobActions is { } job) {
+            AddPanelCheckbox(Use(job.Yield100), () => Config.Use100GPYield, value => {
+                Config.Use100GPYield = value;
+                Config.UseGivingLand = false;
+                Config.UseTwelvesBounty = false;
+            });
+            AddPanelCheckbox(Use(job.Yield500), () => Config.Use500GPYield, value => {
+                Config.Use500GPYield = value;
+                Config.UseGivingLand = false;
+                Config.UseTwelvesBounty = false;
+            });
+            AddPanelCheckbox(Use(job.Tidings), () => Config.UseTidings, value => {
+                Config.UseTidings = value;
+                Config.UseGivingLand = false;
+                Config.UseTwelvesBounty = false;
+            });
+            AddPanelCheckbox(Use(job.SolidReason), () => Config.UseSolidReason, value => Config.UseSolidReason = value);
         }
+
+        AddPanelCheckbox(Use(4590), () => Config.UseGivingLand, value => {
+            Config.UseGivingLand = value;
+            Config.Use100GPYield = false;
+            Config.Use500GPYield = false;
+            Config.UseTidings = false;
+        });
+        AddPanelCheckbox($"Use {actions.GetRow(282).Name.ToString().ToTitleCase()}", () => Config.UseTwelvesBounty, value => {
+            Config.UseTwelvesBounty = value;
+            Config.Use100GPYield = false;
+            Config.Use500GPYield = false;
+            Config.UseTidings = false;
+        });
+        AddPanelCheckbox("Reveal Hidden Items", () => Config.UseLuck, value => Config.UseLuck = value);
+
+        LayoutPanelCheckboxes();
+
+        locationEffectNode = AddPanelText(PanelTextTop);
+        locationEffectNode2 = AddPanelText(PanelTextTop + PanelTextHeight);
+
+        UpdatePanel(addon);
+    }
+
+    private CheckboxNode AddPanelCheckbox(string label, Func<bool> isChecked, Action<bool> onChanged) {
+        var checkbox = new CheckboxNode {
+            Height = PanelCheckboxHeight,
+            FontSize = 12,
+            String = label,
+            IsChecked = isChecked(),
+            OnChecked = value => {
+                onChanged(value);
+                SaveConfig(Config);
+                SyncPanelCheckboxes();
+            },
+        };
+        checkbox.AttachNode(panel);
+        panelCheckboxes.Add((checkbox, isChecked));
+        return checkbox;
+    }
+
+    // Columns are as wide as their longest label, with the leftover width shared out between them,
+    // so a long action name can't run into the next column.
+    private void LayoutPanelCheckboxes() {
+        var columnWidths = new float[PanelColumns];
+        for (var i = 0; i < panelCheckboxes.Count; i++) {
+            var node = panelCheckboxes[i].Node;
+            var width = PanelCheckboxHeight + node.Label.GetTextDrawSize().X + 4f;
+            node.Width = width;
+            columnWidths[i % PanelColumns] = MathF.Max(columnWidths[i % PanelColumns], width);
+        }
+
+        var gap = MathF.Max(0f, (panel!.Width - columnWidths.Sum()) / PanelColumns);
+        var columnX = new float[PanelColumns];
+        var x = gap / 2f;
+        for (var column = 0; column < PanelColumns; column++) {
+            columnX[column] = x;
+            x += columnWidths[column] + gap;
+        }
+
+        for (var i = 0; i < panelCheckboxes.Count; i++)
+            panelCheckboxes[i].Node.Position = new Vector2(columnX[i % PanelColumns], PanelTopPadding + i / PanelColumns * PanelRowPitch);
+    }
+
+    private TextNode AddPanelText(float y) {
+        var text = new TextNode {
+            Position = new Vector2(0f, y),
+            Size = new Vector2(panel!.Width, PanelTextHeight),
+            AlignmentType = AlignmentType.Center,
+        };
+        text.AttachNode(panel);
+        return text;
+    }
+
+    private void UpdatePanel(AtkUnitBase* addon) {
+        if (panel is null) {
+            AttachPanel(addon);
+            return;
+        }
+
+        foreach (var id in ReplacedNodeIds) {
+            var node = addon->GetNodeById(id);
+            if (node != null && node->IsVisible())
+                node->ToggleVisibility(false);
+        }
+
+        SetPanelText(locationEffectNode, ref LocationEffect, addon->GetNodeById(34));
+        SetPanelText(locationEffectNode2, ref LocationEffect2, addon->GetNodeById(35));
+        SyncPanelCheckboxes();
+    }
+
+    private static void SetPanelText(TextNode? target, ref string? current, AtkResNode* source) {
+        if (target is null || source == null)
+            return;
+
+        var text = source->GetAsAtkTextNode()->NodeText.GetText();
+        if (text == current)
+            return;
+
+        current = text;
+        target.String = text;
+    }
+
+    // Keeps the checkboxes in step with the config, which the settings window and other checkboxes can change.
+    private void SyncPanelCheckboxes() {
+        foreach (var (node, isChecked) in panelCheckboxes) {
+            var value = isChecked();
+            if (node.IsChecked != value)
+                node.SetValueSilent(value);
+        }
+    }
+
+    private void DetachPanel(AtkUnitBase* addon) {
+        RemovePanel();
+
+        foreach (var id in ReplacedNodeIds) {
+            var node = addon->GetNodeById(id);
+            if (node != null)
+                node->ToggleVisibility(true);
+        }
+    }
+
+    private void RemovePanel() {
+        panel?.Dispose();
+        panel = null;
+        panelCheckboxes.Clear();
+        locationEffectNode = null;
+        locationEffectNode2 = null;
+        LocationEffect = null;
+        LocationEffect2 = null;
     }
 
     private void OnEvent(AddonEvent type, AddonArgs args) {
@@ -470,7 +493,9 @@ public unsafe class PandoraGathering : Feature {
 
                 var item = ids[index];
 
-                if (item != lastGatheredItem && item != 0) {
+                // The same item can sit in a different slot on the next node (hidden items especially),
+                // so the slot has to follow the click even when the item hasn't changed.
+                if (item != 0 && (item != lastGatheredItem || index != lastGatheredIndex)) {
                     TaskManager.Abort();
                     lastGatheredIndex = (byte)index;
                     lastGatheredItem = item;

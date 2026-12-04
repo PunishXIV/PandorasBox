@@ -1,6 +1,4 @@
-using Dalamud.Bindings.ImGui;
 using ECommons.DalamudServices;
-using ECommons.ImGuiMethods;
 using ECommons.Throttlers;
 using ECommons.UIHelpers.AddonMasterImplementations;
 using FFXIVClientStructs.FFXIV.Client.Game;
@@ -9,7 +7,6 @@ using PandorasBox.FeaturesSetup;
 using PandorasBox.Helpers;
 using PandorasBox.UI;
 using System;
-using System.Numerics;
 using static ECommons.GenericHelpers;
 
 namespace PandorasBox.Features.UI;
@@ -21,72 +18,26 @@ public unsafe class ExtractAll : Feature {
 
     public override FeatureType FeatureType => FeatureType.UI;
 
-    internal Overlays OverlayWindow = null!;
+    private AddonButton? button;
 
     internal bool Extracting = false;
     public override void Enable() {
-        OverlayWindow = new(this);
+        button?.Dispose();
+        button = new AddonButton("Materialize", addon => AtkResNodeHelper.GetNativeNode(addon, 2), AddonButton.Placement.ReplaceAnchor,
+            label: () => Extracting ? "Extracting.\nClick to abort." : "Extract All",
+            onClick: ToggleExtract,
+            pressThroughWhen: () => Extracting);
+        button.Enable();
         base.Enable();
     }
 
-    public override bool DrawConditions() => TryGetAddonByName<AtkUnitBase>("Materialize", out _);
-
-    public override void Draw() {
-        try {
-            if (!TryGetAddonByName<AtkUnitBase>("Materialize", out var ptr)) {
-                Abort();
-                return;
-            }
-            if (!ptr->IsVisible || !ptr->IsFullyLoaded())
-                return;
-
-            var node = ptr->UldManager.NodeList[2];
-
-            if (node == null)
-                return;
-
-            if (node->IsVisible())
-                node->ToggleVisibility(false);
-
-            var position = AtkResNodeHelper.GetNodePosition(node);
-            var scale = AtkResNodeHelper.GetNodeScale(node);
-            var size = new Vector2(node->Width, node->Height) * scale;
-
-            ImGuiHelpers.ForceNextWindowMainViewport();
-            ImGuiHelpers.SetNextWindowPosRelativeMainViewport(position);
-
-            ImGui.PushStyleColor(ImGuiCol.WindowBg, 0);
-            var oldSize = ImGui.GetFont().Scale;
-            ImGui.GetFont().Scale *= scale.X;
-            ImGui.PushFont(ImGui.GetFont());
-            ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 5f.Scale());
-            ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2(0f.Scale(), 0f.Scale()));
-            ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(0f.Scale(), 0f.Scale()));
-            ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f.Scale());
-            ImGui.PushStyleVar(ImGuiStyleVar.WindowMinSize, size);
-            ImGui.Begin($"###RepairAll{node->NodeId}", ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoNavFocus
-                | ImGuiWindowFlags.AlwaysUseWindowPadding | ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoSavedSettings);
-
-            if (!Extracting) {
-                if (ImGui.Button($"Extract All###StartExtract", size)) {
-                    Extracting = true;
-                    TryExtractAll();
-                }
-            }
-            else {
-                if (ImGui.Button($"Extracting. Click to abort.###AbortExtract", size)) {
-                    Abort();
-                }
-            }
-
-            ImGui.End();
-            ImGui.PopStyleVar(5);
-            ImGui.GetFont().Scale = oldSize;
-            ImGui.PopFont();
-            ImGui.PopStyleColor();
+    private void ToggleExtract() {
+        if (!Extracting) {
+            Extracting = true;
+            TryExtractAll();
         }
-        catch (Exception e) {
-            Svc.Log.Debug(e, "ExtractAllException");
+        else {
+            Abort();
         }
     }
 
@@ -351,16 +302,8 @@ public unsafe class ExtractAll : Feature {
         return true;
     }
     public override void Disable() {
-        P.Ws.RemoveWindow(OverlayWindow);
-        OverlayWindow = null!;
-        if (TryGetAddonByName<AtkUnitBase>("Materialize", out var ptr)) {
-            var node = ptr->UldManager.NodeList[2];
-
-            if (node == null)
-                return;
-
-            node->ToggleVisibility(true);
-        }
+        button?.Dispose();
+        button = null;
         base.Disable();
     }
 }

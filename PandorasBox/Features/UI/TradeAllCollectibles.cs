@@ -1,11 +1,8 @@
 using ECommons.DalamudServices;
-using ECommons.ImGuiMethods;
 using FFXIVClientStructs.FFXIV.Component.GUI;
-using Dalamud.Bindings.ImGui;
 using PandorasBox.FeaturesSetup;
 using PandorasBox.Helpers;
 using PandorasBox.UI;
-using System.Numerics;
 using static ECommons.GenericHelpers;
 
 namespace PandorasBox.Features.UI;
@@ -13,73 +10,44 @@ namespace PandorasBox.Features.UI;
 public unsafe class TradeAllCollectibles : Feature {
     public override string Name => "Trade All Collectables";
 
-    public override string Description => "Replaces the Trade button on the collectables interface with a Trade All button for the selected collectable.";
+    public override string Description => "Adds a Trade All button to the collectables interface for the selected collectable.";
 
     public override FeatureType FeatureType => FeatureType.UI;
 
     public bool Trading { get; private set; } = false;
 
-    internal Overlays overlay = null!;
+    private AddonButton? button;
     public override void Enable() {
-        overlay = new(this);
+        button?.Dispose();
+        button = new AddonButton("CollectablesShop", addon => addon->GetNodeById(51), AddonButton.Placement.ReplaceAnchor,
+            label: () => Trading ? "Trading.\nClick to abort." : "Trade All",
+            onClick: ToggleTrade,
+            // Node 35 is the line dividing the two halves of the window. It is a rotated node, so the button
+            // stays a sibling of the original Trade button and is only lined up against it.
+            leftEdge: addon => addon->GetNodeById(35),
+            keepAnchorVisible: true,
+            pressThroughWhen: () => Trading);
+        button.Enable();
         base.Enable();
     }
 
-    public override bool DrawConditions() => TryGetAddonByName<AtkUnitBase>("CollectablesShop", out _);
-
-    public override void Draw() {
-        if (!TryGetAddonByName<AtkUnitBase>("CollectablesShop", out var addon) || !addon->IsVisible || !addon->IsFullyLoaded())
-            return;
-
-        var tradeButton = addon->GetNodeById(51);
-
-        if (tradeButton->IsVisible())
-            tradeButton->ToggleVisibility(false);
-
-        var position = AtkResNodeHelper.GetNodePosition(tradeButton);
-        var scale = AtkResNodeHelper.GetNodeScale(tradeButton);
-        var size = new Vector2(tradeButton->Width, tradeButton->Height) * scale;
-
-        ImGuiHelpers.ForceNextWindowMainViewport();
-        ImGuiHelpers.SetNextWindowPosRelativeMainViewport(position);
-
-        ImGui.PushStyleColor(ImGuiCol.WindowBg, 0);
-        var oldSize = ImGui.GetFont().Scale;
-        ImGui.GetFont().Scale *= scale.X;
-        ImGui.PushFont(ImGui.GetFont());
-        ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 0f.Scale());
-        ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2(0f.Scale(), 0f.Scale()));
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(0f.Scale(), 0f.Scale()));
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0f.Scale());
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowMinSize, size);
-        ImGui.Begin($"###RepairAll{tradeButton->NodeId}", ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoNavFocus
-            | ImGuiWindowFlags.AlwaysUseWindowPadding | ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoSavedSettings);
-
+    private void ToggleTrade() {
         if (!Trading) {
-            if (ImGui.Button($"Trade All###StartTrade", size)) {
-                Trading = true;
-                TryTradeAll();
-            }
+            Trading = true;
+            TryTradeAll();
         }
         else {
-            if (ImGui.Button($"Trading. Click to abort.###AbortTrade", size)) {
-                Trading = false;
-                TaskManager.Abort();
-            }
+            Trading = false;
+            TaskManager.Abort();
         }
-
-        ImGui.End();
-        ImGui.PopStyleVar(5);
-        ImGui.GetFont().Scale = oldSize;
-        ImGui.PopFont();
-        ImGui.PopStyleColor();
     }
 
     private void TryTradeAll() {
         if (!TryGetAddonByName<AtkUnitBase>("CollectablesShop", out var addon) || !addon->IsVisible) return;
 
-        var list = addon->UldManager.NodeList[22]->GetAsAtkComponentList();
-        var listCount = list->ListLength;
+        var listNode = AtkResNodeHelper.GetNativeNode(addon, 22);
+        var list = listNode != null ? listNode->GetAsAtkComponentList() : null;
+        var listCount = list != null ? list->ListLength : 0;
 
         if (listCount == 0) {
             Trading = false;
@@ -101,18 +69,8 @@ public unsafe class TradeAllCollectibles : Feature {
     }
 
     public override void Disable() {
-        P.Ws.RemoveWindow(overlay);
-        overlay = null!;
-        ReEnableButton();
+        button?.Dispose();
+        button = null;
         base.Disable();
-    }
-
-    private void ReEnableButton() {
-        if (!TryGetAddonByName<AtkUnitBase>("CollectablesShop", out var addon) || !addon->IsVisible) return;
-
-        var tradeButton = addon->UldManager.NodeList[2];
-
-        if (!tradeButton->IsVisible())
-            tradeButton->ToggleVisibility(true);
     }
 }

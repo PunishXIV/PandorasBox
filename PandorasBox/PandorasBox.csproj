@@ -16,6 +16,7 @@
 
     <ItemGroup>
         <PackageReference Include="ECommons" Version="3.2.1.26" />
+        <PackageReference Include="KamiToolKit" Version="3.0.28" />
         <PackageReference Include="NAudio" Version="2.1.0" />
     </ItemGroup>
 

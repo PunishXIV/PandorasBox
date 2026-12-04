@@ -37,7 +37,7 @@ public unsafe class AutoSprint : Feature {
     private void RunFeature(IFramework framework) {
         if (Svc.Objects.LocalPlayer == null) return;
 
-        if (!TerritoryInfo.Instance()->InSanctuary || MJIManager.Instance()->IsPlayerInSanctuary)
+        if (!TerritoryInfo.Instance()->InSanctuary || InIslandSanctuary())
             return;
 
         if (Config.ExcludeHousing) {

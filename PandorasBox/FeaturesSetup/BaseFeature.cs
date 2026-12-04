@@ -45,9 +45,6 @@ public abstract class BaseFeature {
     public abstract string Description { get; }
 
     public static readonly SeString PandoraPayload = new SeString(new UIForegroundPayload(32)).Append($"{SeIconChar.BoxedLetterP.ToIconString()}{SeIconChar.BoxedLetterA.ToIconString()}{SeIconChar.BoxedLetterN.ToIconString()}{SeIconChar.BoxedLetterD.ToIconString()}{SeIconChar.BoxedLetterO.ToIconString()}{SeIconChar.BoxedLetterR.ToIconString()}{SeIconChar.BoxedLetterA.ToIconString()} ").Append(new UIForegroundPayload(0));
-    public virtual void Draw() { }
-    public virtual bool DrawConditions() { return false; }
-
     public virtual bool Ready { get; protected set; }
 
     public abstract FeatureType FeatureType { get; }
@@ -401,6 +398,9 @@ public abstract class BaseFeature {
     }
 
     public unsafe bool IsInDuty() => GameMain.Instance()->CurrentContentFinderConditionId > 0;
+
+    // Goes by the zone itself; MJIManager's IsPlayerInSanctuary flag has not been reliable for this.
+    public bool InIslandSanctuary() => Svc.ClientState.TerritoryType == 1055;
 
     public unsafe bool ZoneHasFlight() {
         if (Svc.Objects.LocalPlayer is null) return false;

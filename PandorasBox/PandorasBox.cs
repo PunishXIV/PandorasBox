@@ -7,10 +7,13 @@ using PandorasBox.Features;
 using PandorasBox.FeaturesSetup;
 using PandorasBox.IPC;
 using PandorasBox.UI;
+using KamiToolKit;
 using PunishLib;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Threading.Tasks;
 
 namespace PandorasBox;
 
@@ -19,6 +22,7 @@ public class PandorasBox : IDalamudPlugin {
     private const string CommandName = "/pandora";
     internal WindowSystem Ws;
     internal MainWindow MainWindow;
+    private bool kamiToolKitReady;
 
     public static PandorasBox P { get; private set; } = null!;
     public static Configuration Config { get; private set; } = null!;
@@ -31,10 +35,22 @@ public class PandorasBox : IDalamudPlugin {
         Ws = new();
         MainWindow = new();
         provider = new FeatureProvider(Assembly.GetExecutingAssembly());
-        _ = framework.RunOnFrameworkThread(() => {
-            ECommonsMain.Init(pluginInterface, P, ECommons.Module.All);
-            Initialize();
-        });
+        _ = LoadAsync(pluginInterface, framework);
+    }
+
+    private async Task LoadAsync(IDalamudPluginInterface pluginInterface, IFramework framework) {
+        try {
+            await framework.RunOnFrameworkThread(() => ECommonsMain.Init(pluginInterface, P, ECommons.Module.All));
+
+            // Native UI nodes need KamiToolKit ready before any feature is enabled.
+            await KamiToolKitLibrary.InitializeAsync(pluginInterface, Name);
+            kamiToolKitReady = true;
+
+            await framework.RunOnFrameworkThread(Initialize);
+        }
+        catch (Exception ex) {
+            Svc.Log.Error(ex, "Pandora's Box failed to load");
+        }
     }
 
     private void Initialize() {
@@ -75,6 +91,10 @@ public class PandorasBox : IDalamudPlugin {
         FeatureProviders.Clear();
         PandoraIPC.Dispose();
         Events.Disable();
+
+        // Last, so every feature has already removed its own nodes.
+        if (kamiToolKitReady)
+            KamiToolKitLibrary.Dispose();
     }
 
     private void OnCommand(string command, string args) {
