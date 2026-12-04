@@ -16,7 +16,7 @@ internal class TurboController : Feature {
 
     public override FeatureType FeatureType => FeatureType.Other;
 
-    private Hook<PadDeviceInterface.Delegates.Poll>? gamepadPoll;
+    private Hook<PadDeviceInterface.Delegates.Update>? gamepadPoll;
     private delegate int ControllerPoll(IntPtr controllerInput);
 
     private long ThrottleTime { get; set; } = Environment.TickCount64;
@@ -34,16 +34,18 @@ internal class TurboController : Feature {
     public override bool UseAutoConfig => false;
     public override unsafe void Enable() {
         Config = LoadConfig<Configs>() ?? new Configs();
-        gamepadPoll ??= HookFromVTable<PadDeviceInterface.Delegates.Poll>(PadDevice.StaticVirtualTablePointer, 2, GamepadPollDetour);
+        gamepadPoll ??= Svc.Hook.HookFromAddress<PadDeviceInterface.Delegates.Update>((nint)PadDevice.StaticVirtualTablePointer->Update, GamepadPollDetour);
         gamepadPoll?.Enable();
         base.Enable();
     }
 
-    private unsafe nint GamepadPollDetour(PadDeviceInterface* gamepadInput) {
+    private unsafe void GamepadPollDetour(PadDeviceInterface* gamepadInput) {
         var input = (PadDevice*)gamepadInput;
 
-        if (Config.CombatOnly && !Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.InCombat])
-            return gamepadPoll!.Original(gamepadInput);
+        if (Config.CombatOnly && !Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.InCombat]) {
+            gamepadPoll!.Original(gamepadInput);
+            return;
+        }
 
         foreach (var btn in GamePad.ControllerButtons) {
             if (GamePad.IsButtonHeld(btn.Key)) {
@@ -57,7 +59,7 @@ internal class TurboController : Feature {
             }
         }
 
-        return gamepadPoll!.Original(gamepadInput);
+        gamepadPoll!.Original(gamepadInput);
     }
 
     protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) => {

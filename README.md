@@ -16,7 +16,7 @@ Open the Dalamud Settings menu in game and follow the steps below. This can be d
 
 A few examples of the included features are:
 
-- Auto-mount after combat
+- Auto-mount after combat, after gathering or on zone change
 - Leave a duty quickly with a command
 - Skip `/mount` lines in macros if already mounted
 - Automatically open nearby treasure chests

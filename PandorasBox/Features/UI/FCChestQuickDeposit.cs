@@ -33,8 +33,6 @@ internal unsafe class FCChestQuickDeposit : Feature {
     }
 
     private static readonly SeString DepositString = new SeString().Append(new TextPayload("Deposit into FC Chest"));
-    private readonly AgentFreeCompanyChest.Delegates.MoveItemInChest moveItemHook = Marshal.GetDelegateForFunctionPointer<AgentFreeCompanyChest.Delegates.MoveItemInChest>((nint)AgentFreeCompanyChest.MemberFunctionPointers.MoveItemInChest);
-
     public override void Enable() {
         Svc.ContextMenu.OnMenuOpened += AddInventoryItem;
         Config = LoadConfig<Configs>() ?? new Configs();
@@ -105,7 +103,7 @@ internal unsafe class FCChestQuickDeposit : Feature {
         short destSlot = CheckFCChestSlots(FCPage, ItemId, itemAmount, itemHq);
         if (sourceInventory != null && destSlot != -1) {
             try {
-                moveItemHook(AgentFreeCompanyChest.Instance(), (InventoryType)sourceInventory, (uint)slot, (InventoryType)FCPage, (uint)destSlot);
+                AgentFreeCompanyChest.Instance()->MoveItemInChest((InventoryType)sourceInventory, (uint)slot, (InventoryType)FCPage, (uint)destSlot);
             }
             catch (Exception ex) {
                 ex.Log();
