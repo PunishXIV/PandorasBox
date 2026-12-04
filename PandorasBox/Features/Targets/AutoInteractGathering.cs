@@ -6,6 +6,7 @@ using ECommons.DalamudServices;
 using ECommons.GameHelpers;
 using FFXIVClientStructs.FFXIV.Client.Game.Control;
 using FFXIVClientStructs.FFXIV.Client.Game.MJI;
+using FFXIVClientStructs.FFXIV.Client.Game.Object;
 using Lumina.Excel.Sheets;
 using PandorasBox.FeaturesSetup;
 using PandorasBox.Helpers;
@@ -57,6 +58,9 @@ public unsafe class AutoInteractGathering : Feature {
 
         [FeatureConfigOption("Zone Whitelist", "TerritorySelection", 7)]
         public List<uint> ZoneWhitelist = [];
+
+        [FeatureConfigOption("Exclude Nodes Without Full Durability", "", 8)]
+        public bool ExcludePartiallyGathered = false;
     }
 
     public Configs Config { get; private set; } = null!;
@@ -112,6 +116,9 @@ public unsafe class AutoInteractGathering : Feature {
             return;
         }
 
+        if (Config.ExcludePartiallyGathered && IsPartiallyGathered(nearestNode))
+            return;
+
         var gatheringPoint = Svc.Data.GetExcelSheet<GatheringPoint>().First(x => x.RowId == nearestNode.BaseId);
         var job = gatheringPoint.GatheringPointBase.Value.GatheringType.Value.RowId;
         var targetGp = Math.Min(Config.RequiredGP, Svc.Objects.LocalPlayer.MaxGp);
@@ -146,6 +153,20 @@ public unsafe class AutoInteractGathering : Feature {
             TaskManager.EnqueueWithTimeout(() => { TargetSystem.Instance()->OpenObjectInteraction(baseObj); return true; }, 1000);
             return;
         }
+    }
+
+    // The same remaining/max pair the game uses to fill a node's bar on the target bar and nameplate,
+    // so it is kept up to date without the gathering window being open.
+    private static bool IsPartiallyGathered(Dalamud.Game.ClientState.Objects.Types.IGameObject node) {
+        if (node.ObjectKind != Dalamud.Game.ClientState.Objects.Enums.ObjectKind.GatheringPoint)
+            return false;
+
+        var impl = ((GatheringPointObject*)node.Address)->Impl;
+        if (impl == null || impl->EventHandler == null)
+            return false;
+
+        var handler = impl->EventHandler;
+        return handler->RemainingCount < handler->Count;
     }
 
     public override void Disable() {
