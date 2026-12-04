@@ -1,8 +1,10 @@
 using Dalamud.Game.ClientState.GamePad;
 using Dalamud.Hooking;
+using Dalamud.Interface.Components;
 using ECommons.DalamudServices;
 using ECommons.Gamepad;
 using FFXIVClientStructs.FFXIV.Client.System.Input;
+using FFXIVClientStructs.FFXIV.Client.UI;
 using Dalamud.Bindings.ImGui;
 using PandorasBox.FeaturesSetup;
 using System;
@@ -27,6 +29,8 @@ internal class TurboController : Feature {
         public List<GamepadButtons> ExcludedButtons = [];
 
         public bool CombatOnly = false;
+
+        public bool CrossHotbarOnly = false;
     }
 
     public Configs Config { get; set; } = null!;
@@ -47,9 +51,18 @@ internal class TurboController : Feature {
             return;
         }
 
+        if (Config.CrossHotbarOnly && !IsCrossHotbarActive()) {
+            gamepadPoll!.Original(gamepadInput);
+            return;
+        }
+
         foreach (var btn in GamePad.ControllerButtons) {
             if (GamePad.IsButtonHeld(btn.Key)) {
                 if (Config.ExcludedButtons.Contains(btn.Key))
+                    continue;
+
+                // These are what hold the cross hotbar open, so pulsing them would close it.
+                if (Config.CrossHotbarOnly && btn.Key is GamepadButtons.L2 or GamepadButtons.R2)
                     continue;
 
                 if (Environment.TickCount64 >= ThrottleTime) {
@@ -62,12 +75,22 @@ internal class TurboController : Feature {
         gamepadPoll!.Original(gamepadInput);
     }
 
+    // True while a cross hotbar set is selected: a trigger held, both held, or a double tap (WXHB).
+    private static unsafe bool IsCrossHotbarActive() {
+        var addon = (AddonActionCross*)Svc.GameGui.GetAddonByName("_ActionCross").Address;
+        return addon != null && addon->Selected != ActionCrossSelect.None;
+    }
+
     protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) => {
         if (ImGui.InputInt("Interval (ms)", ref Config.Throttle, 10, 50))
             hasChanged = true;
 
         if (ImGui.Checkbox("In Combat Only", ref Config.CombatOnly))
             hasChanged = true;
+
+        if (ImGui.Checkbox("Only While Cross Hotbar Is Active", ref Config.CrossHotbarOnly))
+            hasChanged = true;
+        ImGuiComponents.HelpMarker("Only applies while a cross hotbar set is selected. L2 / LT and R2 / RT are never affected with this on.");
 
         ImGui.Spacing();
         ImGui.Text("Excluded Buttons");
