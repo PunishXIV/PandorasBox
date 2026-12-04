@@ -1,21 +1,11 @@
 using Dalamud.Bindings.ImGui;
-using Dalamud.Game.Addon.Lifecycle;
-using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
-using Dalamud.Game.ClientState.Objects.SubKinds;
-using Dalamud.Game.ClientState.Objects.Types;
 using Dalamud.Game.ClientState.Party;
 using Dalamud.Game.Text.SeStringHandling;
 using Dalamud.Game.Text.SeStringHandling.Payloads;
-using ECommons;
 using ECommons.DalamudServices;
-using ECommons.GameFunctions;
 using ECommons.GameHelpers;
-using FFXIVClientStructs.FFXIV.Client.Game;
+using ECommons.Throttlers;
 using FFXIVClientStructs.FFXIV.Client.System.String;
-using FFXIVClientStructs.FFXIV.Client.UI;
-using FFXIVClientStructs.FFXIV.Client.UI.Agent;
-using FFXIVClientStructs.FFXIV.Client.UI.Info;
-using FFXIVClientStructs.FFXIV.Component.GUI;
 using PandorasBox.FeaturesSetup;
 using System;
 using System.Collections.Generic;
@@ -24,7 +14,7 @@ using System.Runtime.InteropServices;
 
 namespace PandorasBox.Features.UI;
 
-public class AutoVoteMvp : Feature {
+public unsafe class AutoVoteMvp : Feature {
     public override string Name => "Auto-Commendation after Duty";
     public override string Description => "Automatically give a commendation to a random player in your party at the end of a duty.";
     public override FeatureType FeatureType => FeatureType.UI;
@@ -32,6 +22,17 @@ public class AutoVoteMvp : Feature {
     public override bool UseAutoConfig => false;
     private List<uint> DeadPlayers { get; set; } = [];
     private Dictionary<uint, int> DeathTracker { get; set; } = [];
+
+    // The commendation windows are only pickers: both end in the same call with the chosen player's
+    // content id. The duty's director holds who can be voted for, so neither window has to be open.
+    private const string VoteSig = "48 89 5C 24 ?? 57 48 83 EC 20 48 8B F9 E8 ?? ?? ?? ?? 48 8B C8 E8 ?? ?? ?? ?? 48 8B D8 48 85 C0 74 ?? 48 8B C8";
+    private const string GetCandidatesSig = "48 89 5C 24 ?? 57 48 83 EC 20 8B DA 48 8B F9 E8 ?? ?? ?? ?? 48 8B C8 E8 ?? ?? ?? ?? 48 85 C0 75";
+    private const int MaxCandidates = 7;
+
+    // Does nothing unless voting is open and the content id is one of the director's candidates.
+    private delegate* unmanaged<ulong, byte> vote;
+    // Fills the buffer with the content ids that can still be voted for. Empty once a vote has been cast.
+    private delegate* unmanaged<ulong*, uint, uint> getCandidates;
 
     public class Configs : FeatureConfig {
         public int Priority = 0;
@@ -43,32 +44,37 @@ public class AutoVoteMvp : Feature {
 
     public Configs Config { get; private set; } = null!;
 
-    public override unsafe void Enable() {
+    public override void Enable() {
         Config = LoadConfig<Configs>() ?? new Configs();
+
+        if (Svc.SigScanner.TryScanText(VoteSig, out var votePtr) && Svc.SigScanner.TryScanText(GetCandidatesSig, out var candidatesPtr)) {
+            vote = (delegate* unmanaged<ulong, byte>)votePtr;
+            getCandidates = (delegate* unmanaged<ulong*, uint, uint>)candidatesPtr;
+        }
+        else {
+            vote = null;
+            getCandidates = null;
+            Svc.Log.Error($"[{Name}] Could not find the commendation functions, so no commendations will be given.");
+        }
+
         Svc.Framework.Update += FrameworkUpdate;
-        Svc.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, "BannerMIP", OnBannerSetup);
         base.Enable();
     }
 
     public override void Disable() {
         SaveConfig(Config);
         Svc.Framework.Update -= FrameworkUpdate;
-        Svc.AddonLifecycle.UnregisterListener(OnBannerSetup);
         base.Disable();
     }
 
-    private unsafe void FrameworkUpdate(IFramework framework) {
+    private void FrameworkUpdate(IFramework framework) {
         if (Player.Object == null) return;
         if (Svc.ClientState.IsPvP) return;
         CheckForDeadPartyMembers();
-    }
 
-    private unsafe void OnBannerSetup(AddonEvent type, AddonArgs args) {
-        if (Svc.ClientState.IsPvP) return;
-        var atk = (AtkUnitBase*)args.Addon.Address;
+        if (!EzThrottler.Throttle("AutoVoteMvp", 500)) return;
         try {
-            if (ChoosePlayer(atk) is not -1 and var playerIndex)
-                VoteBanner((AtkUnitBase*)args.Addon.Address, playerIndex);
+            TryVote();
         }
         catch (Exception e) {
             Svc.Log.Error(e, "Failed to vote!");
@@ -99,130 +105,80 @@ public class AutoVoteMvp : Feature {
         }
     }
 
-    private unsafe int ChoosePlayer(AtkUnitBase* bannerWindow) {
-        var agentList = GetCandidatesFromAgent().ToList();
-        List<IPlayerCharacter> list = [];
+    private void TryVote() {
+        if (vote == null || getCandidates == null) return;
 
-        foreach (var obj in Svc.Objects.OfType<IPlayerCharacter>()) {
-            if (obj.Struct()->ContentId == 0) continue;
-            if (agentList.Any(x => x != 0 && x == obj.Struct()->ContentId))
-                list.Add(obj);
+        var candidates = GetCandidates();
+        if (candidates.Count == 0) return;
+
+        var voteTarget = ChoosePlayer(candidates);
+        if (voteTarget == null) return;
+
+        var contentId = (ulong)voteTarget.ContentId;
+        vote(contentId);
+
+        // A vote that went through clears the director's candidates; if they are still there it wasn't
+        // accepted yet (voting not open), and the next pass tries again.
+        if (GetCandidates().Count != 0) return;
+
+        Svc.Log.Debug($"Commended {voteTarget.Name.TextValue}");
+        if (!Config.HideChat) {
+            var payload = PandoraPayload.Payloads.ToList();
+            payload.AddRange(
+            [
+                new TextPayload("Commend given to "),
+                voteTarget.ClassJob.Value.Role switch
+                {
+                    1 => new IconPayload(BitmapFontIcon.Tank),
+                    4 => new IconPayload(BitmapFontIcon.Healer),
+                    _ => new IconPayload(BitmapFontIcon.DPS),
+                },
+                new PlayerPayload(voteTarget.Name.TextValue, voteTarget.World.RowId),
+            ]);
+            Svc.Chat.Print(new SeString(payload));
         }
-
-        if (!list.Any()) return -1;
-
-        if (Config.ExcludeDeaths) {
-            foreach (var deadPlayers in DeathTracker) {
-                if (deadPlayers.Value >= Config.HowManyDeaths) {
-                    list.RemoveAll(x => x.EntityId == deadPlayers.Key);
-                }
-            }
-        }
-
-        var tanks = list.Where(i => i.ClassJob.Value.Role == 1);
-        var healer = list.Where(i => i.ClassJob.Value.Role == 4);
-        var dps = list.Where(i => i.ClassJob.Value.Role is 2 or 3);
-
-        IPlayerCharacter voteTarget = null;
-        switch (Config.Priority) {
-            //tank
-            case 0:
-                if (tanks.Any()) voteTarget = RandomPick(tanks);
-                else if (healer.Any()) voteTarget = RandomPick(healer);
-                else voteTarget = RandomPick(dps);
-                break;
-            //Healer
-            case 1:
-                if (healer.Any()) voteTarget = RandomPick(healer);
-                else if (tanks.Any()) voteTarget = RandomPick(tanks);
-                else voteTarget = RandomPick(dps);
-                break;
-            //DPS
-            case 2:
-                if (dps.Any()) voteTarget = RandomPick(dps);
-                else if (tanks.Any()) voteTarget = RandomPick(tanks);
-                else voteTarget = RandomPick(healer);
-                break;
-            //No Priority
-            case 3:
-                voteTarget = RandomPick(list);
-                break;
-        }
-
-        if (voteTarget == null) return -1;
-
-        var indexInAgent = agentList.IndexOf(voteTarget.Struct()->ContentId);
-        Svc.Log.Debug($"Voting for {voteTarget.Name.TextValue} at index {indexInAgent}");
-
-        return indexInAgent;
-
-        //for (int i = 22; i <= 22 + 7; i++) {
-        //    if (bannerWindow->AtkValues[i].Type != AtkValueType.String) continue;
-        //    var name = bannerWindow->AtkValues[i].String.ToString();
-        //    if (name == voteTarget.Name.TextValue) {
-        //        if (!Config.HideChat) {
-        //            var payload = PandoraPayload.Payloads.ToList();
-        //            payload.AddRange(
-        //            [
-        //                new TextPayload("Commend given to "),
-        //                voteTarget.ClassJob.Value!.Role switch
-        //                {
-        //                    1 => new IconPayload(BitmapFontIcon.Tank),
-        //                    4 => new IconPayload(BitmapFontIcon.Healer),
-        //                    _ => new IconPayload(BitmapFontIcon.DPS),
-        //                },
-        //                new PlayerPayload(voteTarget.Name.TextValue, voteTarget.HomeWorld.Value.RowId),
-        //            ]);
-        //            Svc.Chat.Print(new SeString(payload));
-        //        }
-
-                
-        //        Svc.Log.Debug($"Commed {name} at index {i} | {bannerWindow->AtkValues[i - 14].UInt} | {indexInAgent}");
-        //        return (int)bannerWindow->AtkValues[i - 14].UInt;
-        //    }
-        //}
-
-        //return -1;
     }
 
-    private unsafe List<ulong> GetCandidatesFromAgent() {
-        AgentContentsMvp* agent = (AgentContentsMvp*)UIModule.Instance()->GetAgentModule()->GetAgentByInternalId(AgentId.ContentsMvp);
-        if (agent == null || agent->Candidates == null) return [];
-        var candidates = new List<ulong>();
-        var infoProxy = InfoProxyPartyMember.Instance()->CharDataSpan.ToArray();
-        for (var i = 0; i < agent->CandidateCount; i++) {
-            var com = agent->Candidates[i];
-            if (com.ContentId == 0) continue;
-            if (!com.IsSelectable) continue;
-            if (!com.IsInParty) continue;
-            InfoProxyCommonList.CharacterData? partyMember = infoProxy.Any(x => x.ContentId == com.ContentId) ? infoProxy.First(x => x.ContentId == com.ContentId) : null;
-            if (partyMember == null) continue;
-            candidates.Add(partyMember?.ContentId ?? 0);
+    private List<ulong> GetCandidates() {
+        var buffer = stackalloc ulong[MaxCandidates];
+        var count = Math.Min(getCandidates(buffer, MaxCandidates), MaxCandidates);
+        var candidates = new List<ulong>((int)count);
+        for (var i = 0; i < count; i++) {
+            if (buffer[i] != 0)
+                candidates.Add(buffer[i]);
         }
         return candidates;
     }
 
-    private static unsafe int GetPartySlotIndex(uint GameObjectId, AgentHUD* hud) {
-        var list = hud->PartyMembers;
-        for (var i = 0; i < hud->PartyMemberCount; i++) {
-            if (list[i].Object->GetGameObjectId() == GameObjectId) {
-                return i;
-            }
-        }
+    private IPartyMember? ChoosePlayer(List<ulong> candidates) {
+        // The director's candidates can include players who have since left; like the game's own
+        // windows, only offer the ones still in the party.
+        var list = Svc.Party
+            .Where(pm => pm.EntityId != Svc.Objects.LocalPlayer?.EntityId && candidates.Contains((ulong)pm.ContentId))
+            .ToList();
 
-        return 0;
+        if (Config.ExcludeDeaths)
+            list.RemoveAll(pm => DeathTracker.TryGetValue(pm.EntityId, out var deaths) && deaths >= Config.HowManyDeaths);
+
+        if (list.Count == 0) return null;
+
+        var tanks = list.Where(i => i.ClassJob.Value.Role == 1).ToList();
+        var healer = list.Where(i => i.ClassJob.Value.Role == 4).ToList();
+        var dps = list.Where(i => i.ClassJob.Value.Role is 2 or 3).ToList();
+
+        // First role with anyone in it wins; anyone left over (no combat role) is the last resort.
+        List<IPartyMember>[] order = Config.Priority switch {
+            0 => [tanks, healer, dps, list],
+            1 => [healer, tanks, dps, list],
+            2 => [dps, tanks, healer, list],
+            _ => [list],
+        };
+
+        return RandomPick(order.First(x => x.Count > 0));
     }
 
-    private static T RandomPick<T>(IEnumerable<T> list)
-        => list.ElementAt(new Random().Next(list.Count() - 1));
-
-    private static unsafe void VoteBanner(AtkUnitBase* bannerWindow, int index) {
-        if (index == -1) return;
-        var atkValues = stackalloc AtkValue[2];
-        atkValues[0].SetInt(12);
-        atkValues[1].SetInt(index);
-        bannerWindow->FireCallback(2, atkValues);
-    }
+    private static T RandomPick<T>(List<T> list)
+        => list[Random.Shared.Next(list.Count)];
 
     protected override DrawConfigDelegate DrawConfigTree => (ref bool _) => {
         bool hasChanged = false;
@@ -262,6 +218,7 @@ public class AutoVoteMvp : Feature {
     };
 }
 
+// The list window's agent. Voting no longer goes through it; the debug tab still reads it.
 [StructLayout(LayoutKind.Explicit, Size = 0x38)]
 public unsafe partial struct AgentContentsMvp {
     [FieldOffset(0x28)] public CommendationCandidate* Candidates;
