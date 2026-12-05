@@ -1,10 +1,20 @@
-using System;
 using System.Collections.Generic;
+using System.Linq;
+using Dalamud.Bindings.ImGui;
+using Dalamud.Game.Addon.Lifecycle;
+using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
+using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Hooking;
+using Dalamud.Interface.Utility;
 using ECommons.DalamudServices;
 using FFXIVClientStructs.FFXIV.Client.Game;
+using FFXIVClientStructs.FFXIV.Client.Graphics;
 using FFXIVClientStructs.FFXIV.Client.UI;
+using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using FFXIVClientStructs.FFXIV.Component.GUI;
+using KamiToolKit.Core.Enums;
+using KamiToolKit.UI.Nodes;
+using ContextMenu = KamiToolKit.UI.ContextMenu.ContextMenu;
 using Lumina.Excel.Sheets;
 using PandorasBox.FeaturesSetup;
 using PandorasBox.Helpers;
@@ -18,52 +28,100 @@ public unsafe class Desynth : Feature {
 
     public override string Description => "Adds a button to the desynthesis window to desynth all from the current dropdown. (Disclaimer: Pandora takes no responsibility for the loss of any Ultimate weapons or other rare items. Please use responsibly.)";
 
-    private delegate IntPtr UpdateItemDelegate(IntPtr a1, ulong index, IntPtr a3, ulong a4);
-    private Hook<AddonSalvageItemSelector.Delegates.PopulateSalvageItemListItem> updateItemHook = null!;
-
-    private Dictionary<int, Item> ListItems { get; set; } = [];
     public override FeatureType FeatureType => FeatureType.UI;
+
+    public enum QualityFilter {
+        All,
+        NormalQualityOnly,
+        HighQualityOnly,
+    }
+
+    public class Configs : FeatureConfig {
+        public QualityFilter Quality = QualityFilter.All;
+
+        // Item ids Desynth All never touches, whatever their quality.
+        public HashSet<uint> BlockedItems = [];
+    }
+
+    public Configs Config { get; private set; } = null!;
+
+    private const string SelectorAddon = "SalvageItemSelector";
+    private const byte RightMouseButtonId = 1;
 
     private AddonButton? button;
 
+    // The game treats a right click on a list row like a left click and starts a desynth, so those are swallowed here.
+    private Hook<AtkEventListener.Delegates.ReceiveEvent>? receiveEventHook;
+
     private bool Desynthing { get; set; } = false;
+
+    // Slots whose desynth didn't go through this run, so the loop moves on instead of retrying them forever.
+    private readonly HashSet<(InventoryType, int)> failedSlots = [];
+    private (InventoryType Inventory, int Slot, uint ItemId, int Quantity)? lastAttempt;
+
+    private ContextMenu? contextMenu;
+    private bool blockWindowOpen;
+
     public override void Enable() {
+        Config = LoadConfig<Configs>() ?? new Configs();
         button?.Dispose();
-        button = new AddonButton("SalvageItemSelector", addon => addon->GetNodeById(6), AddonButton.Placement.RightOfAnchor,
+        button = new AddonButton(SelectorAddon, addon => addon->GetNodeById(6), AddonButton.Placement.RightOfAnchor,
             label: () => IsMounted ? "Dismount to Desynth" : Desynthing ? "Desynthing.\nClick to Abort." : "Desynth All",
             onClick: ToggleDesynth,
             enabled: () => !IsMounted,
-            pressThroughWhen: () => Desynthing);
+            pressThroughWhen: () => Desynthing,
+            onUpdate: UpdateColumn);
         button.Enable();
-        updateItemHook ??= Svc.Hook.HookFromAddress<AddonSalvageItemSelector.Delegates.PopulateSalvageItemListItem>((nint)AddonSalvageItemSelector.MemberFunctionPointers.PopulateSalvageItemListItem, UpdateItemDetour);
-        updateItemHook?.Enable();
+        contextMenu = new ContextMenu();
+        Svc.PluginInterface.UiBuilder.Draw += DrawBlockWindow;
+        Svc.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, SelectorAddon, OnSelectorSetup);
+        Svc.AddonLifecycle.RegisterListener(AddonEvent.PreFinalize, SelectorAddon, OnSelectorFinalize);
+        if (TryGetAddonByName<AtkUnitBase>(SelectorAddon, out var open)) {
+            HookReceiveEvent(open);
+            AttachColumn(open);
+        }
+        receiveEventHook?.Enable();
         base.Enable();
     }
 
-    private void UpdateItemDetour(AddonSalvageItemSelector* thisPtr, int index, AtkResNode** nodeList, AtkComponentListItemRenderer* listItemRenderer) {
-        if (TryGetAddonByName<AddonSalvageItemSelector>("SalvageItemSelector", out var addon)) {
-            if (index > addon->ItemCount) {
-                updateItemHook.Original(thisPtr, index, nodeList, listItemRenderer);
-                return;
-            }
-
-            var salvageItem = addon->Items[index];
-            var item = InventoryManager.Instance()->GetInventoryContainer(salvageItem.Inventory)->GetInventorySlot(salvageItem.Slot);
-            var itemData = Svc.Data.Excel.GetSheet<Item>().GetRow(item->ItemId);
-
-            if (ListItems.ContainsKey(index))
-                ListItems[index] = itemData;
-            else
-                ListItems.TryAdd(index, itemData);
-        }
-        updateItemHook.Original(thisPtr, index, nodeList, listItemRenderer);
+    private void OnSelectorSetup(AddonEvent type, AddonArgs args) {
+        var addon = (AtkUnitBase*)args.Addon.Address;
+        HookReceiveEvent(addon);
+        AttachColumn(addon);
     }
 
-    private static bool IsMounted => Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.Mounted];
+    // The game is about to free the window and everything in it, so only our side needs cleaning up.
+    private void OnSelectorFinalize(AddonEvent type, AddonArgs args) => DetachColumn(null);
+
+    // The window's event handler can only be found through a live window, so the hook is made the first time one exists.
+    private void HookReceiveEvent(AtkUnitBase* addon) {
+        if (receiveEventHook != null || addon == null) return;
+        receiveEventHook = Svc.Hook.HookFromAddress<AtkEventListener.Delegates.ReceiveEvent>((nint)((AtkEventListener*)addon)->VirtualTable->ReceiveEvent, ReceiveEventDetour);
+        receiveEventHook.Enable();
+    }
+
+    private void ReceiveEventDetour(AtkEventListener* thisPtr, AtkEventType eventType, int eventParam, AtkEvent* atkEvent, AtkEventData* atkEventData) {
+        if (eventType is AtkEventType.ListItemClick or AtkEventType.ListItemDoubleClick or AtkEventType.ListItemSelect
+            && atkEventData != null && atkEventData->ListItemData.MouseButtonId == RightMouseButtonId) {
+            var index = atkEventData->ListItemData.SelectedIndex;
+            Svc.Log.Debug($"[{Name}] swallowed right click on list item {index} ({eventType})");
+            if (!Desynthing) {
+                var itemId = GetListItemId(index);
+                OpenContextMenuOnRelease(itemId, 120);
+            }
+            return;
+        }
+
+        receiveEventHook!.Original(thisPtr, eventType, eventParam, atkEvent, atkEventData);
+    }
+
+    private static bool IsMounted => Svc.Condition[ConditionFlag.Mounted];
 
     private void ToggleDesynth() {
         if (!Desynthing) {
             Desynthing = true;
+            failedSlots.Clear();
+            lastAttempt = null;
             TaskManager.Enqueue(YesAlready.Lock);
             TaskManager.Enqueue(TryDesynthAll);
         }
@@ -74,49 +132,422 @@ public unsafe class Desynth : Feature {
         }
     }
 
+    private void StopDesynth() {
+        Desynthing = false;
+        YesAlready.Unlock();
+    }
+
     private void TryDesynthAll() {
-        if (TryGetAddonByName<AddonSalvageItemSelector>("SalvageItemSelector", out var addon)) {
-            if (addon->ItemCount > 0) {
-                TaskManager.Enqueue(DesynthFirst, "Desynthing");
-                TaskManager.EnqueueWithTimeout(ConfirmDesynth, 2000, "Confirm Desynth");
-                TaskManager.EnqueueWithTimeout(CloseResults, 9000, "Close Results");
-                TaskManager.EnqueueDelay(500);
-                TaskManager.Enqueue(TryDesynthAll, "Repeat Loop");
-            }
-            else {
-                Desynthing = false;
-                YesAlready.Unlock();
-            }
+        if (!TryGetAddonByName<AddonSalvageItemSelector>(SelectorAddon, out var addon)) {
+            StopDesynth();
+            return;
         }
+
+        // If the slot we just tried still holds exactly what it did, the desynth never happened.
+        if (lastAttempt is { } last) {
+            var previous = GetSlot(last.Inventory, last.Slot);
+            if (previous != null && previous->ItemId == last.ItemId && previous->Quantity == last.Quantity)
+                failedSlots.Add((last.Inventory, last.Slot));
+            lastAttempt = null;
+        }
+
+        if (!TryFindNextItem(addon, out var inventory, out var slot)) {
+            StopDesynth();
+            return;
+        }
+
+        var item = GetSlot(inventory, slot);
+        var itemId = item->ItemId;
+        lastAttempt = (inventory, slot, itemId, item->Quantity);
+
+        TaskManager.Enqueue(() => DesynthItem(inventory, slot, itemId), "Desynthing");
+        TaskManager.EnqueueWithTimeout(ConfirmDesynth, 2000, "Confirm Desynth");
+        TaskManager.EnqueueWithTimeout(CloseResults, 9000, "Close Results");
+        TaskManager.EnqueueDelay(500);
+        TaskManager.Enqueue(TryDesynthAll, "Repeat Loop");
+    }
+
+    private static InventoryItem* GetSlot(InventoryType inventory, int slot) {
+        var container = InventoryManager.Instance()->GetInventoryContainer(inventory);
+        if (container == null || slot < 0 || slot >= container->Size) return null;
+        return container->GetInventorySlot(slot);
+    }
+
+    // The first item in the window's current list that the options allow.
+    private bool TryFindNextItem(AddonSalvageItemSelector* addon, out InventoryType inventory, out int slot) {
+        for (var i = 0; i < addon->ItemCount; i++) {
+            var entry = addon->Items[i];
+            if (failedSlots.Contains((entry.Inventory, entry.Slot))) continue;
+
+            // The list can lag behind the inventory, so always check what is really in the slot.
+            var item = GetSlot(entry.Inventory, entry.Slot);
+            if (item == null || item->ItemId == 0 || !ShouldDesynth(item)) continue;
+
+            inventory = entry.Inventory;
+            slot = entry.Slot;
+            return true;
+        }
+
+        inventory = default;
+        slot = 0;
+        return false;
+    }
+
+    private bool ShouldDesynth(InventoryItem* item) {
+        if (Config.BlockedItems.Contains(item->ItemId)) return false;
+
+        var isHq = item->Flags.HasFlag(InventoryItem.ItemFlags.HighQuality);
+        return Config.Quality switch {
+            QualityFilter.NormalQualityOnly => !isHq,
+            QualityFilter.HighQualityOnly => isHq,
+            _ => true,
+        };
+    }
+
+    private bool? DesynthItem(InventoryType inventory, int slot, uint itemId) {
+        if (Svc.Condition[ConditionFlag.Occupied]) return false;
+        if (!TryGetAddonByName<AtkUnitBase>(SelectorAddon, out var addon)) return null;
+
+        // Make sure the slot still holds the item we picked, and that it's still allowed, before handing it to the game.
+        var item = GetSlot(inventory, slot);
+        if (item == null || item->ItemId != itemId || !ShouldDesynth(item)) return null;
+
+        AgentSalvage.Instance()->SalvageItem(item, addon->Id);
+        return true;
+    }
+
+    private bool? ConfirmDesynth() {
+        if (Svc.Condition[ConditionFlag.Occupied]) return false;
+        if (!TryGetAddonByName<AtkUnitBase>("SalvageDialog", out var addon) || !addon->IsVisible) return false;
+        ECommons.Automation.Callback.Fire(addon, false, 0, false);
+        return Svc.Condition[ConditionFlag.Occupied39];
     }
 
     private bool? CloseResults() {
-        if (Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.Occupied]) return false;
+        if (Svc.Condition[ConditionFlag.Occupied]) return false;
         if (!TryGetAddonByName<AtkUnitBase>("SalvageResult", out var addon) || !addon->IsVisible) return false;
         addon->Close(true);
         return true;
     }
 
-    private bool? ConfirmDesynth() {
-        if (Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.Occupied]) return false;
-        if (!TryGetAddonByName<AtkUnitBase>("SalvageDialog", out var addon) || !addon->IsVisible) return false;
-        ECommons.Automation.Callback.Fire(addon, false, 0, false);
-        return Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.Occupied39];
+    private static string ItemName(uint itemId)
+        => Svc.Data.GetExcelSheet<Item>().TryGetRow(itemId, out var item) ? item.Name.ExtractText() : $"Item {itemId}";
+
+    private void SetBlocked(uint itemId, bool blocked) {
+        var changed = blocked ? Config.BlockedItems.Add(itemId) : Config.BlockedItems.Remove(itemId);
+        if (changed) SaveConfig(Config);
     }
 
-    private static bool? DesynthFirst() {
-        if (Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.Occupied]) return false;
-        if (!TryGetAddonByName<AtkUnitBase>("SalvageItemSelector", out var addon)) return null;
-        ECommons.Automation.Callback.Fire(addon, false, 12, 0);
-        return true;
+    // The item in the given row of the desynthesis window's list, or 0.
+    private static uint GetListItemId(int index) {
+        if (!TryGetAddonByName<AddonSalvageItemSelector>(SelectorAddon, out var addon)) return 0;
+        if (index < 0 || index >= addon->ItemCount) return 0;
+
+        var entry = addon->Items[index];
+        var item = GetSlot(entry.Inventory, entry.Slot);
+        return item == null ? 0 : item->ItemId;
     }
+
+    // The game closes a context menu on any mouse activity outside it, which includes the rest of the click that asked
+    // for this one. So wait for the button to come back up, then a couple of frames more, before opening.
+    private void OpenContextMenuOnRelease(uint itemId, int framesLeft) {
+        if (framesLeft > 0 && ImGui.IsMouseDown(ImGuiMouseButton.Right))
+            Svc.Framework.RunOnTick(() => OpenContextMenuOnRelease(itemId, framesLeft - 1), delayTicks: 1);
+        else
+            Svc.Framework.RunOnTick(() => OpenContextMenu(itemId), delayTicks: 2);
+    }
+
+    private void OpenContextMenu(uint itemId) {
+        if (itemId == 0 || contextMenu is null) return;
+        if (!TryGetAddonByName<AtkUnitBase>(SelectorAddon, out var selector)) return;
+
+        var name = ItemName(itemId);
+        contextMenu.Clear();
+        if (Config.BlockedItems.Contains(itemId))
+            contextMenu.AddItem($"Unblock {name} from Desynth All", () => SetBlocked(itemId, false));
+        else
+            contextMenu.AddItem($"Block {name} from Desynth All", () => SetBlocked(itemId, true));
+        contextMenu.AddItem("Open Desynth All block list", () => blockWindowOpen = true);
+
+        // The menu is tied to whichever window the game last opened one for; make that the desynthesis window.
+        var agent = AgentContext.Instance();
+        Svc.Log.Debug($"[{Name}] opening context menu for {itemId}: owner {agent->OwnerAddon} -> {selector->Id}, openAtPosition {agent->OpenAtPosition}");
+        agent->OwnerAddon = selector->Id;
+        agent->OpenAtPosition = 0;
+        contextMenu.Open();
+
+        Svc.Framework.RunOnTick(() => {
+            if (TryGetAddonByName<AtkUnitBase>("ContextMenu", out var menu))
+                Svc.Log.Debug($"[{Name}] context menu after open: visible {menu->IsVisible}, at {menu->X},{menu->Y}, owner {AgentContext.Instance()->OwnerAddon}");
+            else
+                Svc.Log.Debug($"[{Name}] context menu after open: addon not found");
+        }, delayTicks: 5);
+    }
+
+    #region "Will be desynthed" column
+
+    private const ushort ColumnWidth = 40;
+    private const uint HeaderContainerNodeId = 7;
+    private const uint SeparatorNodeId = 11;
+    private const uint ListNodeId = 12;
+    private const uint WindowNodeId = 14;
+    private const uint RowNameTextNodeId = 6;
+    private const uint ListScrollBarNodeId = 5;
+    private const uint FirstRowNodeId = 4;
+
+    private static readonly ByteColor WontDesynthColour = new() { R = 0xEE, G = 0x55, B = 0x55, A = 0xFF };
+
+    // The green tick the game shows on quest toasts.
+    private const uint TickIconId = 60081;
+    private const float TickSize = 20f;
+
+    private sealed class RowMarker(nint renderer, TextNode node, IconImageNode tick) {
+        public readonly nint Renderer = renderer;
+        public readonly TextNode Node = node;
+        public readonly IconImageNode Tick = tick;
+        public bool? WillDesynth;
+        public bool Shown = true;
+    }
+
+    private nint columnAddon;
+    private TextNode? columnHeader;
+    private readonly List<RowMarker> rowMarkers = [];
+
+    // A row in the list is the template row or one of the copies the game makes of it.
+    private static bool IsRowNode(AtkResNode* node)
+        => (ushort)node->Type >= 1000 && (node->NodeId == FirstRowNodeId || node->NodeId is > 41000 and < 41100);
+
+    // Adds a narrow column on the right of the list, widening the window to make room for it.
+    private void AttachColumn(AtkUnitBase* addon) {
+        if (addon == null || columnAddon != 0) return;
+
+        var headerContainer = addon->GetNodeById(HeaderContainerNodeId);
+        var listNode = addon->GetComponentNodeById(ListNodeId);
+        if (headerContainer == null || listNode == null || listNode->Component == null) return;
+
+        // The new column goes after whichever header is furthest right, which keeps it clear of columns added by other plugins.
+        AtkResNode* lastHeader = null;
+        for (var node = headerContainer->ChildNode; node != null; node = node->PrevSiblingNode) {
+            if (node->Type == NodeType.Text && (lastHeader == null || node->X > lastHeader->X))
+                lastHeader = node;
+        }
+
+        if (lastHeader == null) return;
+
+        var columnX = lastHeader->X + lastHeader->Width;
+        var lastHeaderText = (AtkTextNode*)lastHeader;
+
+        columnHeader = new TextNode {
+            String = "Auto",
+            TextTooltip = "Items with a tick will be desynthesised when you click Desynth All. Items with a cross are skipped.",
+            Position = new System.Numerics.Vector2(columnX, lastHeader->Y),
+            Size = new System.Numerics.Vector2(ColumnWidth, lastHeader->Height),
+            FontSize = lastHeaderText->FontSize,
+            AlignmentType = AlignmentType.Center,
+        };
+        columnHeader.AttachNode(lastHeader, NodePosition.AfterTarget);
+        var headerText = (AtkTextNode*)(AtkResNode*)columnHeader;
+        headerText->TextColor = lastHeaderText->TextColor;
+        headerText->EdgeColor = lastHeaderText->EdgeColor;
+
+        var list = listNode->Component;
+        for (var i = 0; i < list->UldManager.NodeListCount; i++) {
+            var node = list->UldManager.NodeList[i];
+            if (node == null || !IsRowNode(node)) continue;
+
+            var renderer = ((AtkComponentNode*)node)->Component;
+            if (renderer == null || renderer->UldManager.RootNode == null) continue;
+
+            var nameText = renderer->GetTextNodeById(RowNameTextNodeId);
+            if (nameText == null) continue;
+
+            var marker = new TextNode {
+                String = string.Empty,
+                Position = new System.Numerics.Vector2(columnX, nameText->Y),
+                Size = new System.Numerics.Vector2(ColumnWidth, nameText->Height),
+                FontSize = 14,
+                AlignmentType = AlignmentType.Center,
+            };
+            marker.AttachNode(renderer->UldManager.RootNode, NodePosition.AsLastChild);
+
+            var tick = new IconImageNode {
+                IconId = TickIconId,
+                Position = new System.Numerics.Vector2(columnX + (ColumnWidth - TickSize) / 2f, nameText->Y + (nameText->Height - TickSize) / 2f),
+                Size = new System.Numerics.Vector2(TickSize, TickSize),
+                FitTexture = true,
+                IsVisible = false,
+            };
+            tick.AttachNode(renderer->UldManager.RootNode, NodePosition.AsLastChild);
+            rowMarkers.Add(new RowMarker((nint)renderer, marker, tick));
+        }
+
+        ResizeForColumn(addon, ColumnWidth);
+        columnAddon = (nint)addon;
+        Svc.Log.Debug($"[{Name}] added desynth column at x {columnX} with {rowMarkers.Count} rows");
+    }
+
+    // Removes the column. Pass the window to also put its layout back; pass null when the window is going away anyway.
+    private void DetachColumn(AtkUnitBase* addon) {
+        if (columnAddon == 0) return;
+
+        foreach (var marker in rowMarkers) {
+            marker.Node.Dispose();
+            marker.Tick.Dispose();
+        }
+        rowMarkers.Clear();
+        columnHeader?.Dispose();
+        columnHeader = null;
+
+        if (addon != null && (nint)addon == columnAddon)
+            ResizeForColumn(addon, -ColumnWidth);
+        columnAddon = 0;
+    }
+
+    private static void Widen(AtkResNode* node, int delta) {
+        if (node != null) node->SetWidth((ushort)(node->Width + delta));
+    }
+
+    private static void Shift(AtkResNode* node, int delta) {
+        if (node != null) node->SetXFloat(node->X + delta);
+    }
+
+    // Makes the window, its frame and the list wider (or narrower again) by the given amount.
+    private static void ResizeForColumn(AtkUnitBase* addon, int delta) {
+        Widen(addon->GetNodeById(HeaderContainerNodeId), delta);
+        Widen(addon->GetNodeById(SeparatorNodeId), delta);
+        Widen(addon->RootNode, delta);
+
+        var windowNode = addon->GetComponentNodeById(WindowNodeId);
+        if (windowNode != null) {
+            Widen(&windowNode->AtkResNode, delta);
+            if (windowNode->Component != null) {
+                // The frame's stretched pieces grow; the buttons in its top right corner move across.
+                foreach (var id in (uint[])[2, 8, 9, 10, 11, 12, 13])
+                    Widen(windowNode->Component->UldManager.SearchNodeById(id), delta);
+                foreach (var id in (uint[])[5, 6, 7])
+                    Shift(windowNode->Component->UldManager.SearchNodeById(id), delta);
+            }
+        }
+
+        var listNode = addon->GetComponentNodeById(ListNodeId);
+        if (listNode == null) return;
+
+        Widen(&listNode->AtkResNode, delta);
+        if (listNode->Component == null) return;
+
+        var list = listNode->Component;
+        for (var i = 0; i < list->UldManager.NodeListCount; i++) {
+            var node = list->UldManager.NodeList[i];
+            if (node == null) continue;
+
+            if (node->NodeId == ListScrollBarNodeId)
+                Shift(node, delta);
+            else
+                Widen(node, delta);
+        }
+    }
+
+    // Runs every frame the window updates: each visible row shows whether Desynth All would take its item.
+    private void UpdateColumn(AtkUnitBase* addon) {
+        if (columnAddon == 0 || (nint)addon != columnAddon) return;
+
+        var selector = (AddonSalvageItemSelector*)addon;
+        foreach (var marker in rowMarkers) {
+            var index = ((AtkComponentListItemRenderer*)marker.Renderer)->ListItemIndex;
+            var shown = index >= 0 && index < selector->ItemCount;
+            if (shown != marker.Shown) {
+                marker.Shown = shown;
+                marker.Node.IsVisible = shown && marker.WillDesynth == false;
+                marker.Tick.IsVisible = shown && marker.WillDesynth == true;
+            }
+
+            if (!shown) continue;
+
+            var entry = selector->Items[index];
+            var item = GetSlot(entry.Inventory, entry.Slot);
+            var willDesynth = item != null && item->ItemId != 0 && ShouldDesynth(item) && !failedSlots.Contains((entry.Inventory, entry.Slot));
+            if (marker.WillDesynth == willDesynth) continue;
+
+            marker.WillDesynth = willDesynth;
+            marker.Tick.IsVisible = willDesynth;
+            marker.Node.IsVisible = !willDesynth;
+            // Emptied as well as hidden, so the cross can never show through behind the tick.
+            marker.Node.String = willDesynth ? string.Empty : "×";
+            ((AtkTextNode*)(AtkResNode*)marker.Node)->TextColor = WontDesynthColour;
+        }
+    }
+
+    #endregion
+
+    private void DrawBlockWindow() {
+        if (!blockWindowOpen) return;
+
+        ImGui.SetNextWindowSize(new System.Numerics.Vector2(350, 300) * ImGuiHelpers.GlobalScale, ImGuiCond.FirstUseEver);
+        if (ImGui.Begin("Desynth All Block List###PandoraDesynthBlockList", ref blockWindowOpen)) {
+            ImGui.TextWrapped("Desynth All skips these items. Right click an item in the desynthesis window to add it.");
+            ImGui.Separator();
+
+            if (Config.BlockedItems.Count == 0)
+                ImGui.TextDisabled("No items blocked.");
+
+            uint? toRemove = null;
+            foreach (var (itemId, name) in Config.BlockedItems.Select(id => (id, ItemName(id))).OrderBy(x => x.Item2)) {
+                if (ImGui.SmallButton($"Remove##{itemId}"))
+                    toRemove = itemId;
+                ImGui.SameLine();
+                ImGui.TextUnformatted(name);
+            }
+
+            if (toRemove is { } removed)
+                SetBlocked(removed, false);
+        }
+
+        ImGui.End();
+    }
+
+    protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) => {
+        ImGui.SetNextItemWidth(200 * ImGuiHelpers.GlobalScale);
+        if (ImGui.BeginCombo("Item quality to desynth", QualityLabel(Config.Quality))) {
+            foreach (var quality in System.Enum.GetValues<QualityFilter>()) {
+                if (ImGui.Selectable(QualityLabel(quality), Config.Quality == quality)) {
+                    Config.Quality = quality;
+                    hasChanged = true;
+                }
+            }
+
+            ImGui.EndCombo();
+        }
+
+        if (ImGui.Button($"Open block list ({Config.BlockedItems.Count})"))
+            blockWindowOpen = true;
+        ImGui.TextWrapped("Right click an item in the desynthesis window to add it to the block list. Blocked items are never desynthed by Desynth All.");
+    };
+
+    private static string QualityLabel(QualityFilter quality) => quality switch {
+        QualityFilter.NormalQualityOnly => "Normal quality only",
+        QualityFilter.HighQualityOnly => "High quality only",
+        _ => "Normal and high quality",
+    };
 
     public override void Disable() {
+        Svc.PluginInterface.UiBuilder.Draw -= DrawBlockWindow;
+        contextMenu?.Dispose();
+        contextMenu = null;
+        Svc.AddonLifecycle.UnregisterListener(AddonEvent.PostSetup, SelectorAddon, OnSelectorSetup);
+        Svc.AddonLifecycle.UnregisterListener(AddonEvent.PreFinalize, SelectorAddon, OnSelectorFinalize);
+        DetachColumn(TryGetAddonByName<AtkUnitBase>(SelectorAddon, out var openSelector) ? openSelector : null);
+        receiveEventHook?.Disable();
+        blockWindowOpen = false;
         button?.Dispose();
         button = null;
-        updateItemHook?.Disable();
+        if (Desynthing) StopDesynth();
+        SaveConfig(Config);
         base.Disable();
     }
 
-    public override void Dispose() => updateItemHook?.Dispose();
+    public override void Dispose() {
+        receiveEventHook?.Dispose();
+        receiveEventHook = null;
+        base.Dispose();
+    }
 }
