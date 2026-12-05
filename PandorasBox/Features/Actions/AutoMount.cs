@@ -53,6 +53,7 @@ public unsafe class AutoMount : Feature {
         public bool OnMove = false;
         public float MoveDelay = 0.1f;
         public bool MoveInSanctuaries = false;
+        public bool MoveDisableInFates = true;
     }
 
     private enum Trigger {
@@ -197,6 +198,7 @@ public unsafe class AutoMount : Feature {
         if (Svc.Condition[ConditionFlag.Mounted] || Svc.Condition[ConditionFlag.InCombat] || InInteraction) return;
         if (Svc.Condition[ConditionFlag.BetweenAreas] || Svc.Condition[ConditionFlag.BetweenAreas51]) return;
         if (!Config.MoveInSanctuaries && TerritoryInfo.Instance()->InSanctuary) return;
+        if (Config.MoveDisableInFates && FateManager.Instance()->CurrentFate != null) return;
         if (!Svc.Data.GetExcelSheet<TerritoryType>().TryGetRow(Svc.ClientState.TerritoryType, out var territory) || !territory.Mount) return;
         if (Config.ExcludeHousing && IsHousing(territory)) return;
 
@@ -284,7 +286,10 @@ public unsafe class AutoMount : Feature {
         }
 
         if (trigger is Trigger.Npc or Trigger.Object or Trigger.Move && InInteraction) return false;
-        if (trigger == Trigger.Move && Svc.Condition[ConditionFlag.InCombat]) return false;
+        if (trigger == Trigger.Move) {
+            if (Svc.Condition[ConditionFlag.InCombat]) return false;
+            if (Config.MoveDisableInFates && FateManager.Instance()->CurrentFate != null) return false;
+        }
 
         var am = ActionManager.Instance();
 
@@ -403,6 +408,7 @@ public unsafe class AutoMount : Feature {
             using var _ = ImRaii.PushIndent();
             hasChanged |= ImGui.SliderFloat("Set Delay (seconds)##Move", ref Config.MoveDelay, 0.1f, 10f, "%.1f");
             hasChanged |= ImGui.Checkbox("Also in towns (where able) and other sanctuaries##Move", ref Config.MoveInSanctuaries);
+            hasChanged |= ImGui.Checkbox("Disable in fates##Move", ref Config.MoveDisableInFates);
         }
     };
 
