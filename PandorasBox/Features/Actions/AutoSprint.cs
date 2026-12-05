@@ -26,7 +26,10 @@ public unsafe class AutoSprint : Feature {
         public bool ExcludeHousing = false;
         public bool SkipWithPelotonActive = false;
         public bool SkipWithPelotonAvailable = false;
+        public bool SkipWithJogActive = false;
     }
+
+    private const uint JogStatusId = 4209;
 
     private const uint PelotonStatusId = 1199;
     private const int PelotonLevel = 20;
@@ -44,6 +47,9 @@ public unsafe class AutoSprint : Feature {
         // Archer, Bard, Machinist, Dancer.
         return Config.SkipWithPelotonAvailable && player.ClassJob.RowId is 5 or 23 or 31 or 38 && player.Level >= PelotonLevel;
     }
+
+    private bool JogTakesPriority() =>
+        Config.SkipWithJogActive && Svc.Objects.LocalPlayer?.StatusList.Any(x => x.StatusId == JogStatusId) == true;
 
     public Configs Config { get; private set; } = null!;
 
@@ -68,7 +74,7 @@ public unsafe class AutoSprint : Feature {
         if (IsRpWalking() && !Config.RPWalk)
             return;
 
-        if (PelotonTakesPriority())
+        if (PelotonTakesPriority() || JogTakesPriority())
             return;
 
         var am = ActionManager.Instance();
@@ -87,7 +93,7 @@ public unsafe class AutoSprint : Feature {
         var isSprintReady = am->GetActionStatus(ActionType.GeneralAction, 4) == 0;
         var hasSprintBuff = Svc.Objects.LocalPlayer?.StatusList.Any(x => x.StatusId == 50);
 
-        if (isSprintReady && IsMoving() && !PelotonTakesPriority()) {
+        if (isSprintReady && IsMoving() && !PelotonTakesPriority() && !JogTakesPriority()) {
             am->UseAction(ActionType.GeneralAction, 4);
         }
     }
@@ -105,5 +111,6 @@ public unsafe class AutoSprint : Feature {
         if (ImGui.Checkbox("Exclude Housing Zones", ref Config.ExcludeHousing)) hasChanged = true;
         if (ImGui.Checkbox("Don't use while Peloton is active", ref Config.SkipWithPelotonActive)) hasChanged = true;
         if (ImGui.Checkbox("Don't use on jobs that have Peloton", ref Config.SkipWithPelotonAvailable)) hasChanged = true;
+        if (ImGui.Checkbox("Don't use while Jog is active", ref Config.SkipWithJogActive)) hasChanged = true;
     };
 }
