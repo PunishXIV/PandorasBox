@@ -4,13 +4,13 @@ using Dalamud.Bindings.ImGui;
 using Dalamud.Game.Addon.Lifecycle;
 using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using Dalamud.Game.ClientState.Conditions;
-using Dalamud.Hooking;
 using Dalamud.Interface.Utility;
 using ECommons.DalamudServices;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Graphics;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
+using FFXIVClientStructs.FFXIV.Client.UI.Misc;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using KamiToolKit.Core.Enums;
 using KamiToolKit.UI.Nodes;
@@ -39,6 +39,8 @@ public unsafe class Desynth : Feature {
     public class Configs : FeatureConfig {
         public QualityFilter Quality = QualityFilter.All;
 
+        public bool SkipGearsetItems = true;
+
         // Item ids Desynth All never touches, whatever their quality.
         public HashSet<uint> BlockedItems = [];
     }
@@ -49,9 +51,6 @@ public unsafe class Desynth : Feature {
     private const byte RightMouseButtonId = 1;
 
     private AddonButton? button;
-
-    // The game treats a right click on a list row like a left click and starts a desynth, so those are swallowed here.
-    private Hook<AtkEventListener.Delegates.ReceiveEvent>? receiveEventHook;
 
     private bool Desynthing { get; set; } = false;
 
@@ -76,43 +75,36 @@ public unsafe class Desynth : Feature {
         Svc.PluginInterface.UiBuilder.Draw += DrawBlockWindow;
         Svc.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, SelectorAddon, OnSelectorSetup);
         Svc.AddonLifecycle.RegisterListener(AddonEvent.PreFinalize, SelectorAddon, OnSelectorFinalize);
-        if (TryGetAddonByName<AtkUnitBase>(SelectorAddon, out var open)) {
-            HookReceiveEvent(open);
+        Svc.AddonLifecycle.RegisterListener(AddonEvent.PreReceiveEvent, SelectorAddon, OnSelectorReceiveEvent);
+        if (TryGetAddonByName<AtkUnitBase>(SelectorAddon, out var open))
             AttachColumn(open);
-        }
-        receiveEventHook?.Enable();
         base.Enable();
     }
 
     private void OnSelectorSetup(AddonEvent type, AddonArgs args) {
-        var addon = (AtkUnitBase*)args.Addon.Address;
-        HookReceiveEvent(addon);
-        AttachColumn(addon);
+        AttachColumn((AtkUnitBase*)args.Addon.Address);
     }
 
     // The game is about to free the window and everything in it, so only our side needs cleaning up.
     private void OnSelectorFinalize(AddonEvent type, AddonArgs args) => DetachColumn(null);
 
-    // The window's event handler can only be found through a live window, so the hook is made the first time one exists.
-    private void HookReceiveEvent(AtkUnitBase* addon) {
-        if (receiveEventHook != null || addon == null) return;
-        receiveEventHook = Svc.Hook.HookFromAddress<AtkEventListener.Delegates.ReceiveEvent>((nint)((AtkEventListener*)addon)->VirtualTable->ReceiveEvent, ReceiveEventDetour);
-        receiveEventHook.Enable();
-    }
+    // The game treats a right click on a list row like a left click and starts a desynth, so those are stopped here
+    // and answered with our context menu instead.
+    private void OnSelectorReceiveEvent(AddonEvent type, AddonArgs args) {
+        if (args is not AddonReceiveEventArgs eventArgs) return;
 
-    private void ReceiveEventDetour(AtkEventListener* thisPtr, AtkEventType eventType, int eventParam, AtkEvent* atkEvent, AtkEventData* atkEventData) {
-        if (eventType is AtkEventType.ListItemClick or AtkEventType.ListItemDoubleClick or AtkEventType.ListItemSelect
-            && atkEventData != null && atkEventData->ListItemData.MouseButtonId == RightMouseButtonId) {
-            var index = atkEventData->ListItemData.SelectedIndex;
-            Svc.Log.Debug($"[{Name}] swallowed right click on list item {index} ({eventType})");
-            if (!Desynthing) {
-                var itemId = GetListItemId(index);
-                OpenContextMenuOnRelease(itemId, 120);
-            }
-            return;
-        }
+        var eventType = (AtkEventType)eventArgs.AtkEventType;
+        if (eventType is not (AtkEventType.ListItemClick or AtkEventType.ListItemDoubleClick or AtkEventType.ListItemSelect)) return;
 
-        receiveEventHook!.Original(thisPtr, eventType, eventParam, atkEvent, atkEventData);
+        var data = (AtkEventData*)eventArgs.AtkEventData;
+        if (data == null || data->ListItemData.MouseButtonId != RightMouseButtonId) return;
+
+        args.PreventOriginal();
+
+        var index = data->ListItemData.SelectedIndex;
+        Svc.Log.Debug($"[{Name}] swallowed right click on list item {index} ({eventType})");
+        if (!Desynthing)
+            OpenContextMenuOnRelease(GetListItemId(index), 120);
     }
 
     private static bool IsMounted => Svc.Condition[ConditionFlag.Mounted];
@@ -195,6 +187,7 @@ public unsafe class Desynth : Feature {
 
     private bool ShouldDesynth(InventoryItem* item) {
         if (Config.BlockedItems.Contains(item->ItemId)) return false;
+        if (Config.SkipGearsetItems && IsInGearset(item)) return false;
 
         var isHq = item->Flags.HasFlag(InventoryItem.ItemFlags.HighQuality);
         return Config.Quality switch {
@@ -202,6 +195,36 @@ public unsafe class Desynth : Feature {
             QualityFilter.HighQualityOnly => isHq,
             _ => true,
         };
+    }
+
+    private const uint HqItemIdOffset = 1_000_000;
+    private const int GearsetCount = 100;
+    private const long GearsetCacheMs = 1000;
+
+    // Every item id used by a gearset, HQ ones offset the way gearsets store them. Rebuilt at most once a second.
+    private readonly HashSet<uint> gearsetItemIds = [];
+    private long gearsetItemsBuiltAt = -1;
+
+    // Matches by item and quality, not by the exact copy, so a spare of a gearset piece counts as in the gearset too.
+    private bool IsInGearset(InventoryItem* item) {
+        var now = System.Environment.TickCount64;
+        if (gearsetItemsBuiltAt < 0 || now - gearsetItemsBuiltAt > GearsetCacheMs) {
+            gearsetItemsBuiltAt = now;
+            gearsetItemIds.Clear();
+
+            var module = RaptureGearsetModule.Instance();
+            for (var i = 0; i < GearsetCount; i++) {
+                var gearset = module->GetGearset(i);
+                if (gearset == null || !gearset->Flags.HasFlag(RaptureGearsetModule.GearsetFlag.Exists)) continue;
+
+                foreach (ref var piece in gearset->Items) {
+                    if (piece.ItemId != 0) gearsetItemIds.Add(piece.ItemId);
+                }
+            }
+        }
+
+        var id = item->Flags.HasFlag(InventoryItem.ItemFlags.HighQuality) ? item->ItemId + HqItemIdOffset : item->ItemId;
+        return gearsetItemIds.Contains(id);
     }
 
     private bool? DesynthItem(InventoryType inventory, int slot, uint itemId) {
@@ -339,7 +362,7 @@ public unsafe class Desynth : Feature {
 
         columnHeader = new TextNode {
             String = "Auto",
-            TextTooltip = "Items with a tick will be desynthesised when you click Desynth All. Items with a cross are skipped.",
+            TextTooltip = "Items with a tick will be desynthesised when you click Desynth All. Items with a cross are skipped (blocked, in a gearset, or the wrong quality).",
             Position = new System.Numerics.Vector2(columnX, lastHeader->Y),
             Size = new System.Numerics.Vector2(ColumnWidth, lastHeader->Height),
             FontSize = lastHeaderText->FontSize,
@@ -368,7 +391,8 @@ public unsafe class Desynth : Feature {
                 FontSize = 14,
                 AlignmentType = AlignmentType.Center,
             };
-            marker.AttachNode(renderer->UldManager.RootNode, NodePosition.AsLastChild);
+            // Beside the row's root node, not inside it, so the mark still shows when another plugin hides the row's contents.
+            marker.AttachNode(renderer->UldManager.RootNode, NodePosition.AfterTarget);
 
             var tick = new IconImageNode {
                 IconId = TickIconId,
@@ -377,7 +401,7 @@ public unsafe class Desynth : Feature {
                 FitTexture = true,
                 IsVisible = false,
             };
-            tick.AttachNode(renderer->UldManager.RootNode, NodePosition.AsLastChild);
+            tick.AttachNode(renderer->UldManager.RootNode, NodePosition.AfterTarget);
             rowMarkers.Add(new RowMarker((nint)renderer, marker, tick));
         }
 
@@ -518,6 +542,8 @@ public unsafe class Desynth : Feature {
             ImGui.EndCombo();
         }
 
+        hasChanged |= ImGui.Checkbox("Don't desynth items that are in a gearset", ref Config.SkipGearsetItems);
+
         if (ImGui.Button($"Open block list ({Config.BlockedItems.Count})"))
             blockWindowOpen = true;
         ImGui.TextWrapped("Right click an item in the desynthesis window to add it to the block list. Blocked items are never desynthed by Desynth All.");
@@ -536,18 +562,12 @@ public unsafe class Desynth : Feature {
         Svc.AddonLifecycle.UnregisterListener(AddonEvent.PostSetup, SelectorAddon, OnSelectorSetup);
         Svc.AddonLifecycle.UnregisterListener(AddonEvent.PreFinalize, SelectorAddon, OnSelectorFinalize);
         DetachColumn(TryGetAddonByName<AtkUnitBase>(SelectorAddon, out var openSelector) ? openSelector : null);
-        receiveEventHook?.Disable();
+        Svc.AddonLifecycle.UnregisterListener(AddonEvent.PreReceiveEvent, SelectorAddon, OnSelectorReceiveEvent);
         blockWindowOpen = false;
         button?.Dispose();
         button = null;
         if (Desynthing) StopDesynth();
         SaveConfig(Config);
         base.Disable();
-    }
-
-    public override void Dispose() {
-        receiveEventHook?.Dispose();
-        receiveEventHook = null;
-        base.Dispose();
     }
 }

@@ -13,5 +13,5 @@
     "punish",
     "plugin"
   ],
-  "ChangeLog": "- Backlog of fixes completed, and some new features added. Use the \"New and Updated\" filter to see them."
+  "ChangeLog": "- Update Desynth All to include block list and HQ/NQ only options."
 }
