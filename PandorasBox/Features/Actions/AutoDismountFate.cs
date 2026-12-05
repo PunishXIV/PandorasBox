@@ -7,7 +7,7 @@ using PandorasBox.Helpers;
 
 namespace PandorasBox.Features.Actions;
 
-public unsafe class AutoDismountFate : Feature {
+public unsafe class AutoDismountFate : Feature<AutoDismountFate.Configs> {
     public override string Name => "Auto-Dismount when Joining a FATE";
 
     public override string Description => "Dismounts as soon as you enter a FATE's area.";
@@ -27,15 +27,12 @@ public unsafe class AutoDismountFate : Feature {
         public bool OnlyWhenSynced = false;
     }
 
-    public Configs Config { get; private set; } = null!;
-
     private const uint DismountAction = 23;
     private const int AttemptWindowMs = 3000;
 
     private ushort lastFateId;
 
     public override void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
         Svc.Framework.Update += RunFeature;
         base.Enable();
     }
@@ -62,7 +59,7 @@ public unsafe class AutoDismountFate : Feature {
         if (fate == null) return 0;
 
         if (Config.OnlyWhenSynced) {
-            var needsSync = Svc.Objects.LocalPlayer is { } player && player.Level > fate->MaxLevel;
+            var needsSync = LocalPlayer is { } player && player.Level > fate->MaxLevel;
             if (needsSync && manager->SyncedFateId != fate->FateId) return 0;
         }
 
@@ -75,15 +72,13 @@ public unsafe class AutoDismountFate : Feature {
         if (GetJoinedFateId() == 0) return true;
         if (Config.ExcludeFlying && Svc.Condition[ConditionFlag.InFlight]) return true;
 
-        var am = ActionManager.Instance();
-        if (am->GetActionStatus(ActionType.GeneralAction, DismountAction) == 0)
-            am->UseAction(ActionType.GeneralAction, DismountAction);
+        if (GetActionStatus(ActionType.GeneralAction, DismountAction) == 0)
+            UseAction(ActionType.GeneralAction, DismountAction);
 
         return false;
     }
 
     public override void Disable() {
-        SaveConfig(Config);
         Svc.Framework.Update -= RunFeature;
         lastFateId = 0;
         base.Disable();

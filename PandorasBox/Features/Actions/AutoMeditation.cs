@@ -37,14 +37,13 @@ internal class AutoMeditation : Feature {
         var gauge = Svc.Gauges.Get<MNKGauge>();
         if (gauge.Chakra == 5) return;
         if (Svc.Condition[ConditionFlag.InCombat]) return;
-        if (TerritoryInfo.Instance()->InSanctuary) return;
+        if (InSanctuary) return;
 
         if (!Svc.Condition[ConditionFlag.InCombat] && EzThrottler.Throttle("PCTMotifs", 1500)) {
-            var am = ActionManager.Instance();
-            if (am->GetActionStatus(ActionType.Action, 36942) == 0)
-                am->UseAction(ActionType.Action, 36942);
-            if (am->GetActionStatus(ActionType.Action, 36940) == 0)
-                am->UseAction(ActionType.Action, 36940);
+            if (GetActionStatus(ActionType.Action, 36942) == 0)
+                UseAction(ActionType.Action, 36942);
+            if (GetActionStatus(ActionType.Action, 36940) == 0)
+                UseAction(ActionType.Action, 36940);
         }
     }
 

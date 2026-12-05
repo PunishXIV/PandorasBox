@@ -11,7 +11,7 @@ using System.Linq;
 
 namespace PandorasBox.Features.UI;
 
-public unsafe class GCVendorDefault : Feature {
+public unsafe class GCVendorDefault : Feature<GCVendorDefault.Configs> {
     public override string Name => "Default Grand Company Shop Menu";
 
     public override string Description => "Sets the default tab in the grand company menu when you open it.";
@@ -22,8 +22,6 @@ public unsafe class GCVendorDefault : Feature {
         public int DefaultRank = 0;
         public int DefaultTab = 0;
     }
-
-    public Configs Config { get; private set; } = null!;
 
     public override bool UseAutoConfig => false;
 
@@ -44,7 +42,6 @@ public unsafe class GCVendorDefault : Feature {
     ];
 
     public override void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
         Svc.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, "GrandCompanyExchange", PostSetup);
         base.Enable();
     }
@@ -113,7 +110,6 @@ public unsafe class GCVendorDefault : Feature {
     };
 
     public override void Disable() {
-        SaveConfig(Config);
         Svc.AddonLifecycle.UnregisterListener(AddonEvent.PostSetup, "GrandCompanyExchange", PostSetup);
         base.Disable();
     }

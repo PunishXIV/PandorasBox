@@ -7,14 +7,12 @@ using System.Linq;
 
 namespace PandorasBox.Features.Actions;
 
-public unsafe class AutoCordial : Feature {
+public unsafe class AutoCordial : Feature<AutoCordial.Configs> {
     public override string Name => "Auto-Cordial";
 
     public override string Description => "Automatically use a cordial when below a given threshold.";
 
     public override FeatureType FeatureType => FeatureType.Actions;
-
-    public Configs Config { get; private set; } = null!;
 
     public override bool UseAutoConfig => true;
 
@@ -38,14 +36,14 @@ public unsafe class AutoCordial : Feature {
     }
 
     private static bool WillOvercap(int gp_recovery) {
-        return ((int)Svc.Objects.LocalPlayer!.CurrentGp + gp_recovery) > (int)Svc.Objects.LocalPlayer.MaxGp;
+        return ((int)LocalPlayer!.CurrentGp + gp_recovery) > (int)LocalPlayer.MaxGp;
     }
 
     private void RunFeature(IFramework framework) {
-        if (Svc.Objects.LocalPlayer is null) return;
-        if (Svc.Objects.LocalPlayer.ClassJob.Value.RowId is not (16 or 17 or 18)) return;
-        if (Svc.Objects.LocalPlayer.ClassJob.Value.RowId == 18 && !Config.UseOnFisher) return;
-        if (Svc.Objects.LocalPlayer.CurrentGp >= Config.Threshold) return;
+        if (LocalPlayer is null) return;
+        if (LocalPlayer.ClassJob.Value.RowId is not (16 or 17 or 18)) return;
+        if (LocalPlayer.ClassJob.Value.RowId == 18 && !Config.UseOnFisher) return;
+        if (LocalPlayer.CurrentGp >= Config.Threshold) return;
 
         var im = InventoryManager.Instance();
         var inv1 = im->GetInventoryContainer(InventoryType.Inventory1);
@@ -55,15 +53,13 @@ public unsafe class AutoCordial : Feature {
 
         InventoryContainer*[] container = [inv1, inv2, inv3, inv4];
 
-        var am = ActionManager.Instance();
-
         foreach (var cordial in Config.InvertPriority ? cordials.Reverse() : cordials) {
             foreach (var cont in container) {
                 for (var j = 0; j < cont->Size; j++) {
                     if (cont->GetInventorySlot(j)->ItemId == (cordial.Id >= 1000000 ? cordial.Id - 1_000_000 : cordial.Id)) {
-                        if (am->GetActionStatus(ActionType.Item, cordial.Id) == 0) {
+                        if (GetActionStatus(ActionType.Item, cordial.Id) == 0) {
                             if (!Config.PreventOvercap || Config.PreventOvercap && !WillOvercap(cordial.GP)) {
-                                am->UseAction(ActionType.Item, cordial.Id, extraParam: 65535);
+                                UseAction(ActionType.Item, cordial.Id, extraParam: 65535);
                                 return;
                             }
                         }
@@ -74,7 +70,6 @@ public unsafe class AutoCordial : Feature {
     }
 
     public override void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
 
         rawCordialsData = [.. Svc.Data.GetExcelSheet<Item>()
             .Where(row => cordialRowIDs.Any(num => num == row.RowId))
@@ -103,7 +98,6 @@ public unsafe class AutoCordial : Feature {
     }
 
     public override void Disable() {
-        SaveConfig(Config);
         Svc.Framework.Update -= RunFeature;
         base.Disable();
     }

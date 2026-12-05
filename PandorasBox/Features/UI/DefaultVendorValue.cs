@@ -9,20 +9,18 @@ using System.Collections.Generic;
 
 namespace PandorasBox.Features.UI;
 
-internal unsafe class DefaultVendorValue : Feature {
+internal unsafe class DefaultVendorValue : Feature<DefaultVendorValue.Configs> {
     public override string Name { get; } = "Default Vendor Buy Amount";
     public override string Description { get; } = "Sets the default amount for items to buy from vendors";
 
     public override FeatureType FeatureType => FeatureType.UI;
 
-    public class Config : FeatureConfig {
+    public class Configs : FeatureConfig {
         [FeatureConfigOption("Default Value", IntMin = 1, IntMax = 99, EditorSize = 300)]
         public int Value = 1;
     }
 
     public override bool UseAutoConfig => true;
-
-    public Config Configs { get; private set; } = null!;
 
     private static readonly string[] Addons = ["InclusionShop", "Shop", "ShopExchangeItem", "ShopExchangeCurrency", "GrandCompanyExchange"];
 
@@ -34,7 +32,6 @@ internal unsafe class DefaultVendorValue : Feature {
     private readonly Dictionary<nint, ulong> appliedTo = [];
 
     public override void Enable() {
-        Configs = LoadConfig<Config>() ?? new Config();
         // After the window's own update rather than during its draw: setting a value sends the window
         // an event, which it should not be handed in the middle of drawing.
         Svc.AddonLifecycle.RegisterListener(AddonEvent.PostUpdate, Addons, CheckNumerics);
@@ -45,7 +42,7 @@ internal unsafe class DefaultVendorValue : Feature {
     private void ClearApplied(AddonEvent type, AddonArgs args) => appliedTo.Clear();
 
     private void CheckNumerics(AddonEvent type, AddonArgs args) {
-        if (Configs.Value <= 1) return;
+        if (Config.Value <= 1) return;
 
         try {
             var addon = (AtkUnitBase*)args.Addon.Address;
@@ -104,7 +101,7 @@ internal unsafe class DefaultVendorValue : Feature {
 
         // The game keeps the value within what the box allows, and tells the window it changed.
         // Unlike SetValue, this doesn't play the click sound for every row.
-        numeric->InnerSetValue(Configs.Value, true, false);
+        numeric->InnerSetValue(Config.Value, true, false);
     }
 
     // Identifies the item a row is showing. 0 while the row is empty.
@@ -144,7 +141,6 @@ internal unsafe class DefaultVendorValue : Feature {
     }
 
     public override void Disable() {
-        SaveConfig(Configs);
         Svc.AddonLifecycle.UnregisterListener(CheckNumerics);
         Svc.AddonLifecycle.UnregisterListener(ClearApplied);
         appliedTo.Clear();

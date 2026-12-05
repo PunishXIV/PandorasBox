@@ -13,7 +13,7 @@ using System.Linq;
 
 namespace PandorasBox.Features.Targets;
 
-public unsafe class AutoInteractDungeons : Feature {
+public unsafe class AutoInteractDungeons : Feature<AutoInteractDungeons.Configs> {
     public override string Name => "Auto-interact with Objects in Instances";
 
     public override string Description => "Automatically try to pick all the keys, levers, and other thingymabobs. Also works to try and open doors and stuff. (VERY EXPERIMENTAL)";
@@ -53,7 +53,6 @@ public unsafe class AutoInteractDungeons : Feature {
         public int InteractMethod = 1;
     }
 
-    public Configs Config { get; private set; } = null!;
     public void TryInteract(GameObject* baseObj) {
         if (Config.InteractMethod is 1 or 3) {
             if (baseObj->GetIsTargetable())
@@ -65,7 +64,6 @@ public unsafe class AutoInteractDungeons : Feature {
     }
 
     public override void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
         Svc.Framework.Update += RunFeature;
         Svc.Condition.ConditionChange += TriggerCooldown;
         base.Enable();
@@ -81,9 +79,9 @@ public unsafe class AutoInteractDungeons : Feature {
             TaskManager.Abort();
             return;
         }
-        if (Svc.Objects.LocalPlayer == null) return;
+        if (LocalPlayer == null) return;
 
-        if (GameMain.Instance()->CurrentContentFinderConditionId > 0) {
+        if (CurrentDutyId > 0) {
             if (Svc.Condition[ConditionFlag.InCombat] && Config.ExcludeCombat) { TaskManager.Abort(); return; }
             if (IsMoving() && Config.OnlyStanding) { TaskManager.Abort(); return; }
 
@@ -127,7 +125,6 @@ public unsafe class AutoInteractDungeons : Feature {
     }
 
     public override void Disable() {
-        SaveConfig(Config);
         Svc.Framework.Update -= RunFeature;
         Svc.Condition.ConditionChange -= TriggerCooldown;
         base.Disable();

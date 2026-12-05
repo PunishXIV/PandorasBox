@@ -1,3 +1,5 @@
+using Dalamud.Game.Addon.Lifecycle;
+using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using ECommons.DalamudServices;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using PandorasBox.FeaturesSetup;
@@ -28,11 +30,50 @@ public unsafe class TradeAllCollectibles : Feature {
             keepAnchorVisible: true,
             pressThroughWhen: () => Trading);
         button.Enable();
+        Svc.AddonLifecycle.RegisterListener(AddonEvent.PostReceiveEvent, ShopAddon, OnShopEvent);
         base.Enable();
+    }
+
+    private const string ShopAddon = "CollectablesShop";
+    private const int HandInListIndex = 22;
+    private const int FocusDelayFrames = 3;
+
+    // Picking an item in the main list normally sends the controller cursor into the hand-in list. With this
+    // feature the next thing you want is Trade All, so the cursor is sent there instead once the game has moved it.
+    private void OnShopEvent(AddonEvent type, AddonArgs args) {
+        if (Trading || args is not AddonReceiveEventArgs eventArgs) return;
+
+        var eventType = (AtkEventType)eventArgs.AtkEventType;
+        if (eventType is not (AtkEventType.ListItemClick or AtkEventType.ListItemSelect)) return;
+
+        var data = (AtkEventData*)eventArgs.AtkEventData;
+        var fromHandInList = data != null && IsInHandInList((AtkUnitBase*)args.Addon.Address, data->ListItemData.ListItemRenderer);
+        Svc.Log.Debug($"[{Name}] {eventType} (param {eventArgs.EventParam}) from the {(fromHandInList ? "hand-in" : "main")} list");
+        if (fromHandInList) return;
+
+        Svc.Framework.RunOnTick(() => button?.Focus(), delayTicks: FocusDelayFrames);
+    }
+
+    private static bool IsInHandInList(AtkUnitBase* addon, AtkComponentListItemRenderer* renderer) {
+        var handInList = AtkResNodeHelper.GetNativeNode(addon, HandInListIndex);
+        if (handInList == null || renderer == null) return false;
+
+        for (var node = (AtkResNode*)renderer->OwnerNode; node != null; node = node->ParentNode) {
+            if (node == handInList) return true;
+        }
+
+        return false;
     }
 
     private void ToggleTrade() {
         if (!Trading) {
+            // Don't start a run that has nothing to do; say so instead.
+            if (!TryGetAddonByName<AtkUnitBase>("CollectablesShop", out var addon) || !addon->IsVisible) return;
+            if (GetTradeCount(addon) == 0) {
+                PrintModuleMessage("You have nothing to trade in for the selected item.");
+                return;
+            }
+
             Trading = true;
             TryTradeAll();
         }
@@ -42,12 +83,17 @@ public unsafe class TradeAllCollectibles : Feature {
         }
     }
 
+    // How many collectables the window's hand-in list is offering.
+    private static int GetTradeCount(AtkUnitBase* addon) {
+        var listNode = AtkResNodeHelper.GetNativeNode(addon, 22);
+        var list = listNode != null ? listNode->GetAsAtkComponentList() : null;
+        return list != null ? list->ListLength : 0;
+    }
+
     private void TryTradeAll() {
         if (!TryGetAddonByName<AtkUnitBase>("CollectablesShop", out var addon) || !addon->IsVisible) return;
 
-        var listNode = AtkResNodeHelper.GetNativeNode(addon, 22);
-        var list = listNode != null ? listNode->GetAsAtkComponentList() : null;
-        var listCount = list != null ? list->ListLength : 0;
+        var listCount = GetTradeCount(addon);
 
         if (listCount == 0) {
             Trading = false;
@@ -69,6 +115,7 @@ public unsafe class TradeAllCollectibles : Feature {
     }
 
     public override void Disable() {
+        Svc.AddonLifecycle.UnregisterListener(AddonEvent.PostReceiveEvent, ShopAddon, OnShopEvent);
         button?.Dispose();
         button = null;
         base.Disable();

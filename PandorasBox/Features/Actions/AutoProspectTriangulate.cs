@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace PandorasBox.Features.Actions;
 
-public unsafe class AutoProspectTriangulate : Feature {
+public unsafe class AutoProspectTriangulate : Feature<AutoProspectTriangulate.Configs> {
     public override string Name => "Auto-Prospect/Triangulate";
 
     public override string Description => "When switching to MIN or BTN, automatically activate the other jobs searching ability.";
@@ -22,45 +22,40 @@ public unsafe class AutoProspectTriangulate : Feature {
         public bool AddTruth = false;
     }
 
-    public Configs Config { get; private set; } = null!;
-
     private void ActivateBuff(uint? jobValue) {
         if (jobValue is null) return;
         if (jobValue is not (16 or 17)) return;
         if (Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.BetweenAreas]) return;
         TaskManager.EnqueueDelay((int)(Config.ThrottleF * 1000));
-        var am = ActionManager.Instance();
-        if (Svc.Objects.LocalPlayer?.StatusList.Count(x => x.StatusId is 217 or 225) == 2)
+        if (LocalPlayer?.StatusList.Count(x => x.StatusId is 217 or 225) == 2)
             return;
         if (Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.Gathering]) {
             TaskManager.Abort();
             return;
         }
 
-        if (jobValue == 16 && am->GetActionStatus(ActionType.Action, 210) == 0) {
-            TaskManager.Enqueue(() => am->UseAction(ActionType.Action, 210));
-            if (Config.AddTruth && am->GetActionStatus(ActionType.Action, 221) == 0) {
-                TaskManager.Enqueue(() => am->UseAction(ActionType.Action, 221));
+        if (jobValue == 16 && GetActionStatus(ActionType.Action, 210) == 0) {
+            TaskManager.Enqueue(() => UseAction(ActionType.Action, 210));
+            if (Config.AddTruth && GetActionStatus(ActionType.Action, 221) == 0) {
+                TaskManager.Enqueue(() => UseAction(ActionType.Action, 221));
             }
             return;
         }
-        if (jobValue == 17 && am->GetActionStatus(ActionType.Action, 227) == 0) {
-            TaskManager.Enqueue(() => am->UseAction(ActionType.Action, 227));
-            if (Config.AddTruth && am->GetActionStatus(ActionType.Action, 238) == 0) {
-                TaskManager.Enqueue(() => am->UseAction(ActionType.Action, 238));
+        if (jobValue == 17 && GetActionStatus(ActionType.Action, 227) == 0) {
+            TaskManager.Enqueue(() => UseAction(ActionType.Action, 227));
+            if (Config.AddTruth && GetActionStatus(ActionType.Action, 238) == 0) {
+                TaskManager.Enqueue(() => UseAction(ActionType.Action, 238));
             }
             return;
         }
     }
 
     public override void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
         Events.OnJobChanged += ActivateBuff;
         base.Enable();
     }
 
     public override void Disable() {
-        SaveConfig(Config);
         Events.OnJobChanged -= ActivateBuff;
         base.Disable();
     }

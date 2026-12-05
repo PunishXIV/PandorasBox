@@ -13,14 +13,12 @@ using System.Linq;
 
 namespace PandorasBox.Features.ChatFeature;
 
-internal class AutoTPCoords : Feature {
+internal class AutoTPCoords : Feature<AutoTPCoords.Configs> {
     public override string Name => "Auto-Teleport to Map Coords";
 
     public override string Description => "Automatically teleports to the nearest aetheryte to a map link posted in chat. Requires \"Teleporter\" plugin installed.";
 
     public override FeatureType FeatureType => FeatureType.ChatFeature;
-
-    public Configs Config { get; private set; } = null!;
 
     public override bool UseAutoConfig => false;
 
@@ -173,7 +171,6 @@ internal class AutoTPCoords : Feature {
     }
 
     public override void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
         Svc.Framework.Update += CheckForTeleporter;
         Svc.Chat.ChatMessage += OnChatMessage;
         Aetherytes = Svc.Data.GetExcelSheet<Aetheryte>();
@@ -186,7 +183,6 @@ internal class AutoTPCoords : Feature {
     }
 
     public override void Disable() {
-        SaveConfig(Config);
         Svc.Framework.Update -= CheckForTeleporter;
         Svc.Chat.ChatMessage -= OnChatMessage;
         base.Disable();

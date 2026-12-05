@@ -43,6 +43,13 @@ public unsafe class ReduceAll : Feature {
 
     private void ToggleReduce() {
         if (!Reducing) {
+            // Don't start a run that has nothing to do; say so instead.
+            if (!TryGetAddonByName<AtkUnitBase>("PurifyItemSelector", out var addon)) return;
+            if (GetItemCount(addon) == 0) {
+                PrintModuleMessage("There are no items in this list to reduce.");
+                return;
+            }
+
             Reducing = true;
             TaskManager.Enqueue(YesAlready.Lock);
             TaskManager.Enqueue(TryReduceAll);
@@ -55,11 +62,16 @@ public unsafe class ReduceAll : Feature {
         }
     }
 
+    // How many items the window's list is offering.
+    private static int GetItemCount(AtkUnitBase* addon) {
+        var listNode = AtkResNodeHelper.GetNativeNode(addon, 3);
+        var list = listNode != null ? listNode->GetAsAtkComponentList() : null;
+        return list != null ? list->ListLength : 0;
+    }
+
     private void TryReduceAll() {
         if (TryGetAddonByName<AtkUnitBase>("PurifyItemSelector", out var addon)) {
-            var listNode = AtkResNodeHelper.GetNativeNode(addon, 3);
-            var list = listNode != null ? listNode->GetAsAtkComponentList() : null;
-            var length = list != null ? list->ListLength : 0;
+            var length = GetItemCount(addon);
 
             for (var i = 1; i <= length; i++) {
                 TaskManager.InsertMulti([new(() => SelectFirstItem(addon)), new(ConfirmDialog)]);

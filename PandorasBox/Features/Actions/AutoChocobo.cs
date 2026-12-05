@@ -6,14 +6,12 @@ using Dalamud.Game.ClientState.Conditions;
 
 namespace PandorasBox.Features.Actions;
 
-public unsafe class AutoChocobo : Feature {
+public unsafe class AutoChocobo : Feature<AutoChocobo.Configs> {
     public override string Name => "Auto-Summon Chocobo";
 
     public override string Description => "Automatically consumes a Gysahl Green in the overworld if you don't have your chocobo out.";
 
     public override FeatureType FeatureType => FeatureType.Actions;
-
-    public Configs Config { get; private set; } = null!;
 
     public override bool UseAutoConfig => true;
 
@@ -37,15 +35,13 @@ public unsafe class AutoChocobo : Feature {
         if (Svc.Party.Length > 1 && !Config.UseInParty) return;
         if (IsAFK() && Config.AfkCheck) return;
 
-        var am = ActionManager.Instance();
         if (UIState.Instance()->Buddy.CompanionInfo.TimeLeft <= Config.RemainingTimeLimit) {
-            if (am->GetActionStatus(ActionType.Item, 4868) != 0) return;
-            am->UseAction(ActionType.Item, 4868, extraParam: 65535);
+            if (GetActionStatus(ActionType.Item, 4868) != 0) return;
+            UseAction(ActionType.Item, 4868, extraParam: 65535);
         }
     }
 
     public override void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
         UseAFKTimer = true;
         Svc.Framework.Update += RunFeature;
         base.Enable();
@@ -53,7 +49,6 @@ public unsafe class AutoChocobo : Feature {
 
     public override void Disable() {
         Svc.Framework.Update -= RunFeature;
-        SaveConfig(Config);
         base.Disable();
     }
 }

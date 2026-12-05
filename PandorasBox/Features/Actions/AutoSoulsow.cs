@@ -32,12 +32,11 @@ internal class AutoSoulsow : Feature {
         var isReaper = Player.Job == Job.RPR;
         if (!isReaper) return;
         if (Svc.Condition[ConditionFlag.InCombat]) return;
-        if (TerritoryInfo.Instance()->InSanctuary) return;
+        if (InSanctuary) return;
 
         if (!Svc.Condition[ConditionFlag.InCombat] && EzThrottler.Throttle("RPRSoulsow", 1500)) {
-            var am = ActionManager.Instance();
-            if ((am->GetActionStatus(ActionType.Action, 24388) != 0) && am->GetActionStatus(ActionType.Action, 24387) == 0)
-                am->UseAction(ActionType.Action, 24387);
+            if ((GetActionStatus(ActionType.Action, 24388) != 0) && GetActionStatus(ActionType.Action, 24387) == 0)
+                UseAction(ActionType.Action, 24387);
         }
     }
 

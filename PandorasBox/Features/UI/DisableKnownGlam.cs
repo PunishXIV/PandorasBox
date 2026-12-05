@@ -44,7 +44,6 @@ namespace PandorasBox.Features.UI {
                     renderer->AtkComponentButton.SetEnabledState(true);
                 }
                 catch {
-
                 }
             }
         }
@@ -98,7 +97,6 @@ namespace PandorasBox.Features.UI {
                             }
                         }
                         catch (Exception ex) {
-
                         }
                     }
                 }

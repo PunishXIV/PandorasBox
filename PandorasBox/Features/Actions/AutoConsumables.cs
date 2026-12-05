@@ -18,7 +18,7 @@ using System.Numerics;
 
 namespace PandorasBox.Features.Actions;
 
-public unsafe class AutoConsumables : Feature {
+public unsafe class AutoConsumables : Feature<AutoConsumables.Configs> {
     public override string Name => "Auto-Use Food and Manuals";
 
     public override string Description => "Uses your chosen food, and Engineering or Survival Manuals, when their effect has run out or has less than 10 seconds left. Only does so while you are actively playing (an input within the last 5 seconds).";
@@ -40,8 +40,6 @@ public unsafe class AutoConsumables : Feature {
 
         public bool UseInCombat = false;
     }
-
-    public Configs Config { get; private set; } = null!;
 
     private const uint WellFedStatus = 48;
     private const uint CraftersGraceStatus = 45;
@@ -98,7 +96,6 @@ public unsafe class AutoConsumables : Feature {
     }
 
     public override void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
         Svc.Framework.Update += RunFeature;
         base.Enable();
     }
@@ -139,7 +136,7 @@ public unsafe class AutoConsumables : Feature {
 
         if ((DateTime.Now - lastInput).TotalSeconds > InputWindowSeconds) return;
 
-        var player = Svc.Objects.LocalPlayer;
+        var player = LocalPlayer;
         if (player is null || player.IsDead || player.IsCasting) return;
         if (Svc.ClientState.IsPvP) return;
         if (Svc.Condition[ConditionFlag.InCombat] && !Config.UseInCombat) return;
@@ -169,7 +166,7 @@ public unsafe class AutoConsumables : Feature {
     private const float RefreshBelowSeconds = 10;
 
     // False once the effect is missing or about to run out, so it gets refreshed just before it drops.
-    private static bool HasStatus(uint statusId) => Svc.Objects.LocalPlayer!.StatusList.Any(x => x.StatusId == statusId && x.RemainingTime >= RefreshBelowSeconds);
+    private static bool HasStatus(uint statusId) => LocalPlayer!.StatusList.Any(x => x.StatusId == statusId && x.RemainingTime >= RefreshBelowSeconds);
 
     // Takes an item id with the high quality offset added for high quality. Only that quality is used.
     private static bool TryUse(uint id) {
@@ -178,17 +175,15 @@ public unsafe class AutoConsumables : Feature {
 
         if (InventoryManager.Instance()->GetInventoryItemCount(itemId, hq) <= 0) return false;
 
-        var actions = ActionManager.Instance();
-        if (actions->GetActionStatus(ActionType.Item, id) != 0) return false;
+        if (GetActionStatus(ActionType.Item, id) != 0) return false;
 
         // The effect takes a moment to show up, so hold off before looking again.
         EzThrottler.Throttle("AutoConsumables", RetryMs, true);
-        actions->UseAction(ActionType.Item, id, extraParam: 65535);
+        UseAction(ActionType.Item, id, extraParam: 65535);
         return true;
     }
 
     public override void Disable() {
-        SaveConfig(Config);
         Svc.Framework.Update -= RunFeature;
         base.Disable();
     }

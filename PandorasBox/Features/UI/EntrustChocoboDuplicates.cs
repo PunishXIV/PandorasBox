@@ -31,13 +31,15 @@ public unsafe class EntrustChocoboDuplicates : Feature {
             label: () => "Entrust Duplicates",
             onClick: EntrustDuplicates,
             // The root node extends well below the visible window; this lines the button up with the item counter.
-            cornerMargin: new Vector2(16f, 32f));
+            cornerMargin: new Vector2(16f, 32f),
+            focusOnOpen: true);
         button.Enable();
         base.Enable();
     }
 
     private void EntrustDuplicates() {
         var inv = InventoryManager.Instance();
+        var queued = 0;
         foreach (var inventory in playerInventory) {
             var container = inv->GetInventoryContainer(inventory);
             for (var i = 1; i <= container->Size; i++) {
@@ -62,11 +64,15 @@ public unsafe class EntrustChocoboDuplicates : Feature {
                             TaskManager.Enqueue(() => {
                                 FireInventoryMenu(inventory, item, 56);
                             });
+                            queued++;
                         }
                     }
                 }
             }
         }
+
+        if (queued == 0)
+            PrintModuleMessage("Nothing in your inventory matches an item already in the saddlebag.");
     }
 
     private static void FireInventoryMenu(InventoryType inventory, InventoryItem* item, int eventId) {

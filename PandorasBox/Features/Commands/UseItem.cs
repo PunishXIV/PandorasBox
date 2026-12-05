@@ -26,7 +26,7 @@ internal class UseItem : CommandFeature {
 
         // Special case for Aether Compass
         if (argName == "aether compass") {
-            ActionManager.Instance()->UseAction(ActionType.Action, 26988);
+            UseAction(ActionType.Action, 26988);
             return;
         }
 

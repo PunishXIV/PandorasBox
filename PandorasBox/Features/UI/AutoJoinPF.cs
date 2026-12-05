@@ -41,7 +41,7 @@ public unsafe class AutoJoinPF : Feature {
 
     private bool IsSelfParty(AddonLookingForGroupDetail* addon) {
         // 113 is the party host's name
-        return addon->AtkUnitBase.GetNodeById(6)->GetAsAtkTextNode()->NodeText.ToString() == Svc.Objects.LocalPlayer!.Name.TextValue;
+        return addon->AtkUnitBase.GetNodeById(6)->GetAsAtkTextNode()->NodeText.ToString() == LocalPlayer!.Name.TextValue;
     }
 
     internal static bool ConfirmYesNo() {

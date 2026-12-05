@@ -5,7 +5,7 @@ using PandorasBox.Helpers;
 
 namespace PandorasBox.Features.Other;
 
-public unsafe class AutoRecommended : Feature {
+public unsafe class AutoRecommended : Feature<AutoRecommended.Configs> {
     public override string Name => "Auto-Equip Recommended Gear";
 
     public override string Description => "Automatically equip recommended gear upon job changing.";
@@ -15,13 +15,11 @@ public unsafe class AutoRecommended : Feature {
         public bool UpdateGearset = false;
     }
 
-    public Configs? Config { get; private set; }
     public override FeatureType FeatureType => FeatureType.Other;
 
     public override bool UseAutoConfig => true;
 
     public override void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
         Events.OnJobChanged += AutoEquip;
         base.Enable();
     }
@@ -32,10 +30,10 @@ public unsafe class AutoRecommended : Feature {
         var mod = RecommendEquipModule.Instance();
         //TaskManager.Abort();
         TaskManager!.EnqueueDelay(500);
-        TaskManager.EnqueueWithTimeout(() => mod->SetupForClassJob((byte)Svc.Objects.LocalPlayer!.ClassJob.RowId), 500);
+        TaskManager.EnqueueWithTimeout(() => mod->SetupForClassJob((byte)LocalPlayer!.ClassJob.RowId), 500);
         TaskManager.EnqueueWithTimeout(() => mod->EquipRecommendedGear(), 500);
 
-        if (Config!.UpdateGearset) {
+        if (Config.UpdateGearset) {
             var id = RaptureGearsetModule.Instance()->CurrentGearsetIndex;
             TaskManager.EnqueueDelay(1000);
             TaskManager.Enqueue(() => RaptureGearsetModule.Instance()->UpdateGearset(id));
@@ -43,7 +41,6 @@ public unsafe class AutoRecommended : Feature {
     }
 
     public override void Disable() {
-        SaveConfig(Config);
         Events.OnJobChanged -= AutoEquip;
         base.Disable();
     }

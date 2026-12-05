@@ -7,7 +7,7 @@ using System;
 
 namespace PandorasBox.Features.Other;
 
-internal class AfkDummyReset : Feature {
+internal class AfkDummyReset : Feature<AfkDummyReset.Configs> {
     public override string Name => "Inactivity Dummy Reset";
 
     public override string Description => "Automatically reset enmity on target dummies if you do not perform an action after a specified amount of time.";
@@ -21,10 +21,7 @@ internal class AfkDummyReset : Feature {
         public int InactivityTimer = 1;
     }
 
-    public Configs Config { get; private set; } = null!;
-
     public override void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
         base.Enable();
     }
 
@@ -47,7 +44,6 @@ internal class AfkDummyReset : Feature {
     }
 
     public override void Disable() {
-        SaveConfig(Config);
         base.Disable();
     }
 }

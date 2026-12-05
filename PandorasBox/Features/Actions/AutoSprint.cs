@@ -11,7 +11,7 @@ using System.Text.RegularExpressions;
 
 namespace PandorasBox.Features.Actions;
 
-public unsafe class AutoSprint : Feature {
+public unsafe class AutoSprint : Feature<AutoSprint.Configs> {
     public override string Name => "Auto-Sprint in Sanctuaries";
 
     public override string Description => "Automatically uses sprint when in an area you are gaining rested experience, such as cities.";
@@ -37,7 +37,7 @@ public unsafe class AutoSprint : Feature {
     // Auto-Peloton handling things here, or, depending on the options, Peloton being up or the current
     // job being able to put it up.
     private bool PelotonTakesPriority() {
-        var player = Svc.Objects.LocalPlayer;
+        var player = LocalPlayer;
         if (player == null) return false;
 
         // Also covers Auto-Peloton being about to put Peloton up, so Sprint doesn't get in just before it.
@@ -49,20 +49,17 @@ public unsafe class AutoSprint : Feature {
     }
 
     private bool JogTakesPriority() =>
-        Config.SkipWithJogActive && Svc.Objects.LocalPlayer?.StatusList.Any(x => x.StatusId == JogStatusId) == true;
-
-    public Configs Config { get; private set; } = null!;
+        Config.SkipWithJogActive && LocalPlayer?.StatusList.Any(x => x.StatusId == JogStatusId) == true;
 
     public override void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
         Svc.Framework.Update += RunFeature;
         base.Enable();
     }
 
     private void RunFeature(IFramework framework) {
-        if (Svc.Objects.LocalPlayer == null) return;
+        if (LocalPlayer == null) return;
 
-        if (!TerritoryInfo.Instance()->InSanctuary || InIslandSanctuary())
+        if (!InSanctuary || InIslandSanctuary())
             return;
 
         if (Config.ExcludeHousing) {
@@ -77,9 +74,8 @@ public unsafe class AutoSprint : Feature {
         if (PelotonTakesPriority() || JogTakesPriority())
             return;
 
-        var am = ActionManager.Instance();
-        var isSprintReady = am->GetActionStatus(ActionType.GeneralAction, 4) == 0;
-        var hasSprintBuff = Svc.Objects.LocalPlayer?.StatusList.Any(x => x.StatusId == 50);
+        var isSprintReady = GetActionStatus(ActionType.GeneralAction, 4) == 0;
+        var hasSprintBuff = LocalPlayer?.StatusList.Any(x => x.StatusId == 50);
 
         if (isSprintReady && IsMoving() && !TaskManager.IsBusy) {
             TaskManager.Enqueue(() => EzThrottler.Throttle("Sprinting", (int)(Config.ThrottleF * 1000)));
@@ -89,18 +85,16 @@ public unsafe class AutoSprint : Feature {
     }
 
     private void UseSprint() {
-        var am = ActionManager.Instance();
-        var isSprintReady = am->GetActionStatus(ActionType.GeneralAction, 4) == 0;
-        var hasSprintBuff = Svc.Objects.LocalPlayer?.StatusList.Any(x => x.StatusId == 50);
+        var isSprintReady = GetActionStatus(ActionType.GeneralAction, 4) == 0;
+        var hasSprintBuff = LocalPlayer?.StatusList.Any(x => x.StatusId == 50);
 
         if (isSprintReady && IsMoving() && !PelotonTakesPriority() && !JogTakesPriority()) {
-            am->UseAction(ActionType.GeneralAction, 4);
+            UseAction(ActionType.GeneralAction, 4);
         }
     }
 
     public override void Disable() {
         Svc.Framework.Update -= RunFeature;
-        SaveConfig(Config);
         base.Disable();
     }
 

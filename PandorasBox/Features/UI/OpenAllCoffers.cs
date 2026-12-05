@@ -63,7 +63,7 @@ public class OpenAllCoffers : Feature {
         }
 
         TaskManager.Enqueue(() => !Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.Casting]);
-        TaskManager.Enqueue(() => ActionManager.Instance()->GetActionStatus(ActionType.Item, ItemId, Svc.Objects.LocalPlayer!.GameObjectId) == 0);
+        TaskManager.Enqueue(() => GetActionStatus(ActionType.Item, ItemId, LocalPlayer!.GameObjectId) == 0);
         TaskManager.Enqueue(() => ActionManager.Instance()->AnimationLock == 0);
         TaskManager.Enqueue(() => OpenItem(ItemId));
 

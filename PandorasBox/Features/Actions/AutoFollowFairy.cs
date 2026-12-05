@@ -27,8 +27,8 @@ internal class AutoFollowFairy : Feature {
     private unsafe void Condition_ConditionChange(ConditionFlag flag, bool value) {
         if (flag == ConditionFlag.InCombat && !value) {
             var am = FFXIVClientStructs.FFXIV.Client.Game.ActionManager.Instance();
-            if (am->GetActionStatus(FFXIVClientStructs.FFXIV.Client.Game.ActionType.PetAction, 2) != 0) return;
-            am->UseAction(FFXIVClientStructs.FFXIV.Client.Game.ActionType.PetAction, 2);
+            if (GetActionStatus(FFXIVClientStructs.FFXIV.Client.Game.ActionType.PetAction, 2) != 0) return;
+            UseAction(FFXIVClientStructs.FFXIV.Client.Game.ActionType.PetAction, 2);
         }
     }
 }

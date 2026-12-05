@@ -13,7 +13,7 @@ internal class LeaveDuty : CommandFeature {
 
     public override string Description => "Quickly leaves a duty.";
     protected override unsafe void OnCommand(List<string> args) {
-        if (GameMain.Instance()->CurrentContentFinderConditionId != 0 && !Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.InCombat]) {
+        if (CurrentDutyId != 0 && !Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.InCombat]) {
             Chat.SendMessage("/dfinder");
             if (TryGetAddonByName<AtkUnitBase>("ContentsFinderMenu", out var ui)) {
                 Callback.Fire(ui, true, 0);
@@ -24,7 +24,7 @@ internal class LeaveDuty : CommandFeature {
             }
         }
         else {
-            if (GameMain.Instance()->CurrentContentFinderConditionId == 0) {
+            if (CurrentDutyId == 0) {
                 Svc.Chat.PrintError("You are not in a duty to leave.");
                 return;
             }

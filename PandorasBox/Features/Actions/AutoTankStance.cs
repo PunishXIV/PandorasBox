@@ -11,7 +11,7 @@ using PandorasBox.FeaturesSetup;
 
 namespace PandorasBox.Features.Actions;
 
-public unsafe class AutoTankStance : Feature {
+public unsafe class AutoTankStance : Feature<AutoTankStance.Configs> {
     public override string Name => "Auto-Tank Stance";
     public override string Description => "Activates your tank stance automatically upon job switching or entering a dungeon.";
     public override FeatureType FeatureType => FeatureType.Actions;
@@ -39,11 +39,9 @@ public unsafe class AutoTankStance : Feature {
         public bool ActivateInFate = false;
     }
 
-    public Configs? Config { get; private set; } = null!;
     public override bool UseAutoConfig => true;
 
     public override void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
         Svc.ClientState.ClassJobChanged += OnClassChange;
         Svc.ClientState.LevelChanged += OnLevelChange;
         Svc.DutyState.DutyStarted += OnDutyStart;
@@ -53,13 +51,13 @@ public unsafe class AutoTankStance : Feature {
 
     private void OnLevelChange(uint classJobId, uint level) {
         if (HasStance()) return;
-        if (Config!.ActivateInFate && FateManager.Instance()->CurrentFate != null)
+        if (Config.ActivateInFate && FateManager.Instance()->CurrentFate != null)
             TaskManager!.Enqueue(EnableStance, "FateSync");
     }
 
     private void OnDutyStart(IDutyStateEventArgs args) {
         if (HasStance()) return;
-        if (GameMain.Instance()->CurrentContentFinderConditionId == 0) {
+        if (CurrentDutyId == 0) {
             TaskManager!.Abort();
             return;
         }
@@ -74,14 +72,14 @@ public unsafe class AutoTankStance : Feature {
     }
 
     private void CheckParty(IFramework framework) {
-        if (Svc.Party.Length == 0 || Svc.Party.Any(x => x == null) || Svc.Objects.LocalPlayer == null || Svc.Condition[ConditionFlag.BetweenAreas]) return;
-        if (Config!.ActivateOnDeath && Svc.Party.Any(x => x != null && x.EntityId != Svc.Objects.LocalPlayer?.GameObjectId && x.Statuses.Any(y => Stances.Any(z => y.StatusId == z))))
-            MainTank = Svc.Party.First(x => x != null && x.EntityId != Svc.Objects.LocalPlayer.GameObjectId && x.Statuses.Any(y => Stances.Any(z => y.StatusId == z))).EntityId;
+        if (Svc.Party.Length == 0 || Svc.Party.Any(x => x == null) || LocalPlayer == null || Svc.Condition[ConditionFlag.BetweenAreas]) return;
+        if (Config.ActivateOnDeath && Svc.Party.Any(x => x != null && x.EntityId != LocalPlayer?.GameObjectId && x.Statuses.Any(y => Stances.Any(z => y.StatusId == z))))
+            MainTank = Svc.Party.First(x => x != null && x.EntityId != LocalPlayer.GameObjectId && x.Statuses.Any(y => Stances.Any(z => y.StatusId == z))).EntityId;
         else
             MainTank = 0;
 
         if (Svc.Party.Any(x => x.EntityId == MainTank)) {
-            if (MainTank != 0 && Svc.Party.First(x => x.EntityId == MainTank).GameObject!.IsDead && !Svc.Objects.LocalPlayer.StatusList.Any(x => Stances.Any(y => x.StatusId == y))) {
+            if (MainTank != 0 && Svc.Party.First(x => x.EntityId == MainTank).GameObject!.IsDead && !LocalPlayer.StatusList.Any(x => Stances.Any(y => x.StatusId == y))) {
                 EnableStance();
                 TaskManager!.Enqueue(TaskManager.Abort);
             }
@@ -90,7 +88,7 @@ public unsafe class AutoTankStance : Feature {
 
     private static bool HasStance(uint classJobId = 0) {
         if (!Player.Available) return false;
-        ushort stance = (classJobId == 0 ? Svc.Objects.LocalPlayer?.ClassJob.RowId : classJobId) switch {
+        ushort stance = (classJobId == 0 ? LocalPlayer?.ClassJob.RowId : classJobId) switch {
             1 or 19 => 79,
             3 or 21 => 91,
             32 => 743,
@@ -99,22 +97,21 @@ public unsafe class AutoTankStance : Feature {
         };
 
         if (stance == 0) return true;
-        if (Svc.Objects.LocalPlayer!.StatusList.Any(x => x.StatusId == stance)) return true;
+        if (LocalPlayer!.StatusList.Any(x => x.StatusId == stance)) return true;
         return false;
     }
 
     private bool EnableStance() {
-        if (Svc.Objects.LocalPlayer?.GetRole() is not CombatRole.Tank) return true;
-        if (Config!.OnlyInDuty && !IsInDuty()) return true;
+        if (LocalPlayer?.GetRole() is not CombatRole.Tank) return true;
+        if (Config.OnlyInDuty && !IsInDuty()) return true;
 
-        var am = ActionManager.Instance();
         if (Svc.Condition[ConditionFlag.BetweenAreas] || Svc.Condition[ConditionFlag.OccupiedInCutSceneEvent]) return false;
         TaskManager!.EnqueueDelay((int)(Config.Throttle * 1000));
         TaskManager.Enqueue(() => {
             if (Svc.Party.Length > Config.MaxParty) return true;
-            if (Config.NoOtherTanks && Svc.Party.Any(x => x.EntityId != Svc.Objects.LocalPlayer!.GameObjectId && x.Statuses.Any(y => Stances.Any(z => y.StatusId == z)))) return true;
+            if (Config.NoOtherTanks && Svc.Party.Any(x => x.EntityId != LocalPlayer!.GameObjectId && x.Statuses.Any(y => Stances.Any(z => y.StatusId == z)))) return true;
 
-            uint action = Svc.Objects.LocalPlayer!.ClassJob.RowId switch {
+            uint action = LocalPlayer!.ClassJob.RowId switch {
                 1 or 19 => 28,
                 3 or 21 => 48,
                 32 => 3629,
@@ -124,8 +121,8 @@ public unsafe class AutoTankStance : Feature {
 
             if (HasStance()) return true;
 
-            if (am->GetActionStatus(ActionType.Action, action) == 0) {
-                am->UseAction(ActionType.Action, action);
+            if (GetActionStatus(ActionType.Action, action) == 0) {
+                UseAction(ActionType.Action, action);
                 return true;
             }
 
@@ -136,7 +133,6 @@ public unsafe class AutoTankStance : Feature {
     }
 
     public override void Disable() {
-        SaveConfig(Config);
         Svc.ClientState.ClassJobChanged -= OnClassChange;
         Svc.ClientState.LevelChanged -= OnLevelChange;
         Svc.DutyState.DutyStarted -= OnDutyStart;

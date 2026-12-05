@@ -7,7 +7,7 @@ using System.Linq;
 
 namespace PandorasBox.Features.Other;
 
-public unsafe class AutoSyncFate : Feature {
+public unsafe class AutoSyncFate : Feature<AutoSyncFate.Configs> {
     public override string Name => "Auto-Sync FATEs";
 
     public override string Description => "Syncs when entering a FATE if you're overlevelled.";
@@ -34,8 +34,6 @@ public unsafe class AutoSyncFate : Feature {
         public bool ExcludeCombat = false;
     }
 
-    public Configs Config { get; private set; } = null!;
-
     public override bool UseAutoConfig => true;
 
     public ushort FateID {
@@ -49,7 +47,6 @@ public unsafe class AutoSyncFate : Feature {
 
     public byte FateMaxLevel;
     public override void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
         Svc.Framework.Update += CheckFates;
         base.Enable();
     }
@@ -64,9 +61,9 @@ public unsafe class AutoSyncFate : Feature {
             if (zone.ExVersion.RowId == 4 && Config.ExcludeEW) return;
             if (Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.InCombat] && Config.ExcludeCombat) return;
             // lsync does not work for DoH/DoL, so exclude them
-            if (Svc.Objects.LocalPlayer?.ClassJob.Value.ClassJobCategory is { RowId: 32 or 33 }) return;
+            if (LocalPlayer?.ClassJob.Value.ClassJobCategory is { RowId: 32 or 33 }) return;
 
-            if (Svc.Objects.LocalPlayer?.Level > FateMaxLevel)
+            if (LocalPlayer?.Level > FateMaxLevel)
                 Chat.SendMessage("/lsync");
         }
     }
@@ -81,7 +78,6 @@ public unsafe class AutoSyncFate : Feature {
     }
 
     public override void Disable() {
-        SaveConfig(Config);
         Svc.Framework.Update -= CheckFates;
         base.Disable();
     }

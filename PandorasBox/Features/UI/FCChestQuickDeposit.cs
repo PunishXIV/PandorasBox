@@ -18,12 +18,11 @@ using PandorasBox.Helpers;
 
 namespace PandorasBox.Features.UI;
 
-internal unsafe class FCChestQuickDeposit : Feature {
+internal unsafe class FCChestQuickDeposit : Feature<FCChestQuickDeposit.Configs> {
     public override string Name => "FC Chest Quick Deposit";
     public override string Description => "Adds a context menu to items whilst the FC chest is open to quickly deposit them.";
     public override FeatureType FeatureType => FeatureType.UI;
 
-    public Configs Config { get; private set; } = null!;
     public override bool UseAutoConfig => true;
     public class Configs : FeatureConfig {
         [FeatureConfigOption($"Ctrl + Right Click Shortcut")]
@@ -33,7 +32,6 @@ internal unsafe class FCChestQuickDeposit : Feature {
     private static readonly SeString DepositString = new SeString().Append(new TextPayload("Deposit into FC Chest"));
     public override void Enable() {
         Svc.ContextMenu.OnMenuOpened += AddInventoryItem;
-        Config = LoadConfig<Configs>() ?? new Configs();
         base.Enable();
     }
 
@@ -168,7 +166,7 @@ internal unsafe class FCChestQuickDeposit : Feature {
 
     public override void Disable() {
         Svc.ContextMenu.OnMenuOpened -= AddInventoryItem;
-        SaveConfig(Config);
+        base.Disable();
     }
 
     public const int SatisfactionSupplyItemIdx = 0x54;

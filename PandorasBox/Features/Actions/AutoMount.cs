@@ -17,7 +17,7 @@ using PlayerState = FFXIVClientStructs.FFXIV.Client.Game.UI.PlayerState;
 
 namespace PandorasBox.Features.Actions;
 
-public unsafe class AutoMount : Feature {
+public unsafe class AutoMount : Feature<AutoMount.Configs> {
     public override string Name => "Auto-Mount";
 
     public override string Description => "Mounts after combat, after gathering, on zone change, after talking to an NPC or using an object, or when you start moving. Will try to execute for up to 3 seconds after the delay.";
@@ -65,8 +65,6 @@ public unsafe class AutoMount : Feature {
         Move,
     }
 
-    public Configs Config { get; private set; } = null!;
-
     public override bool UseAutoConfig => false;
 
     // Fishing with a rod counts as gathering too, but there is no node to move on from. Spearfishing
@@ -79,7 +77,6 @@ public unsafe class AutoMount : Feature {
     }
 
     public override void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
         Svc.Condition.ConditionChange += OnConditionChange;
         Svc.ClientState.TerritoryChanged += OnTerritoryChanged;
         Svc.Framework.Update += CheckMovement;
@@ -87,7 +84,6 @@ public unsafe class AutoMount : Feature {
     }
 
     public override void Disable() {
-        SaveConfig(Config);
         Svc.Condition.ConditionChange -= OnConditionChange;
         Svc.ClientState.TerritoryChanged -= OnTerritoryChanged;
         Svc.Framework.Update -= CheckMovement;
@@ -150,7 +146,7 @@ public unsafe class AutoMount : Feature {
         var eventFramework = EventFramework.Instance();
         if (eventFramework != null && eventFramework->EventState1.EventId != 0) {
             var obj = Svc.Objects.SearchById(eventFramework->EventState1.ObjectId);
-            if (obj != null && obj.Address != (Svc.Objects.LocalPlayer?.Address ?? nint.Zero))
+            if (obj != null && obj.Address != (LocalPlayer?.Address ?? nint.Zero))
                 return obj.ObjectKind;
         }
 
@@ -174,7 +170,7 @@ public unsafe class AutoMount : Feature {
 
         if (!enabled) return;
         if (Svc.Condition[ConditionFlag.InCombat]) return;
-        if (!inSanctuaries && TerritoryInfo.Instance()->InSanctuary) return;
+        if (!inSanctuaries && InSanctuary) return;
 
         QueueMount(isNpc ? Trigger.Npc : Trigger.Object);
     }
@@ -188,7 +184,7 @@ public unsafe class AutoMount : Feature {
 
     // Fires once each time the player sets off on foot, not continuously while they keep moving.
     private void CheckMovement(IFramework framework) {
-        var moving = Svc.Objects.LocalPlayer != null && IsMoving();
+        var moving = LocalPlayer != null && IsMoving();
         var started = moving && !wasMoving;
         wasMoving = moving;
 
@@ -197,7 +193,7 @@ public unsafe class AutoMount : Feature {
         if (TaskManager.IsBusy) return;
         if (Svc.Condition[ConditionFlag.Mounted] || Svc.Condition[ConditionFlag.InCombat] || InInteraction) return;
         if (Svc.Condition[ConditionFlag.BetweenAreas] || Svc.Condition[ConditionFlag.BetweenAreas51]) return;
-        if (!Config.MoveInSanctuaries && TerritoryInfo.Instance()->InSanctuary) return;
+        if (!Config.MoveInSanctuaries && InSanctuary) return;
         if (Config.MoveDisableInFates && FateManager.Instance()->CurrentFate != null) return;
         if (!Svc.Data.GetExcelSheet<TerritoryType>().TryGetRow(Svc.ClientState.TerritoryType, out var territory) || !territory.Mount) return;
         if (Config.ExcludeHousing && IsHousing(territory)) return;
@@ -264,7 +260,7 @@ public unsafe class AutoMount : Feature {
 
     /// <summary>Done only when the player is mounted. Until then it keeps asking for the mount while <paramref name="canAttempt"/> is set.</summary>
     private bool? TryMount(Trigger trigger, bool canAttempt) {
-        if (Svc.Objects.LocalPlayer is not { } player) return false;
+        if (LocalPlayer is not { } player) return false;
         if (Svc.Condition[ConditionFlag.BetweenAreas] || Svc.Condition[ConditionFlag.BetweenAreas51]) return false;
         if (Svc.Condition[ConditionFlag.Mounted]) return true;
 
@@ -291,16 +287,14 @@ public unsafe class AutoMount : Feature {
             if (Config.MoveDisableInFates && FateManager.Instance()->CurrentFate != null) return false;
         }
 
-        var am = ActionManager.Instance();
-
         if (Config.SelectedMount > 0) {
-            if (am->GetActionStatus(ActionType.Mount, Config.SelectedMount) != 0) return false;
-            am->UseAction(ActionType.Mount, Config.SelectedMount);
+            if (GetActionStatus(ActionType.Mount, Config.SelectedMount) != 0) return false;
+            UseAction(ActionType.Mount, Config.SelectedMount);
         }
         else {
             // Mount roulette.
-            if (am->GetActionStatus(ActionType.GeneralAction, 9) != 0) return false;
-            am->UseAction(ActionType.GeneralAction, 9);
+            if (GetActionStatus(ActionType.GeneralAction, 9) != 0) return false;
+            UseAction(ActionType.GeneralAction, 9);
         }
 
         // The game can accept the request and still not mount, so this isn't done until Mounted is set.
@@ -311,19 +305,19 @@ public unsafe class AutoMount : Feature {
         var gathering = trigger == Trigger.Gathering;
 
         // A fisher finishing a spearfishing node is underwater, where jumping does nothing useful.
-        var skipJump = gathering && Svc.Objects.LocalPlayer?.ClassJob.RowId == 18;
+        var skipJump = gathering && LocalPlayer?.ClassJob.RowId == 18;
 
         if (Config.JumpAfterMount && !skipJump && ZoneHasFlight()) {
             TaskManager.EnqueueWithTimeout(() => Svc.Condition[ConditionFlag.Mounted], 5000);
             TaskManager.EnqueueDelay(50);
-            TaskManager.Enqueue(() => ActionManager.Instance()->UseAction(ActionType.GeneralAction, 2));
+            TaskManager.Enqueue(() => UseAction(ActionType.GeneralAction, 2));
 
             // After gathering the second jump is only sent for the control scheme that needs it; the
             // other triggers have always sent both.
             Svc.GameConfig.TryGet(Dalamud.Game.Config.UiControlOption.FlyingControlType, out uint flyingControlType);
             if (!gathering || flyingControlType == 1) {
                 TaskManager.EnqueueDelay(50);
-                TaskManager.Enqueue(() => ActionManager.Instance()->UseAction(ActionType.GeneralAction, 2));
+                TaskManager.Enqueue(() => UseAction(ActionType.GeneralAction, 2));
             }
         }
 

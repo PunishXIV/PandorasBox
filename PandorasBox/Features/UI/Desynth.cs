@@ -8,6 +8,7 @@ using Dalamud.Interface.Utility;
 using ECommons.DalamudServices;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Graphics;
+using FFXIVClientStructs.FFXIV.Client.System.Input;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using FFXIVClientStructs.FFXIV.Client.UI.Misc;
@@ -23,7 +24,7 @@ using static ECommons.GenericHelpers;
 
 namespace PandorasBox.Features.UI;
 
-public unsafe class Desynth : Feature {
+public unsafe class Desynth : Feature<Desynth.Configs> {
     public override string Name => "Desynth All";
 
     public override string Description => "Adds a button to the desynthesis window to desynth all from the current dropdown. (Disclaimer: Pandora takes no responsibility for the loss of any Ultimate weapons or other rare items. Please use responsibly.)";
@@ -45,8 +46,6 @@ public unsafe class Desynth : Feature {
         public HashSet<uint> BlockedItems = [];
     }
 
-    public Configs Config { get; private set; } = null!;
-
     private const string SelectorAddon = "SalvageItemSelector";
     private const byte RightMouseButtonId = 1;
 
@@ -62,7 +61,6 @@ public unsafe class Desynth : Feature {
     private bool blockWindowOpen;
 
     public override void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
         button?.Dispose();
         button = new AddonButton(SelectorAddon, addon => addon->GetNodeById(6), AddonButton.Placement.RightOfAnchor,
             label: () => IsMounted ? "Dismount to Desynth" : Desynthing ? "Desynthing.\nClick to Abort." : "Desynth All",
@@ -111,9 +109,19 @@ public unsafe class Desynth : Feature {
 
     private void ToggleDesynth() {
         if (!Desynthing) {
-            Desynthing = true;
             failedSlots.Clear();
             lastAttempt = null;
+
+            // Don't start a run that has nothing to do; say why instead.
+            if (!TryGetAddonByName<AddonSalvageItemSelector>(SelectorAddon, out var addon)) return;
+            if (!TryFindNextItem(addon, out _, out _)) {
+                PrintModuleMessage(addon->ItemCount == 0
+                    ? "There are no items in this list to desynthesise."
+                    : "Nothing to desynthesise: every item in this list is blocked, in a gearset or excluded by the quality option.");
+                return;
+            }
+
+            Desynthing = true;
             TaskManager.Enqueue(YesAlready.Lock);
             TaskManager.Enqueue(TryDesynthAll);
         }
@@ -274,10 +282,16 @@ public unsafe class Desynth : Feature {
     // The game closes a context menu on any mouse activity outside it, which includes the rest of the click that asked
     // for this one. So wait for the button to come back up, then a couple of frames more, before opening.
     private void OpenContextMenuOnRelease(uint itemId, int framesLeft) {
-        if (framesLeft > 0 && ImGui.IsMouseDown(ImGuiMouseButton.Right))
+        if (framesLeft > 0 && IsRightMouseHeld())
             Svc.Framework.RunOnTick(() => OpenContextMenuOnRelease(itemId, framesLeft - 1), delayTicks: 1);
         else
             Svc.Framework.RunOnTick(() => OpenContextMenu(itemId), delayTicks: 2);
+    }
+
+    // Read from the game's own input state, which is what its windows react to.
+    private static bool IsRightMouseHeld() {
+        var framework = FFXIVClientStructs.FFXIV.Client.System.Framework.Framework.Instance();
+        return framework != null && framework->CursorInputs.MouseButtonHeldFlags.HasFlag(MouseButtonFlags.RBUTTON);
     }
 
     private void OpenContextMenu(uint itemId) {
@@ -567,7 +581,6 @@ public unsafe class Desynth : Feature {
         button?.Dispose();
         button = null;
         if (Desynthing) StopDesynth();
-        SaveConfig(Config);
         base.Disable();
     }
 }

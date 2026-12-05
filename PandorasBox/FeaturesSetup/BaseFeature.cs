@@ -1,4 +1,5 @@
 using Dalamud.Bindings.ImGui;
+using Dalamud.Game.ClientState.Objects.SubKinds;
 using Dalamud.Game.Text;
 using Dalamud.Game.Text.SeStringHandling;
 using Dalamud.Game.Text.SeStringHandling.Payloads;
@@ -412,6 +413,29 @@ public abstract class BaseFeature {
         var am = ActionManager.Instance();
         return am->GetActionStatus(ActionType.Action, id) == 0 && am->UseAction(ActionType.Action, id);
     }
+
+    #region Shared game state
+    // Features read these instead of reaching into the game directly, so a change to how the game or
+    // its libraries expose them only has to be fixed here.
+
+    /// <summary>The player's own character, or null when not logged in.</summary>
+    protected internal static IPlayerCharacter? LocalPlayer => Svc.Objects.LocalPlayer;
+
+    /// <summary>The duty finder id of the duty the player is in, or 0 outside of one.</summary>
+    protected internal static unsafe uint CurrentDutyId => GameMain.Instance()->CurrentContentFinderConditionId;
+
+    /// <summary>Whether the player is in a sanctuary (a city or settlement where combat actions are restricted).</summary>
+    protected internal static unsafe bool InSanctuary => TerritoryInfo.Instance()->InSanctuary;
+
+    /// <summary>The game's answer to "can this be used right now?". 0 means yes; anything else is the reason it can't.</summary>
+    protected internal static unsafe uint GetActionStatus(ActionType actionType, uint actionId, ulong targetId = 0xE000_0000, bool checkRecastActive = true, bool checkCastingActive = true)
+        => ActionManager.Instance()->GetActionStatus(actionType, actionId, targetId, checkRecastActive, checkCastingActive);
+
+    /// <summary>Asks the game to use an action, item or similar, exactly as pressing it would.</summary>
+    protected internal static unsafe bool UseAction(ActionType actionType, uint actionId, ulong targetId = 0xE000_0000, uint extraParam = 0, ActionManager.UseActionMode mode = ActionManager.UseActionMode.None, uint comboRouteId = 0, bool* outOptAreaTargeted = null)
+        => ActionManager.Instance()->UseAction(actionType, actionId, targetId, extraParam, mode, comboRouteId, outOptAreaTargeted);
+
+    #endregion
 
     public delegate void SendActionDelegate(ulong targetObjectId, byte actionType, uint actionId, ushort sequence, long a5, long a6, long a7, long a8, long a9);
     [EzHook("48 89 5C 24 ?? 48 89 6C 24 ?? 48 89 74 24 ?? 57 48 81 EC ?? ?? ?? ?? 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 84 24 ?? ?? ?? ?? 48 8B E9 41 0F B7 D9", detourName: nameof(SendActionDetour), false)]

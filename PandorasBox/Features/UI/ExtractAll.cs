@@ -33,6 +33,12 @@ public unsafe class ExtractAll : Feature {
 
     private void ToggleExtract() {
         if (!Extracting) {
+            // Don't start a run that has nothing to do; say so instead.
+            if (!HasSpiritbondedItems()) {
+                PrintModuleMessage("None of your gear is fully spiritbonded, so there is nothing to extract.");
+                return;
+            }
+
             Extracting = true;
             TryExtractAll();
         }
@@ -45,6 +51,34 @@ public unsafe class ExtractAll : Feature {
         Extracting = false;
         TaskManager.Abort();
         TaskManager.Enqueue(YesAlready.Unlock);
+    }
+
+    private const ushort FullSpiritbond = 10000;
+
+    // Everywhere the extraction window's tabs look: worn gear, the armoury and the inventory.
+    private static readonly InventoryType[] ExtractableInventories = [
+        InventoryType.EquippedItems,
+        InventoryType.ArmoryOffHand, InventoryType.ArmoryMainHand,
+        InventoryType.ArmoryHead, InventoryType.ArmoryBody, InventoryType.ArmoryHands,
+        InventoryType.ArmoryLegs, InventoryType.ArmoryFeets,
+        InventoryType.ArmoryEar, InventoryType.ArmoryNeck,
+        InventoryType.ArmoryWrist, InventoryType.ArmoryRings,
+        InventoryType.Inventory1, InventoryType.Inventory2, InventoryType.Inventory3, InventoryType.Inventory4,
+    ];
+
+    private static bool HasSpiritbondedItems() {
+        var im = InventoryManager.Instance();
+        foreach (var type in ExtractableInventories) {
+            var container = im->GetInventoryContainer(type);
+            if (container == null) continue;
+
+            for (var i = 0; i < container->Size; i++) {
+                var item = container->GetInventorySlot(i);
+                if (item != null && item->ItemId != 0 && item->SpiritbondOrCollectability == FullSpiritbond) return true;
+            }
+        }
+
+        return false;
     }
 
     private void TryExtractAll() {
@@ -232,7 +266,7 @@ public unsafe class ExtractAll : Feature {
 
     public static unsafe void CloseMateriaMenu() {
         if (TryGetAddonByName<AtkUnitBase>("Materialize", out _)) {
-            ActionManager.Instance()->UseAction(ActionType.GeneralAction, 14);
+            UseAction(ActionType.GeneralAction, 14);
         }
     }
 

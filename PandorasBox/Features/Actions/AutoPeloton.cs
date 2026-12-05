@@ -11,7 +11,7 @@ using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 
 namespace PandorasBox.Features;
 
-public unsafe class AutoPeloton : Feature {
+public unsafe class AutoPeloton : Feature<AutoPeloton.Configs> {
     public override string Name => "Auto-Peloton";
 
     public override string Description => "Uses Peloton automatically outside of combat. (Physical Ranged only)";
@@ -37,13 +37,10 @@ public unsafe class AutoPeloton : Feature {
         public bool AbortCooldown = false;
     }
 
-    public Configs Config { get; private set; } = null!;
-
     // Set while the feature is enabled, so other features can ask what it is about to do.
     private static AutoPeloton? active;
 
     public override void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
         Svc.Framework.Update += RunFeature;
         active = this;
         base.Enable();
@@ -56,27 +53,27 @@ public unsafe class AutoPeloton : Feature {
     public static bool IsHandlingMovementSpeed() => active != null && active.IsHandling();
 
     private bool IsHandling() {
-        var player = Svc.Objects.LocalPlayer;
+        var player = LocalPlayer;
         if (player is null) return false;
 
         // The same conditions RunFeature and UsePeloton go by.
         if (IsRpWalking() && !Config.RPWalk) return false;
         if (Svc.Condition[ConditionFlag.InCombat]) return false;
-        if (Config.OnlyInDuty && GameMain.Instance()->CurrentContentFinderConditionId == 0) return false;
+        if (Config.OnlyInDuty && CurrentDutyId == 0) return false;
         if (Config.ExcludeHousing && new Regex("/hou/|/ind/").IsMatch(Svc.Data.GetExcelSheet<TerritoryType>().GetRow(Svc.ClientState.TerritoryType).Bg.ToString())) return false;
         if (Config.AbortCooldown && AgentCountDownSettingDialog.Instance()->TimeRemaining > 0) return false;
 
         if (player.StatusList.Any(x => x.StatusId == 1199)) return true;
 
-        return ActionManager.Instance()->GetActionStatus(ActionType.Action, 7557) == 0;
+        return GetActionStatus(ActionType.Action, 7557) == 0;
     }
 
     private void RunFeature(IFramework framework) {
-        if (Svc.Objects.LocalPlayer == null) return;
+        if (LocalPlayer == null) return;
 
         if (IsRpWalking() && !Config.RPWalk) return;
         if (Svc.Condition[ConditionFlag.InCombat]) return;
-        if (Svc.Objects.LocalPlayer is null) return;
+        if (LocalPlayer is null) return;
         var r = new Regex("/hou/|/ind/");
         if (r.IsMatch(Svc.Data.GetExcelSheet<TerritoryType>().GetRow(Svc.ClientState.TerritoryType).Bg.ToString()) && Config.ExcludeHousing) return;
 
@@ -85,9 +82,8 @@ public unsafe class AutoPeloton : Feature {
             return;
         }
 
-        var am = ActionManager.Instance();
-        var isPeletonReady = am->GetActionStatus(ActionType.Action, 7557) == 0;
-        var hasPeletonBuff = Svc.Objects.LocalPlayer.StatusList.Any(x => x.StatusId is 1199 or 50);
+        var isPeletonReady = GetActionStatus(ActionType.Action, 7557) == 0;
+        var hasPeletonBuff = LocalPlayer.StatusList.Any(x => x.StatusId is 1199 or 50);
 
         if (isPeletonReady && !hasPeletonBuff && IsMoving() && !TaskManager.IsBusy) {
             TaskManager.Enqueue(() => EzThrottler.Throttle("Pelotoning", (int)(Config.ThrottleF * 1000)));
@@ -99,22 +95,20 @@ public unsafe class AutoPeloton : Feature {
     private void UsePeloton() {
         if (IsRpWalking() && !Config.RPWalk) return;
         if (Svc.Condition[ConditionFlag.InCombat]) return;
-        if (Svc.Objects.LocalPlayer is null) return;
-        if (Config.OnlyInDuty && GameMain.Instance()->CurrentContentFinderConditionId == 0) return;
+        if (LocalPlayer is null) return;
+        if (Config.OnlyInDuty && CurrentDutyId == 0) return;
 
-        var am = ActionManager.Instance();
-        var isPeletonReady = am->GetActionStatus(ActionType.Action, 7557) == 0;
-        var hasPeletonBuff = Svc.Objects.LocalPlayer.StatusList.Any(x => x.StatusId is 1199 or 50);
+        var isPeletonReady = GetActionStatus(ActionType.Action, 7557) == 0;
+        var hasPeletonBuff = LocalPlayer.StatusList.Any(x => x.StatusId is 1199 or 50);
 
         if (isPeletonReady && !hasPeletonBuff && IsMoving()) {
-            am->UseAction(ActionType.Action, 7557);
+            UseAction(ActionType.Action, 7557);
         }
     }
 
     public override void Disable() {
         Svc.Framework.Update -= RunFeature;
         if (active == this) active = null;
-        SaveConfig(Config);
         base.Disable();
     }
 

@@ -11,7 +11,7 @@ using ECommons.GameFunctions;
 
 namespace PandorasBox.Features.Targets;
 
-public unsafe class ActionTargeting : Feature {
+public unsafe class ActionTargeting : Feature<ActionTargeting.Configs> {
     public override string Name => "Action Combat Targeting";
 
     public override string Description => "Automatically targets and switches your target to the nearest within your line of sight.";
@@ -29,11 +29,8 @@ public unsafe class ActionTargeting : Feature {
         public float MaxDistance = 3f;
     }
 
-    public Configs Config { get; private set; } = null!;
-
     public override bool UseAutoConfig => false;
     public override void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
         Svc.Framework.Update += RunFeature;
         base.Enable();
     }
@@ -54,7 +51,7 @@ public unsafe class ActionTargeting : Feature {
     }
 
     public bool CanConeAoe() {
-        var playerObj = Svc.Objects.LocalPlayer;
+        var playerObj = LocalPlayer;
         if (playerObj is null)
             return false;
 
@@ -67,7 +64,7 @@ public unsafe class ActionTargeting : Feature {
 
     public IGameObject? NearestConeTarget() {
         if (CanConeAoe()) {
-            var playerObj = Svc.Objects.LocalPlayer!;
+            var playerObj = LocalPlayer!;
 
             var target = Svc.Objects.OrderBy(GameObjectHelper.GetTargetDistance).First(o => o.ObjectKind == ObjectKind.BattleNpc &&
                                             o.Struct()->BattleNpcSubKind == FFXIVClientStructs.FFXIV.Client.Game.Object.BattleNpcSubKind.Combatant &&
@@ -97,7 +94,6 @@ public unsafe class ActionTargeting : Feature {
     }
 
     public override void Disable() {
-        SaveConfig(Config);
         Svc.Framework.Update -= RunFeature;
         base.Disable();
     }

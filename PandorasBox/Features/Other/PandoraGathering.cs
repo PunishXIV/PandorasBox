@@ -30,7 +30,7 @@ using static ECommons.GenericHelpers;
 
 namespace PandorasBox.Features.Other;
 
-public unsafe class PandoraGathering : Feature {
+public unsafe class PandoraGathering : Feature<PandoraGathering.Configs> {
 
     public static readonly (uint ItemId, uint SeedId)[] Seeds =
     [
@@ -198,8 +198,6 @@ public unsafe class PandoraGathering : Feature {
         public int GPGatherChanceUp = 100;
     }
 
-    public Configs Config { get; private set; } = null!;
-
     public override FeatureType FeatureType => FeatureType.Other;
 
     // The game's own quick gather nodes, hidden while the Pandora panel takes their place.
@@ -227,7 +225,6 @@ public unsafe class PandoraGathering : Feature {
     private uint MaxIntegrity { get; set; } = 0;
 
     public override void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
 
         panelController = new AddonController {
             AddonName = "Gathering",
@@ -266,7 +263,6 @@ public unsafe class PandoraGathering : Feature {
     public override void Disable() {
         panelController?.Dispose();
         panelController = null;
-        SaveConfig(Config);
         quickGatherToggle?.Disable();
         Svc.AddonLifecycle.UnregisterListener(OnEvent);
         Svc.AddonLifecycle.UnregisterListener(AddonSetup);
@@ -287,7 +283,7 @@ public unsafe class PandoraGathering : Feature {
         RemovePanel();
 
         var anchor = addon->GetNodeById(31);
-        if (anchor == null || Svc.Objects.LocalPlayer is not { } player)
+        if (anchor == null || LocalPlayer is not { } player)
             return;
 
         panel = new ResNode {
@@ -507,7 +503,7 @@ public unsafe class PandoraGathering : Feature {
                         TaskManager.Enqueue(() => {
                             var diffIntegrity = MaxIntegrity - CurrentIntegrity;
 
-                            if (Config.GPSolidReason <= Svc.Objects.LocalPlayer!.CurrentGp && Config.UseSolidReason && CanUseIntegrityAction() && diffIntegrity >= 2) {
+                            if (Config.GPSolidReason <= LocalPlayer!.CurrentGp && Config.UseSolidReason && CanUseIntegrityAction() && diffIntegrity >= 2) {
                                 TaskManager.BeginStack();
                                 TaskManager.Enqueue(() => UseIntegrityAction());
                                 TaskManager.Enqueue(() => !Svc.Condition[ConditionFlag.ExecutingGatheringAction]);
@@ -517,7 +513,7 @@ public unsafe class PandoraGathering : Feature {
                             }
                         });
                         TaskManager.Enqueue(() => {
-                            if (Config.GP100Yield <= Svc.Objects.LocalPlayer!.CurrentGp && Config.Use100GPYield) {
+                            if (Config.GP100Yield <= LocalPlayer!.CurrentGp && Config.Use100GPYield) {
                                 TaskManager.InsertMulti([new(() => Use100GPSkill()), new(() => !Svc.Condition[ConditionFlag.ExecutingGatheringAction])]);
                             }
                         });
@@ -534,9 +530,9 @@ public unsafe class PandoraGathering : Feature {
     }
 
     private bool CanUseIntegrityAction() {
-        return Svc.Objects.LocalPlayer!.ClassJob.RowId switch {
-            17 => ActionManager.Instance()->GetActionStatus(ActionType.Action, 215) == 0,
-            16 => ActionManager.Instance()->GetActionStatus(ActionType.Action, 232) == 0,
+        return LocalPlayer!.ClassJob.RowId switch {
+            17 => GetActionStatus(ActionType.Action, 215) == 0,
+            16 => GetActionStatus(ActionType.Action, 232) == 0,
             _ => true,
         };
     }
@@ -577,7 +573,7 @@ public unsafe class PandoraGathering : Feature {
 
                     Svc.Log.Debug($"Boon Chances: {string.Join(", ", boonChances)}");
 
-                    if (Config.UseLuck && NodeHasHiddenItems(ids) && Svc.Objects.LocalPlayer!.CurrentGp >= Config.GPLuck && !HiddenRevealed) {
+                    if (Config.UseLuck && NodeHasHiddenItems(ids) && LocalPlayer!.CurrentGp >= Config.GPLuck && !HiddenRevealed) {
                         TaskManager.Enqueue(() => UseLuck(), "UseLuck");
                         TaskManager.Enqueue(() => !Svc.Condition[ConditionFlag.ExecutingGatheringAction]);
                         TaskManager.Enqueue(StartGathering);
@@ -587,31 +583,30 @@ public unsafe class PandoraGathering : Feature {
 
                     HiddenRevealed = false;
 
-                    if (Config.GPTidings <= Svc.Objects.LocalPlayer!.CurrentGp && Config.UseTidings && (boonChances.TryGetValue(lastGatheredIndex, out var val) && val >= Config.GatherersBoon || boonChances.Where(x => x.Value != 0).All(x => x.Value >= Config.GatherersBoon))) {
+                    if (Config.GPTidings <= LocalPlayer!.CurrentGp && Config.UseTidings && (boonChances.TryGetValue(lastGatheredIndex, out var val) && val >= Config.GatherersBoon || boonChances.Where(x => x.Value != 0).All(x => x.Value >= Config.GatherersBoon))) {
                         TaskManager.Enqueue(() => UseTidings(), "UseTidings");
                         TaskManager.Enqueue(() => !Svc.Condition[ConditionFlag.ExecutingGatheringAction]);
                     }
 
-                    if (Config.GP500Yield <= Svc.Objects.LocalPlayer.CurrentGp && Config.Use500GPYield) {
+                    if (Config.GP500Yield <= LocalPlayer.CurrentGp && Config.Use500GPYield) {
                         TaskManager.Enqueue(() => Use500GPSkill(), "Use500GPSetup");
                         TaskManager.Enqueue(() => !Svc.Condition[ConditionFlag.ExecutingGatheringAction]);
                     }
 
-                    if (Config.GP100Yield <= Svc.Objects.LocalPlayer.CurrentGp && Config.Use100GPYield) {
+                    if (Config.GP100Yield <= LocalPlayer.CurrentGp && Config.Use100GPYield) {
                         TaskManager.Enqueue(() => Use100GPSkill(), "Use100GPSetup");
                         TaskManager.Enqueue(() => !Svc.Condition[ConditionFlag.ExecutingGatheringAction]);
                     }
 
-                    if (Config.GPGatherChanceUp <= Svc.Objects.LocalPlayer.CurrentGp && Config.GatherChanceUp) {
-
+                    if (Config.GPGatherChanceUp <= LocalPlayer.CurrentGp && Config.GatherChanceUp) {
                     }
 
-                    if (Config.GPGivingLand <= Svc.Objects.LocalPlayer.CurrentGp && Config.UseGivingLand) {
+                    if (Config.GPGivingLand <= LocalPlayer.CurrentGp && Config.UseGivingLand) {
                         TaskManager.Enqueue(() => UseGivingLand(), "UseGivingSetup");
                         TaskManager.Enqueue(() => !Svc.Condition[ConditionFlag.ExecutingGatheringAction]);
                     }
 
-                    if (Config.GPTwelvesBounty <= Svc.Objects.LocalPlayer.CurrentGp && Config.UseTwelvesBounty) {
+                    if (Config.GPTwelvesBounty <= LocalPlayer.CurrentGp && Config.UseTwelvesBounty) {
                         TaskManager.Enqueue(() => UseTwelvesBounty(), "UseTwelvesSetup");
                         TaskManager.Enqueue(() => !Svc.Condition[ConditionFlag.ExecutingGatheringAction]);
                     }
@@ -780,15 +775,15 @@ public unsafe class PandoraGathering : Feature {
     }
 
     private void UseLuck() {
-        switch (Svc.Objects.LocalPlayer!.ClassJob.RowId) {
+        switch (LocalPlayer!.ClassJob.RowId) {
             case 17: //BTN
-                if (ActionManager.Instance()->GetActionStatus(ActionType.Action, 4095) == 0) {
-                    ActionManager.Instance()->UseAction(ActionType.Action, 4095);
+                if (GetActionStatus(ActionType.Action, 4095) == 0) {
+                    UseAction(ActionType.Action, 4095);
                 }
                 break;
             case 16: //MIN
-                if (ActionManager.Instance()->GetActionStatus(ActionType.Action, 4081) == 0) {
-                    ActionManager.Instance()->UseAction(ActionType.Action, 4081);
+                if (GetActionStatus(ActionType.Action, 4081) == 0) {
+                    UseAction(ActionType.Action, 4081);
                 }
                 break;
         }
@@ -802,7 +797,7 @@ public unsafe class PandoraGathering : Feature {
 
         }
         if (Seeds.Any(x => ids.Any(y => x.ItemId == y))) return true;
-        var NodeId = Svc.Objects.LocalPlayer?.TargetObject?.BaseId;
+        var NodeId = LocalPlayer?.TargetObject?.BaseId;
         var baseNode = Svc.Data.GetExcelSheet<GatheringPoint>()?.Where(x => x.RowId == NodeId).First().GatheringPointBase.Value;
         Svc.Log.Debug($"{baseNode?.RowId}");
         if (Items.Any(x => x.NodeId == baseNode?.RowId)) return true;
@@ -812,15 +807,15 @@ public unsafe class PandoraGathering : Feature {
     }
 
     private bool? UseGatherChanceUp() {
-        switch (Svc.Objects.LocalPlayer!.ClassJob.RowId) {
+        switch (LocalPlayer!.ClassJob.RowId) {
             case 17:
-                if (ActionManager.Instance()->GetActionStatus(ActionType.Action, 220) == 0) {
-                    ActionManager.Instance()->UseAction(ActionType.Action, 220);
+                if (GetActionStatus(ActionType.Action, 220) == 0) {
+                    UseAction(ActionType.Action, 220);
                 }
                 break;
             case 16:
-                if (ActionManager.Instance()->GetActionStatus(ActionType.Action, 237) == 0) {
-                    ActionManager.Instance()->UseAction(ActionType.Action, 237);
+                if (GetActionStatus(ActionType.Action, 237) == 0) {
+                    UseAction(ActionType.Action, 237);
                 }
                 break;
         }
@@ -828,15 +823,15 @@ public unsafe class PandoraGathering : Feature {
         return true;
     }
     private bool? UseIntegrityAction() {
-        switch (Svc.Objects.LocalPlayer!.ClassJob.RowId) {
+        switch (LocalPlayer!.ClassJob.RowId) {
             case 17:
-                if (ActionManager.Instance()->GetActionStatus(ActionType.Action, 215) == 0) {
-                    ActionManager.Instance()->UseAction(ActionType.Action, 215);
+                if (GetActionStatus(ActionType.Action, 215) == 0) {
+                    UseAction(ActionType.Action, 215);
                 }
                 break;
             case 16:
-                if (ActionManager.Instance()->GetActionStatus(ActionType.Action, 232) == 0) {
-                    ActionManager.Instance()->UseAction(ActionType.Action, 232);
+                if (GetActionStatus(ActionType.Action, 232) == 0) {
+                    UseAction(ActionType.Action, 232);
                 }
                 break;
         }
@@ -845,17 +840,17 @@ public unsafe class PandoraGathering : Feature {
     }
 
     private bool? UseGivingLand() {
-        switch (Svc.Objects.LocalPlayer?.ClassJob.RowId) {
+        switch (LocalPlayer?.ClassJob.RowId) {
             case 17:
-                if (ActionManager.Instance()->GetActionStatus(ActionType.Action, 4590) == 0) {
-                    ActionManager.Instance()->UseAction(ActionType.Action, 4590);
-                    TaskManager.Insert(() => Svc.Objects.LocalPlayer.StatusList.Any(x => x.StatusId == 1802));
+                if (GetActionStatus(ActionType.Action, 4590) == 0) {
+                    UseAction(ActionType.Action, 4590);
+                    TaskManager.Insert(() => LocalPlayer.StatusList.Any(x => x.StatusId == 1802));
                 }
                 break;
             case 16:
-                if (ActionManager.Instance()->GetActionStatus(ActionType.Action, 4589) == 0) {
-                    ActionManager.Instance()->UseAction(ActionType.Action, 4589);
-                    TaskManager.Insert(() => Svc.Objects.LocalPlayer.StatusList.Any(x => x.StatusId == 1802));
+                if (GetActionStatus(ActionType.Action, 4589) == 0) {
+                    UseAction(ActionType.Action, 4589);
+                    TaskManager.Insert(() => LocalPlayer.StatusList.Any(x => x.StatusId == 1802));
                 }
                 break;
         }
@@ -864,17 +859,17 @@ public unsafe class PandoraGathering : Feature {
     }
 
     private bool? UseTwelvesBounty() {
-        switch (Svc.Objects.LocalPlayer?.ClassJob.RowId) {
+        switch (LocalPlayer?.ClassJob.RowId) {
             case 17:
-                if (ActionManager.Instance()->GetActionStatus(ActionType.Action, 282) == 0) {
-                    ActionManager.Instance()->UseAction(ActionType.Action, 282);
-                    TaskManager.Insert(() => Svc.Objects.LocalPlayer.StatusList.Any(x => x.StatusId == 825));
+                if (GetActionStatus(ActionType.Action, 282) == 0) {
+                    UseAction(ActionType.Action, 282);
+                    TaskManager.Insert(() => LocalPlayer.StatusList.Any(x => x.StatusId == 825));
                 }
                 break;
             case 16:
-                if (ActionManager.Instance()->GetActionStatus(ActionType.Action, 280) == 0) {
-                    ActionManager.Instance()->UseAction(ActionType.Action, 280);
-                    TaskManager.Insert(() => Svc.Objects.LocalPlayer.StatusList.Any(x => x.StatusId == 825));
+                if (GetActionStatus(ActionType.Action, 280) == 0) {
+                    UseAction(ActionType.Action, 280);
+                    TaskManager.Insert(() => LocalPlayer.StatusList.Any(x => x.StatusId == 825));
                 }
                 break;
         }
@@ -883,27 +878,27 @@ public unsafe class PandoraGathering : Feature {
     }
 
     private void Use100GPSkill() {
-        if (Svc.Objects.LocalPlayer is not IPlayerCharacter chara || chara.StatusList.Any(x => x.StatusId is 1286 or 756))
+        if (LocalPlayer is not IPlayerCharacter chara || chara.StatusList.Any(x => x.StatusId is 1286 or 756))
             return;
 
         switch (chara.ClassJob.RowId) {
             case 17:
-                if (ActionManager.Instance()->GetActionStatus(ActionType.Action, 273) == 0) {
-                    ActionManager.Instance()->UseAction(ActionType.Action, 273);
+                if (GetActionStatus(ActionType.Action, 273) == 0) {
+                    UseAction(ActionType.Action, 273);
                     TaskManager.Insert(() => chara.StatusList.Any(x => x.StatusId == 1286));
                 }
-                else if (ActionManager.Instance()->GetActionStatus(ActionType.Action, 4087) == 0) {
-                    ActionManager.Instance()->UseAction(ActionType.Action, 4087);
+                else if (GetActionStatus(ActionType.Action, 4087) == 0) {
+                    UseAction(ActionType.Action, 4087);
                     TaskManager.Insert(() => chara.StatusList.Any(x => x.StatusId == 756));
                 }
                 break;
             case 16:
-                if (ActionManager.Instance()->GetActionStatus(ActionType.Action, 272) == 0) {
-                    ActionManager.Instance()->UseAction(ActionType.Action, 272);
+                if (GetActionStatus(ActionType.Action, 272) == 0) {
+                    UseAction(ActionType.Action, 272);
                     TaskManager.Insert(() => chara.StatusList.Any(x => x.StatusId == 1286));
                 }
-                else if (ActionManager.Instance()->GetActionStatus(ActionType.Action, 4073) == 0) {
-                    ActionManager.Instance()->UseAction(ActionType.Action, 4073);
+                else if (GetActionStatus(ActionType.Action, 4073) == 0) {
+                    UseAction(ActionType.Action, 4073);
                     TaskManager.Insert(() => chara.StatusList.Any(x => x.StatusId == 756));
                 }
                 break;
@@ -911,19 +906,19 @@ public unsafe class PandoraGathering : Feature {
     }
 
     private void Use500GPSkill() {
-        if (Svc.Objects.LocalPlayer is not IPlayerCharacter chara || chara.StatusList.Any(x => x.StatusId == 219))
+        if (LocalPlayer is not IPlayerCharacter chara || chara.StatusList.Any(x => x.StatusId == 219))
             return;
 
         switch (chara.ClassJob.RowId) {
             case 17:
-                if (ActionManager.Instance()->GetActionStatus(ActionType.Action, 224) == 0) {
-                    ActionManager.Instance()->UseAction(ActionType.Action, 224);
+                if (GetActionStatus(ActionType.Action, 224) == 0) {
+                    UseAction(ActionType.Action, 224);
                     TaskManager.Insert(() => chara.StatusList.Any(x => x.StatusId == 219));
                 }
                 break;
             case 16:
-                if (ActionManager.Instance()->GetActionStatus(ActionType.Action, 241) == 0) {
-                    ActionManager.Instance()->UseAction(ActionType.Action, 241);
+                if (GetActionStatus(ActionType.Action, 241) == 0) {
+                    UseAction(ActionType.Action, 241);
                     TaskManager.Insert(() => chara.StatusList.Any(x => x.StatusId == 219));
                 }
                 break;
@@ -931,19 +926,19 @@ public unsafe class PandoraGathering : Feature {
     }
 
     private void UseTidings() {
-        if (Svc.Objects.LocalPlayer is not IPlayerCharacter chara || chara.StatusList.Any(x => x.StatusId == 2667))
+        if (LocalPlayer is not IPlayerCharacter chara || chara.StatusList.Any(x => x.StatusId == 2667))
             return;
 
         switch (chara.ClassJob.RowId) {
             case 17: //BTN
-                if (ActionManager.Instance()->GetActionStatus(ActionType.Action, 21204) == 0) {
-                    ActionManager.Instance()->UseAction(ActionType.Action, 21204);
+                if (GetActionStatus(ActionType.Action, 21204) == 0) {
+                    UseAction(ActionType.Action, 21204);
                     TaskManager.Insert(() => chara.StatusList.Any(x => x.StatusId == 2667));
                 }
                 break;
             case 16: //MIN
-                if (ActionManager.Instance()->GetActionStatus(ActionType.Action, 21203) == 0) {
-                    ActionManager.Instance()->UseAction(ActionType.Action, 21203);
+                if (GetActionStatus(ActionType.Action, 21203) == 0) {
+                    UseAction(ActionType.Action, 21203);
                     TaskManager.Insert(() => chara.StatusList.Any(x => x.StatusId == 2667));
                 }
                 break;
@@ -959,15 +954,15 @@ public unsafe class PandoraGathering : Feature {
     }
 
     private bool? UseWisdom() {
-        switch (Svc.Objects.LocalPlayer?.ClassJob.RowId) {
+        switch (LocalPlayer?.ClassJob.RowId) {
             case 17:
-                if (ActionManager.Instance()->GetActionStatus(ActionType.Action, 26522) == 0) {
-                    ActionManager.Instance()->UseAction(ActionType.Action, 26522);
+                if (GetActionStatus(ActionType.Action, 26522) == 0) {
+                    UseAction(ActionType.Action, 26522);
                 }
                 break;
             case 16:
-                if (ActionManager.Instance()->GetActionStatus(ActionType.Action, 26521) == 0) {
-                    ActionManager.Instance()->UseAction(ActionType.Action, 26521);
+                if (GetActionStatus(ActionType.Action, 26521) == 0) {
+                    UseAction(ActionType.Action, 26521);
                 }
                 break;
         }

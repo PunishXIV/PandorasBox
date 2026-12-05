@@ -15,11 +15,10 @@ using static ECommons.ExcelServices.TerritoryIntendedUseEnum;
 
 namespace PandorasBox.Features.ChatFeature;
 
-internal class AutoOpenCoords : Feature {
+internal class AutoOpenCoords : Feature<AutoOpenCoords.Configs> {
     public override string Name => "Auto-Open Map Coords";
     public override string Description => "Automatically opens the map to coordinates posted in chat.";
     public override FeatureType FeatureType => FeatureType.ChatFeature;
-    public Configs Config { get; private set; } = null!;
     public override bool UseAutoConfig => false;
 
     public class Configs : FeatureConfig {
@@ -137,13 +136,11 @@ internal class AutoOpenCoords : Feature {
     }
 
     public override void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
         Svc.Chat.ChatMessage += OnChatMessage;
         base.Enable();
     }
 
     public override void Disable() {
-        SaveConfig(Config);
         Svc.Chat.ChatMessage -= OnChatMessage;
         MapLinkMessageList.Clear();
         base.Disable();

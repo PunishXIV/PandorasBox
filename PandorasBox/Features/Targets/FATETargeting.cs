@@ -21,7 +21,7 @@ internal class FATETargeting : Feature {
     private unsafe void Framework_Update(IFramework framework) {
         var fate = FateManager.Instance();
         var am = ActionManager.Instance();
-        if (fate != null && fate->CurrentFate != null && Svc.Objects.LocalPlayer?.Level < fate->FateDirector->FateLevel + 6) {
+        if (fate != null && fate->CurrentFate != null && LocalPlayer?.Level < fate->FateDirector->FateLevel + 6) {
             var tar = Svc.Targets.Target;
             if (tar == null || tar.IsDead || tar.Struct()->FateId == 0 && tar.IsHostile()) {
                 if (Svc.Objects.OrderBy(x => am->DistanceToTargetHitbox).TryGetFirst(x => x.Struct()->FateId == fate->CurrentFate->FateId && x.IsHostile(), out var newTar)) {

@@ -6,14 +6,13 @@ using System.Linq;
 
 namespace PandorasBox.Features;
 
-public unsafe class SanctuarySprint : Feature {
+public unsafe class SanctuarySprint : Feature<SanctuarySprint.Configs> {
     public override string Name => "Auto-Sprint on Island Sanctuary";
 
     public override string Description => "Automatically uses Isle Sprint.";
 
     public override FeatureType FeatureType => FeatureType.Actions;
 
-    public Configs Config { get; private set; } = null!;
     public override bool UseAutoConfig => true;
 
     public class Configs : FeatureConfig {
@@ -22,14 +21,12 @@ public unsafe class SanctuarySprint : Feature {
     }
 
     public override void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
         Svc.Framework.Update += RunFeature;
         base.Enable();
     }
 
     public override void Disable() {
         Svc.Framework.Update -= RunFeature;
-        SaveConfig(Config);
         base.Disable();
     }
 
@@ -40,12 +37,11 @@ public unsafe class SanctuarySprint : Feature {
         if (IsRpWalking() && !Config.RPWalk)
             return;
 
-        var am = ActionManager.Instance();
-        var isSprintReady = am->GetActionStatus(ActionType.Action, 31314) == 0;
-        var hasBuff = Svc.Objects.LocalPlayer!.StatusList.Any(x => x.StatusId == 50 && x.RemainingTime >= 1f);
+        var isSprintReady = GetActionStatus(ActionType.Action, 31314) == 0;
+        var hasBuff = LocalPlayer!.StatusList.Any(x => x.StatusId == 50 && x.RemainingTime >= 1f);
 
         if (isSprintReady && !hasBuff && IsMoving())
-            am->UseAction(ActionType.Action, 31314);
+            UseAction(ActionType.Action, 31314);
 
     }
 }

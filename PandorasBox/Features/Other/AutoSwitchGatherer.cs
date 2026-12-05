@@ -8,7 +8,7 @@ using System.Linq;
 
 namespace PandorasBox.Features.Other;
 
-public unsafe class AutoSwitchGatherer : Feature {
+public unsafe class AutoSwitchGatherer : Feature<AutoSwitchGatherer.Configs> {
     public override string Name => "Switch Gatherers Automatically";
 
     public override string Description => "Switches to the appropriate gathering job when approaching a gathering spot and you have both Triangulate & Prospect active. Must have a gearset for the job to switch to.";
@@ -20,18 +20,15 @@ public unsafe class AutoSwitchGatherer : Feature {
         public float Throttle = 0.1f;
     }
 
-    public Configs Config { get; private set; } = null!;
-
     public override bool UseAutoConfig => true;
 
     public override void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
         Svc.Framework.Update += RunFeature;
         base.Enable();
     }
 
     private void RunFeature(IFramework framework) {
-        if (Svc.Objects.LocalPlayer == null) return;
+        if (LocalPlayer == null) return;
 
         var nearbyNodes = Svc.Objects.Where(x => x.ObjectKind == Dalamud.Game.ClientState.Objects.Enums.ObjectKind.GatheringPoint && GameObjectHelper.GetTargetDistance(x) <= 10).ToList();
         if (nearbyNodes.Count == 0)
@@ -46,25 +43,25 @@ public unsafe class AutoSwitchGatherer : Feature {
         var gatheringPoint = Svc.Data.GetExcelSheet<GatheringPoint>().First(x => x.RowId == nearestNode.BaseId);
         var job = gatheringPoint.GatheringPointBase.Value.GatheringType.Value.RowId;
 
-        if (Svc.Objects.LocalPlayer.StatusList.Count(x => x.StatusId is 217 or 225) != 2 && job is 0 or 1 or 2 or 3)
+        if (LocalPlayer.StatusList.Count(x => x.StatusId is 217 or 225) != 2 && job is 0 or 1 or 2 or 3)
             return;
 
-        if (job is 0 or 1 && Svc.Objects.LocalPlayer.ClassJob.RowId != 16 && !TaskManager.IsBusy) {
+        if (job is 0 or 1 && LocalPlayer.ClassJob.RowId != 16 && !TaskManager.IsBusy) {
             TaskManager.EnqueueDelay((int)(Config.Throttle * 1000));
             TaskManager.Enqueue(() => SwitchJobGearset(16));
         }
-        if (job is 2 or 3 && Svc.Objects.LocalPlayer.ClassJob.RowId != 17 && !TaskManager.IsBusy) {
+        if (job is 2 or 3 && LocalPlayer.ClassJob.RowId != 17 && !TaskManager.IsBusy) {
             TaskManager.EnqueueDelay((int)(Config.Throttle * 1000));
             TaskManager.Enqueue(() => SwitchJobGearset(17));
         }
-        if (job is 4 or 5 && Svc.Objects.LocalPlayer.ClassJob.RowId != 18 && !TaskManager.IsBusy) {
+        if (job is 4 or 5 && LocalPlayer.ClassJob.RowId != 18 && !TaskManager.IsBusy) {
             TaskManager.EnqueueDelay((int)(Config.Throttle * 1000));
             TaskManager.Enqueue(() => SwitchJobGearset(18));
         }
     }
 
     private static unsafe bool SwitchJobGearset(uint cjID) {
-        if (Svc.Objects.LocalPlayer?.ClassJob.RowId == cjID) return true;
+        if (LocalPlayer?.ClassJob.RowId == cjID) return true;
         var gs = GetGearsetForClassJob(cjID);
         if (gs is null) return true;
 
@@ -86,7 +83,6 @@ public unsafe class AutoSwitchGatherer : Feature {
     }
 
     public override void Disable() {
-        SaveConfig(Config);
         Svc.Framework.Update -= RunFeature;
         base.Disable();
     }

@@ -16,7 +16,7 @@ using System.Numerics;
 
 namespace PandorasBox.Features.Targets;
 
-public unsafe class AutoInteractGathering : Feature {
+public unsafe class AutoInteractGathering : Feature<AutoInteractGathering.Configs> {
     public override string Name => "Auto-interact with Gathering Nodes";
     public override string Description => "Interacts with gathering nodes when close enough and on the correct job.";
 
@@ -62,10 +62,7 @@ public unsafe class AutoInteractGathering : Feature {
         public bool ExcludePartiallyGathered = false;
     }
 
-    public Configs Config { get; private set; } = null!;
-
     public override void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
         Svc.Framework.Update += RunFeature;
         Svc.Condition.ConditionChange += TriggerCooldown;
         Svc.Chat.LogMessage += CheckIfLanding;
@@ -90,8 +87,8 @@ public unsafe class AutoInteractGathering : Feature {
         if (Svc.Condition[ConditionFlag.Gathering] || Svc.Condition[ConditionFlag.OccupiedInQuestEvent])
             return;
 
-        if (Svc.Objects.LocalPlayer is null) return;
-        if (Svc.Objects.LocalPlayer.IsCasting) return;
+        if (LocalPlayer is null) return;
+        if (LocalPlayer.IsCasting) return;
         if (Svc.Condition[ConditionFlag.Jumping]) return;
         if (Config.ZoneWhitelist.Count > 0 && !Config.ZoneWhitelist.Contains(Player.Territory.RowId)) return;
 
@@ -122,7 +119,7 @@ public unsafe class AutoInteractGathering : Feature {
 
         var gatheringPoint = Svc.Data.GetExcelSheet<GatheringPoint>().First(x => x.RowId == nearestNode.BaseId);
         var job = gatheringPoint.GatheringPointBase.Value.GatheringType.Value.RowId;
-        var targetGp = Math.Min(Config.RequiredGP, Svc.Objects.LocalPlayer.MaxGp);
+        var targetGp = Math.Min(Config.RequiredGP, LocalPlayer.MaxGp);
 
         string Folklore = "";
 
@@ -136,19 +133,19 @@ public unsafe class AutoInteractGathering : Feature {
         if (Svc.Data.GetExcelSheet<GatheringPointTransient>().Any(x => x.RowId == nearestNode.BaseId && x.GatheringRarePopTimeTable.Value.RowId > 0 && Folklore.Length > 0 && gatheringPoint.GatheringSubCategory.Value.Item.RowId != 0) && Config.ExcludeTimedLegendary)
             return;
 
-        if (!Config.ExcludeMiner && job is 0 or 1 && Svc.Objects.LocalPlayer.ClassJob.RowId == 16 && Svc.Objects.LocalPlayer.CurrentGp >= targetGp && !TaskManager.IsBusy) {
+        if (!Config.ExcludeMiner && job is 0 or 1 && LocalPlayer.ClassJob.RowId == 16 && LocalPlayer.CurrentGp >= targetGp && !TaskManager.IsBusy) {
             TaskManager.EnqueueDelay((int)(Config.Throttle * 1000));
             TaskManager.Enqueue(() => AutoMove.Set(false));
             TaskManager.EnqueueWithTimeout(() => { TargetSystem.Instance()->OpenObjectInteraction(baseObj); return true; }, 1000);
             return;
         }
-        if (!Config.ExcludeBotanist && job is 2 or 3 && Svc.Objects.LocalPlayer.ClassJob.RowId == 17 && Svc.Objects.LocalPlayer.CurrentGp >= targetGp && !TaskManager.IsBusy) {
+        if (!Config.ExcludeBotanist && job is 2 or 3 && LocalPlayer.ClassJob.RowId == 17 && LocalPlayer.CurrentGp >= targetGp && !TaskManager.IsBusy) {
             TaskManager.EnqueueDelay((int)(Config.Throttle * 1000));
             TaskManager.Enqueue(() => AutoMove.Set(false));
             TaskManager.EnqueueWithTimeout(() => { TargetSystem.Instance()->OpenObjectInteraction(baseObj); return true; }, 1000);
             return;
         }
-        if (!Config.ExcludeFishing && job is 4 or 5 && Svc.Objects.LocalPlayer.ClassJob.RowId == 18 && Svc.Objects.LocalPlayer.CurrentGp >= targetGp && !TaskManager.IsBusy) {
+        if (!Config.ExcludeFishing && job is 4 or 5 && LocalPlayer.ClassJob.RowId == 18 && LocalPlayer.CurrentGp >= targetGp && !TaskManager.IsBusy) {
             TaskManager.EnqueueDelay((int)(Config.Throttle * 1000));
             TaskManager.Enqueue(() => AutoMove.Set(false));
             TaskManager.EnqueueWithTimeout(() => { TargetSystem.Instance()->OpenObjectInteraction(baseObj); return true; }, 1000);
@@ -171,7 +168,6 @@ public unsafe class AutoInteractGathering : Feature {
     }
 
     public override void Disable() {
-        SaveConfig(Config);
         Svc.Framework.Update -= RunFeature;
         Svc.Condition.ConditionChange -= TriggerCooldown;
         Svc.Chat.LogMessage -= CheckIfLanding;

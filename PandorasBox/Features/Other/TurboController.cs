@@ -12,7 +12,7 @@ using System.Collections.Generic;
 
 namespace PandorasBox.Features.Other;
 
-internal class TurboController : Feature {
+internal class TurboController : Feature<TurboController.Configs> {
     public override string Name { get; } = "Turbo Controller";
     public override string Description { get; } = "Enable rapid fire button presses on controller by holding down a button.";
 
@@ -33,11 +33,8 @@ internal class TurboController : Feature {
         public bool CrossHotbarOnly = false;
     }
 
-    public Configs Config { get; set; } = null!;
-
     public override bool UseAutoConfig => false;
     public override unsafe void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
         gamepadPoll ??= Svc.Hook.HookFromAddress<PadDeviceInterface.Delegates.Update>((nint)PadDevice.StaticVirtualTablePointer->Update, GamepadPollDetour);
         gamepadPoll?.Enable();
         base.Enable();
@@ -116,7 +113,6 @@ internal class TurboController : Feature {
     };
 
     public override void Disable() {
-        SaveConfig(Config);
         gamepadPoll?.Disable();
         base.Disable();
     }

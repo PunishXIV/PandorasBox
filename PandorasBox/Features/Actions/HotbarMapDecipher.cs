@@ -14,7 +14,7 @@ using static ECommons.GenericHelpers;
 
 namespace PandorasBox.Features.Actions;
 
-internal unsafe class HotbarMapDecipher : Feature {
+internal unsafe class HotbarMapDecipher : Feature<HotbarMapDecipher.Configs> {
     public override string Name { get; } = "Map Hotbar Decipher";
     public override string Description { get; } = "Allows deciphering treaure maps from hotbar.";
     public override FeatureType FeatureType { get; } = FeatureType.Actions;
@@ -24,18 +24,15 @@ internal unsafe class HotbarMapDecipher : Feature {
         public bool AutoDecipher = false;
     }
 
-    public Configs Config { get; private set; } = null!;
-
     public override bool UseAutoConfig => true;
 
     public override void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
         base.Enable();
     }
 
     public override bool UseActionDetour(ActionManager* actionManager, ActionType actionType, uint actionId, ulong targetId, uint extraParam, ActionManager.UseActionMode mode, uint comboRouteId, bool* outOptAreaTargeted) {
         if (actionType == ActionType.Item) {
-            if (ActionManager.Instance()->GetActionStatus(ActionType.Item, actionId, Svc.PlayerState.ContentId) != 0) {
+            if (GetActionStatus(ActionType.Item, actionId, Svc.PlayerState.ContentId) != 0) {
                 TaskManager.Abort();
                 return base.UseActionDetour(actionManager, actionType, actionId, targetId, extraParam, mode, comboRouteId, outOptAreaTargeted);
             }
@@ -143,7 +140,6 @@ internal unsafe class HotbarMapDecipher : Feature {
     }
 
     public override void Disable() {
-        SaveConfig(Config);
         base.Disable();
     }
 }

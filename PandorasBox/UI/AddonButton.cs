@@ -60,6 +60,22 @@ internal sealed unsafe class AddonButton : IDisposable {
     private long ignoreNativeClicksUntil;
     private long lastClickAt;
 
+    private const int NavigationLinkDelayFrames = 5;
+    private const int NavigationRetryFrames = 20;
+    private bool navigationFailureLogged;
+    private readonly bool focusOnOpen;
+    private bool focusedOnOpen;
+    private const int NavigationAttemptsBeforeHidden = 3;
+    private int navigationAttempts;
+    private bool navigationLinked;
+    private int framesUntilNavigationLink;
+
+    // The control the button was linked to for controller navigation, and what that control led to before.
+    private nint linkedNeighbour;
+    private Direction linkedDirection;
+    private byte linkedPreviousIndex;
+    private bool linkedNeighbourWasUnnumbered;
+
     /// <param name="addonName">The addon to add the button to.</param>
     /// <param name="anchor">Picks the node the button is placed against. May return null if it isn't there yet.</param>
     /// <param name="placement">Where the button goes relative to the anchor.</param>
@@ -75,7 +91,8 @@ internal sealed unsafe class AddonButton : IDisposable {
     /// isn't delivering input to the addon (for example while one of its confirmation or result windows is up).
     /// Meant for aborting a running task; it ignores other game windows drawn over the button, so don't use it for anything destructive.
     /// </param>
-    public AddonButton(string addonName, AnchorSelector anchor, Placement placement, Func<string> label, Action onClick, Func<bool>? enabled = null, AddonHandler? onUpdate = null, Vector2? cornerMargin = null, AnchorSelector? leftEdge = null, bool keepAnchorVisible = false, Func<bool>? pressThroughWhen = null) {
+    /// <param name="focusOnOpen">Whether the controller cursor starts on the button when the window opens.</param>
+    public AddonButton(string addonName, AnchorSelector anchor, Placement placement, Func<string> label, Action onClick, Func<bool>? enabled = null, AddonHandler? onUpdate = null, Vector2? cornerMargin = null, AnchorSelector? leftEdge = null, bool keepAnchorVisible = false, Func<bool>? pressThroughWhen = null, bool focusOnOpen = false) {
         this.addonName = addonName;
         this.anchor = anchor;
         this.placement = placement;
@@ -86,6 +103,7 @@ internal sealed unsafe class AddonButton : IDisposable {
         this.cornerMargin = cornerMargin ?? DefaultCornerMargin;
         this.leftEdge = leftEdge;
         this.pressThroughWhen = pressThroughWhen;
+        this.focusOnOpen = focusOnOpen;
         hideAnchor = placement is Placement.ReplaceAnchor && !keepAnchorVisible;
 
         controller = new AddonController {
@@ -111,6 +129,221 @@ internal sealed unsafe class AddonButton : IDisposable {
         button.LabelNode.AddTextFlags(TextFlags.MultiLine);
         button.AttachNode(target, placement is Placement.InsideBottomLeft ? NodePosition.AsLastChild : NodePosition.AfterTarget);
         Refresh(addon, target);
+
+        // Linked a few frames later, once the game has finished laying the window out. Any earlier link belonged
+        // to a window that may be gone by now, so it is forgotten rather than undone.
+        linkedNeighbour = 0;
+        navigationLinked = false;
+        navigationFailureLogged = false;
+        navigationAttempts = 0;
+        focusedOnOpen = false;
+        framesUntilNavigationLink = NavigationLinkDelayFrames;
+    }
+
+    private const ushort FirstComponentNodeType = 1000;
+
+    private static AtkComponentBase* ComponentOf(AtkResNode* node)
+        => node != null && (ushort)node->Type >= FirstComponentNodeType ? ((AtkComponentNode*)node)->Component : null;
+
+    private enum Direction { Left, Right, Up, Down }
+
+    private static ref byte NeighbourIn(AtkCursorNavigationInfo* info, Direction direction) {
+        switch (direction) {
+            case Direction.Left: return ref info->LeftIndex;
+            case Direction.Right: return ref info->RightIndex;
+            case Direction.Up: return ref info->UpIndex;
+            default: return ref info->DownIndex;
+        }
+    }
+
+    private static Direction Opposite(Direction direction) => direction switch {
+        Direction.Left => Direction.Right,
+        Direction.Right => Direction.Left,
+        Direction.Up => Direction.Down,
+        _ => Direction.Up,
+    };
+
+    private static bool IsNavigable(AtkComponentBase* component) {
+        var info = &component->CursorNavigationInfo;
+        return (info->Index | info->UpIndex | info->DownIndex | info->LeftIndex | info->RightIndex) != 0;
+    }
+
+    private static bool IsShown(AtkResNode* node) => HiddenBy(node) == null;
+
+    // The node itself or the nearest ancestor that is switched off, or null if it is showing.
+    private static AtkResNode* HiddenBy(AtkResNode* node) {
+        for (; node != null; node = node->ParentNode) {
+            if (!node->IsVisible()) return node;
+        }
+
+        return null;
+    }
+
+    private static (Vector2 Min, Vector2 Max) BoundsOf(AtkResNode* node) {
+        var min = AtkResNodeHelper.GetNodePosition(node);
+        return (min, min + new Vector2(node->Width, node->Height) * AtkResNodeHelper.GetNodeScale(node));
+    }
+
+    // Controller navigation moves between a window's controls by number: each control has its own number and the
+    // number of its neighbour in each direction. The button is given a number of its own and slotted in next to an
+    // existing control, so it can be reached and left again with the d-pad:
+    //  - placed to the right of a control, it becomes that control's right-hand neighbour;
+    //  - anywhere else, it joins whichever of the window's controls is nearest, on the side it sits on.
+    // Whatever that control used to lead to in that direction is now reached by carrying on past the button.
+    // Controls the cursor can meaningfully sit on, for windows that carry no navigation numbers at all.
+    private static bool IsInteractive(AtkComponentBase* component) => component->GetComponentType() is
+        ComponentType.Button or ComponentType.CheckBox or ComponentType.RadioButton or ComponentType.List or
+        ComponentType.TreeList or ComponentType.DropDownList or ComponentType.DragDrop or ComponentType.HoldButton;
+
+    private void LinkNavigation(AtkUnitBase* addon, AtkResNode* target) {
+        navigationLinked = true;
+        if (button is null) return;
+
+        var buttonComponent = ComponentOf(button);
+        if (buttonComponent == null) return;
+
+        var (buttonMin, buttonMax) = BoundsOf(button);
+        var usedNumbers = new bool[byte.MaxValue + 1];
+        int controls = 0, shown = 0;
+        var seen = new System.Text.StringBuilder();
+
+        // The nearest control that already takes part in navigation, and failing that the nearest one that could.
+        AtkComponentBase* numbered = null, unnumbered = null;
+        Direction numberedDirection = default, unnumberedDirection = default;
+        float numberedDistance = float.MaxValue, unnumberedDistance = float.MaxValue;
+        AtkComponentBase* hidden = null;
+        Direction hiddenDirection = default;
+        var hiddenDistance = float.MaxValue;
+
+        for (var i = 0; i < addon->UldManager.NodeListCount; i++) {
+            var node = addon->UldManager.NodeList[i];
+            var component = ComponentOf(node);
+            if (component == null || component == buttonComponent) continue;
+            controls++;
+            var hiddenBy = HiddenBy(node);
+            seen.Append($" {component->GetComponentType()}#{node->NodeId}{(hiddenBy == null ? "" : $"(hidden by node {hiddenBy->NodeId})")}");
+
+            usedNumbers[component->CursorNavigationInfo.Index] = true;
+
+            var isShown = hiddenBy == null;
+            if (isShown) shown++;
+
+            var navigable = IsNavigable(component);
+            if (!navigable && !IsInteractive(component)) continue;
+
+            // How far apart the two are along each axis; zero where they overlap.
+            var (min, max) = BoundsOf(node);
+            var gapX = MathF.Max(0f, MathF.Max(min.X - buttonMax.X, buttonMin.X - max.X));
+            var gapY = MathF.Max(0f, MathF.Max(min.Y - buttonMax.Y, buttonMin.Y - max.Y));
+            var distance = gapX * gapX + gapY * gapY;
+
+            Direction side;
+            if (gapY > gapX || (gapX == 0f && gapY == 0f && MathF.Abs(buttonMin.Y - min.Y) > MathF.Abs(buttonMin.X - min.X)))
+                side = buttonMin.Y >= min.Y ? Direction.Down : Direction.Up;
+            else
+                side = buttonMin.X >= min.X ? Direction.Right : Direction.Left;
+
+            if (!isShown) {
+                // Only used once the window has had time to settle and still shows nothing else to link to.
+                if (distance < hiddenDistance) {
+                    hidden = component;
+                    hiddenDirection = side;
+                    hiddenDistance = distance;
+                }
+            }
+            else if (navigable && distance < numberedDistance) {
+                numbered = component;
+                numberedDirection = side;
+                numberedDistance = distance;
+            }
+            else if (!navigable && distance < unnumberedDistance) {
+                unnumbered = component;
+                unnumberedDirection = side;
+                unnumberedDistance = distance;
+            }
+        }
+
+        var anchorComponent = ComponentOf(target);
+        var besideAnchor = placement is Placement.RightOfAnchor && anchorComponent != null;
+
+        var neighbour = besideAnchor ? anchorComponent : numbered != null ? numbered : unnumbered;
+        var direction = besideAnchor ? Direction.Right : numbered != null ? numberedDirection : unnumberedDirection;
+
+        // Some lists report as hidden even while the window is in use; after a few tries, link to one anyway.
+        if (neighbour == null && navigationAttempts >= NavigationAttemptsBeforeHidden) {
+            neighbour = hidden;
+            direction = hiddenDirection;
+        }
+
+        navigationAttempts++;
+
+        if (neighbour == null) {
+            // The window may still be filling in (a list that is hidden until it has items, say), so keep trying.
+            if (!navigationFailureLogged)
+                Svc.Log.Debug($"[AddonButton:{addonName}] no controller navigation yet: nothing to link the button to; will keep trying. Controls:{seen}");
+            navigationFailureLogged = true;
+            navigationLinked = false;
+            framesUntilNavigationLink = NavigationRetryFrames;
+            return;
+        }
+
+        // A window with no numbers at all has to have its control numbered too, or the button couldn't lead back to it.
+        var neighbourInfo = &neighbour->CursorNavigationInfo;
+        linkedNeighbourWasUnnumbered = !IsNavigable(neighbour);
+        if (linkedNeighbourWasUnnumbered)
+            neighbourInfo->Index = TakeFreeNumber(usedNumbers);
+
+        // Same cursor style as the neighbour, with the neighbour behind it and the neighbour's old target ahead.
+        var previous = NeighbourIn(neighbourInfo, direction);
+        var info = *neighbourInfo;
+        info.Index = TakeFreeNumber(usedNumbers);
+        if (!besideAnchor)
+            info.UpIndex = info.DownIndex = info.LeftIndex = info.RightIndex = 0;
+        NeighbourIn(&info, Opposite(direction)) = neighbourInfo->Index;
+        NeighbourIn(&info, direction) = previous;
+        buttonComponent->CursorNavigationInfo = info;
+
+        NeighbourIn(neighbourInfo, direction) = info.Index;
+        linkedNeighbour = (nint)neighbour;
+        linkedDirection = direction;
+        linkedPreviousIndex = previous;
+        Svc.Log.Debug($"[AddonButton:{addonName}] controller navigation: {neighbour->GetComponentType()} {neighbourInfo->Index}{(linkedNeighbourWasUnnumbered ? " (newly numbered)" : "")} -> {direction} -> button {info.Index} (was {previous}; {controls} controls, {shown} shown)");
+    }
+
+    // The lowest number no control in the window is using. 0 and 255 are left alone, as windows use them for "none".
+    private static byte TakeFreeNumber(bool[] used) {
+        for (var number = 1; number < byte.MaxValue; number++) {
+            if (used[number]) continue;
+            used[number] = true;
+            return (byte)number;
+        }
+
+        return 0;
+    }
+
+    /// <summary>Puts the controller cursor on the button, if its window is open.</summary>
+    public void Focus() {
+        if (ECommons.GenericHelpers.TryGetAddonByName<AtkUnitBase>(addonName, out var addon))
+            FocusButton(addon);
+    }
+
+    private void FocusButton(AtkUnitBase* addon) {
+        if (button is null) return;
+
+        AtkResNode* collision = button.CollisionNode;
+        var focused = addon->SetFocusNode(collision, true);
+        Svc.Log.Debug($"[AddonButton:{addonName}] moved the controller cursor to the button: {focused}");
+    }
+
+    // Gives the neighbouring control its old link back. Only call while the window is still alive.
+    private void UnlinkNavigation() {
+        if (linkedNeighbour == 0) return;
+
+        var info = &((AtkComponentBase*)linkedNeighbour)->CursorNavigationInfo;
+        NeighbourIn(info, linkedDirection) = linkedPreviousIndex;
+        if (linkedNeighbourWasUnnumbered)
+            info->Index = 0;
+        linkedNeighbour = 0;
     }
 
     private void Update(AtkUnitBase* addon) {
@@ -122,8 +355,16 @@ internal sealed unsafe class AddonButton : IDisposable {
         }
 
         var target = anchor(addon);
-        if (target != null)
+        if (target != null) {
             Refresh(addon, target);
+            if (!navigationLinked && --framesUntilNavigationLink <= 0) {
+                LinkNavigation(addon, target);
+                if (focusOnOpen && !focusedOnOpen) {
+                    focusedOnOpen = true;
+                    FocusButton(addon);
+                }
+            }
+        }
 
         PollPress(addon);
     }
@@ -250,6 +491,7 @@ internal sealed unsafe class AddonButton : IDisposable {
     }
 
     private void Detach(AtkUnitBase* addon) {
+        UnlinkNavigation();
         Remove();
 
         if (!hideAnchor)

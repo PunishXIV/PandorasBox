@@ -14,7 +14,7 @@ using System.Runtime.InteropServices;
 
 namespace PandorasBox.Features.UI;
 
-public unsafe class AutoVoteMvp : Feature {
+public unsafe class AutoVoteMvp : Feature<AutoVoteMvp.Configs> {
     public override string Name => "Auto-Commendation after Duty";
     public override string Description => "Automatically give a commendation to a random player in your party at the end of a duty.";
     public override FeatureType FeatureType => FeatureType.UI;
@@ -42,10 +42,7 @@ public unsafe class AutoVoteMvp : Feature {
         public bool ResetOnWipe = false;
     }
 
-    public Configs Config { get; private set; } = null!;
-
     public override void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
 
         if (Svc.SigScanner.TryScanText(VoteSig, out var votePtr) && Svc.SigScanner.TryScanText(GetCandidatesSig, out var candidatesPtr)) {
             vote = (delegate* unmanaged<ulong, byte>)votePtr;
@@ -62,7 +59,6 @@ public unsafe class AutoVoteMvp : Feature {
     }
 
     public override void Disable() {
-        SaveConfig(Config);
         Svc.Framework.Update -= FrameworkUpdate;
         base.Disable();
     }
@@ -91,7 +87,7 @@ public unsafe class AutoVoteMvp : Feature {
         if (Config.ResetOnWipe && Svc.Party.All(x => x.GameObject?.IsDead == true))
             DeathTracker.Clear();
 
-        foreach (var pm in Svc.Party.Where(pm => pm.GameObject != null && pm.EntityId != Svc.Objects.LocalPlayer?.GameObjectId)) {
+        foreach (var pm in Svc.Party.Where(pm => pm.GameObject != null && pm.EntityId != LocalPlayer?.GameObjectId)) {
             if (pm.GameObject?.IsDead ?? false) {
                 if (DeadPlayers.Contains(pm.EntityId)) continue;
                 DeadPlayers.Add(pm.EntityId);
@@ -154,7 +150,7 @@ public unsafe class AutoVoteMvp : Feature {
         // The director's candidates can include players who have since left; like the game's own
         // windows, only offer the ones still in the party.
         var list = Svc.Party
-            .Where(pm => pm.EntityId != Svc.Objects.LocalPlayer?.EntityId && candidates.Contains((ulong)pm.ContentId))
+            .Where(pm => pm.EntityId != LocalPlayer?.EntityId && candidates.Contains((ulong)pm.ContentId))
             .ToList();
 
         if (Config.ExcludeDeaths)

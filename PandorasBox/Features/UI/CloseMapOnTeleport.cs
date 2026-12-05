@@ -6,7 +6,7 @@ using PandorasBox.FeaturesSetup;
 
 namespace PandorasBox.Features.UI;
 
-public unsafe class CloseMapOnTeleport : Feature {
+public unsafe class CloseMapOnTeleport : Feature<CloseMapOnTeleport.Configs> {
     public override string Name => "Close Map When Teleporting";
 
     public override string Description => "Closes the map window when you start casting Teleport.";
@@ -20,20 +20,17 @@ public unsafe class CloseMapOnTeleport : Feature {
         public float Delay = 0f;
     }
 
-    public Configs Config { get; private set; } = null!;
-
     private const uint TeleportActionId = 5;
 
     private bool wasCastingTeleport;
 
     public override void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
         Svc.Framework.Update += RunFeature;
         base.Enable();
     }
 
     private static bool IsCastingTeleport() {
-        var player = Svc.Objects.LocalPlayer;
+        var player = LocalPlayer;
         return player is { IsCasting: true, CastActionId: TeleportActionId } && player.CastActionType == (byte)ActionType.Action;
     }
 
@@ -60,7 +57,6 @@ public unsafe class CloseMapOnTeleport : Feature {
     }
 
     public override void Disable() {
-        SaveConfig(Config);
         Svc.Framework.Update -= RunFeature;
         wasCastingTeleport = false;
         base.Disable();

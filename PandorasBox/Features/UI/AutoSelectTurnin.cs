@@ -10,7 +10,7 @@ using static ECommons.GenericHelpers;
 
 namespace PandorasBox.Features.UI;
 
-public unsafe class AutoSelectTurnin : Feature {
+public unsafe class AutoSelectTurnin : Feature<AutoSelectTurnin.Configs> {
     public override string Name => "Auto-select Turn-ins";
 
     public override string Description => "Whenever you have to select an item to turn in, it will automatically fill in the interface.";
@@ -24,12 +24,9 @@ public unsafe class AutoSelectTurnin : Feature {
         public bool AutoConfirm = false;
     }
 
-    public Configs Config { get; private set; } = null!;
-
     public override bool UseAutoConfig => true;
 
     public override void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
         Svc.Framework.Update += RunFeature;
         base.Enable();
     }
@@ -84,7 +81,6 @@ public unsafe class AutoSelectTurnin : Feature {
     }
 
     public override void Disable() {
-        SaveConfig(Config);
         Svc.Framework.Update -= RunFeature;
         SlotsFilled.Clear();
         base.Disable();

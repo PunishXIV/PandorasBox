@@ -8,7 +8,7 @@ using PandorasBox.FeaturesSetup;
 
 namespace PandorasBox.Features.Actions;
 
-internal class AutoMotif : Feature {
+internal class AutoMotif : Feature<AutoMotif.Configs> {
     public override string Name => "Auto-Motif (Out of Combat)";
     public override string Description => "Automatically draws motifs when outside of combat and not in a sanctuary.";
     public override FeatureType FeatureType => FeatureType.Actions;
@@ -29,15 +29,12 @@ internal class AutoMotif : Feature {
         public bool UseInHousing = false;
     }
 
-    public Configs Config { get; private set; } = null!;
-
     // Housing wards and the insides of houses, apartments and private chambers.
     private static bool InHousingZone() =>
         Svc.Data.GetExcelSheet<TerritoryType>().TryGetRow(Svc.ClientState.TerritoryType, out var territory)
         && (territory.Bg.ToString().Contains("/hou/") || territory.Bg.ToString().Contains("/ind/"));
 
     public override void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
         Svc.Framework.Update += CheckMotifs;
         Events.OnJobChanged += DelayStart;
         if (SendActionHook is null) EzSignatureHelper.Initialize(this);
@@ -55,10 +52,10 @@ internal class AutoMotif : Feature {
     }
 
     private unsafe void CheckMotifs(IFramework framework) {
-        if (Svc.Objects.LocalPlayer is null) return;
-        if (Svc.Objects.LocalPlayer.ClassJob.RowId != 42) return;
+        if (LocalPlayer is null) return;
+        if (LocalPlayer.ClassJob.RowId != 42) return;
         if (Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.InCombat]) return;
-        if (TerritoryInfo.Instance()->InSanctuary && !(Config.UseInHousing && InHousingZone())) return;
+        if (InSanctuary && !(Config.UseInHousing && InHousingZone())) return;
 
         if (EzThrottler.Throttle("PCTMotifs", 1500)) {
             for (var button = FirstMotifButton; button <= LastMotifButton; button++)
@@ -75,14 +72,13 @@ internal class AutoMotif : Feature {
         var motif = am->GetAdjustedActionId(button);
         if (motif is < FirstMotifAction or > LastMotifAction) return;
 
-        if (am->GetActionStatus(ActionType.Action, motif) != 0) return;
+        if (GetActionStatus(ActionType.Action, motif) != 0) return;
         if (ActionManager.GetAdjustedCastTime(ActionType.Action, motif) != 0) return;
 
-        am->UseAction(ActionType.Action, motif);
+        UseAction(ActionType.Action, motif);
     }
 
     public override void Disable() {
-        SaveConfig(Config);
         Svc.Framework.Update -= CheckMotifs;
         Events.OnJobChanged -= DelayStart;
         SendActionHook?.Disable();

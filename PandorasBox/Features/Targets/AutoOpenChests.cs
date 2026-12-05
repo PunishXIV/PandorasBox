@@ -18,7 +18,7 @@ using static ECommons.GenericHelpers;
 
 namespace PandorasBox.Features.Targets;
 
-public unsafe class AutoOpenChests : Feature {
+public unsafe class AutoOpenChests : Feature<AutoOpenChests.Configs> {
     public override string Name => "Automatically Open Chests";
 
     public override string Description => "Walk up to a chest to automatically open it. (Does not work with Deep Dungeon chests)";
@@ -33,12 +33,9 @@ public unsafe class AutoOpenChests : Feature {
         public bool OpenInHighEndDuty = false;
     }
 
-    public Configs Config { get; private set; } = null!;
-
     public override bool UseAutoConfig => true;
 
     public override void Enable() {
-        Config = LoadConfig<Configs>() ?? new Configs();
         Svc.Framework.Update += RunFeature;
         Svc.Chat.LogMessage += OnLogMessage;
         base.Enable();
@@ -87,7 +84,7 @@ public unsafe class AutoOpenChests : Feature {
         if (Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.BetweenAreas])
             return;
 
-        if (!Config.OpenInHighEndDuty && Svc.Data.GetExcelSheet<ContentFinderCondition>().FindFirst(x => x.RowId == GameMain.Instance()->CurrentContentFinderConditionId, out var contentFinderInfo) && contentFinderInfo.HighEndDuty)
+        if (!Config.OpenInHighEndDuty && Svc.Data.GetExcelSheet<ContentFinderCondition>().FindFirst(x => x.RowId == CurrentDutyId, out var contentFinderInfo) && contentFinderInfo.HighEndDuty)
             return;
 
         var player = Player.Object;
@@ -146,7 +143,6 @@ public unsafe class AutoOpenChests : Feature {
     }
 
     public override void Disable() {
-        SaveConfig(Config);
         Svc.Framework.Update -= RunFeature;
         Svc.Chat.LogMessage -= OnLogMessage;
         base.Disable();
