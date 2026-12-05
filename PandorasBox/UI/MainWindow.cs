@@ -11,6 +11,7 @@ using ECommons.ExcelServices;
 using ECommons.ImGuiMethods;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
+using PandorasBox.Helpers;
 using PandorasBox.Features;
 using PandorasBox.Features.ChatFeature;
 using PandorasBox.Features.UI;
@@ -153,19 +154,29 @@ internal class MainWindow : Window {
     }
 
     private bool enabledOnly;
+    private bool newOnly;
+    private const string NewChipLabel = "New & updated";
     private bool hornybonk;
 
     private bool Matches(BaseFeature feature) =>
         feature.Description.Contains(searchString, StringComparison.CurrentCultureIgnoreCase) ||
         feature.Name.Contains(searchString, StringComparison.CurrentCultureIgnoreCase);
 
-    private BaseFeature[] Filter(IEnumerable<BaseFeature> features) =>
-        [.. enabledOnly ? features.Where(x => x.Enabled) : features];
+    private BaseFeature[] Filter(IEnumerable<BaseFeature> features) {
+        // The chip goes away with the last new or updated feature, so its filter has to go with it.
+        if (!NewFeatures.Any) newOnly = false;
+
+        if (enabledOnly) features = features.Where(x => x.Enabled);
+        if (newOnly) features = features.Where(NewFeatures.IsNewOrUpdated);
+        return [.. features];
+    }
 
     /// <summary>Search box with a hint, plus an "Enabled only" filter chip.</summary>
     private void DrawTopBar(bool showEnabledChip = true) {
-        var chipWidth = showEnabledChip ? ImGui.CalcTextSize("Enabled only").X + Theme.Px(Theme.Space.Md) * 2f : 0f;
         var gap = Theme.Px(Theme.Space.Sm);
+        var showNewChip = showEnabledChip && NewFeatures.Any;
+        var chipWidth = showEnabledChip ? ImGui.CalcTextSize("Enabled only").X + Theme.Px(Theme.Space.Md) * 2f : 0f;
+        if (showNewChip) chipWidth += ImGui.CalcTextSize(NewChipLabel).X + Theme.Px(Theme.Space.Md) * 2f + gap;
         var width = MathF.Max(Theme.Px(80f), ImGui.GetContentRegionAvail().X - chipWidth - gap - ImGui.GetStyle().ScrollbarSize);
 
         if (Widgets.SearchBox("###FeatureSearch", "Search features... (Ctrl+F)", ref searchString, width, 500)) {
@@ -181,6 +192,11 @@ internal class MainWindow : Window {
             ImGui.SameLine(0, gap);
             if (Widgets.Chip("###EnabledOnly", "Enabled only", enabledOnly))
                 enabledOnly = !enabledOnly;
+        }
+        if (showNewChip) {
+            ImGui.SameLine(0, gap);
+            if (Widgets.Chip("###NewOnly", NewChipLabel, newOnly))
+                newOnly = !newOnly;
         }
 
         ImGui.Spacing();
@@ -422,6 +438,7 @@ internal class MainWindow : Window {
                             if (feature.Enabled) {
                                 Config.EnabledFeatures.Add(feature.GetType().Name);
                                 Widgets.FlashCard(feature.Key);
+                                NewFeatures.MarkSeen(feature);
                             }
                         }
                         catch (Exception ex) {
@@ -442,8 +459,32 @@ internal class MainWindow : Window {
             }
 
             ImGui.SameLine(0, Theme.Px(Theme.Space.Sm));
+            var rowY = ImGui.GetCursorPosY();
             ImGui.AlignTextToFramePadding();
             ImGui.TextUnformatted(feature.LocalizedName);
+
+            var isNew = NewFeatures.IsNew(feature);
+            if (isNew || NewFeatures.IsUpdated(feature)) {
+                ImGui.SameLine(0, Theme.Px(Theme.Space.Sm));
+                ImGui.SetCursorPosY(rowY + (ImGui.GetFrameHeight() - ImGui.GetTextLineHeight() - Theme.Px(4f)) / 2f);
+                if (isNew)
+                    Widgets.Badge("New");
+                else
+                    Widgets.Badge("Updated", Theme.Info);
+                if (ImGui.IsItemHovered()) {
+                    ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+                    ImGui.SetTooltip(isNew ? "Added since you last updated. Click to dismiss." : "Has new settings since you last updated. Click to dismiss.");
+                    if (ImGui.IsItemClicked()) {
+                        if (isNew) NewFeatures.MarkSeen(feature); else NewFeatures.MarkOptionsSeen(feature);
+                    }
+                }
+
+                // Puts the row back on its own line height, so what follows lines up as it would
+                // without the badge.
+                ImGui.SameLine(0, 0);
+                ImGui.SetCursorPosY(rowY);
+                ImGui.Dummy(new Vector2(0, ImGui.GetFrameHeight()));
+            }
 
             var status = feature.FeatureDisabled ? ("Unavailable", Theme.Danger)
                 : feature.Enabled ? ("Enabled", Theme.Success)

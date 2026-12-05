@@ -9,15 +9,12 @@ using System.Collections.Generic;
 
 namespace PandorasBox.Features.UI;
 
-internal class DefaultVendorValue : Feature {
+internal unsafe class DefaultVendorValue : Feature {
     public override string Name { get; } = "Default Vendor Buy Amount";
     public override string Description { get; } = "Sets the default amount for items to buy from vendors";
 
     public override FeatureType FeatureType => FeatureType.UI;
 
-    public override bool FeatureDisabled => true;
-
-    public override string DisabledReason => "Crashing.";
     public class Config : FeatureConfig {
         [FeatureConfigOption("Default Value", IntMin = 1, IntMax = 99, EditorSize = 300)]
         public int Value = 1;
@@ -27,146 +24,130 @@ internal class DefaultVendorValue : Feature {
 
     public Config Configs { get; private set; } = null!;
 
+    private static readonly string[] Addons = ["InclusionShop", "Shop", "ShopExchangeItem", "ShopExchangeCurrency", "GrandCompanyExchange"];
+
+    // A component inside a component inside a list row is as deep as these windows go.
+    private const int MaxDepth = 6;
+
+    // What each quantity box was last set for. List rows are reused as the list scrolls, so a box is
+    // set again when the item in its row changes, and otherwise left to whatever the player typed.
+    private readonly Dictionary<nint, ulong> appliedTo = [];
+
     public override void Enable() {
         Configs = LoadConfig<Config>() ?? new Config();
-        Svc.AddonLifecycle.RegisterListener(AddonEvent.PostDraw, ["InclusionShop", "Shop", "ShopExchangeItem", "ShopExchangeCurrency", "GrandCompanyExchange"], CheckNumerics);
-        Svc.AddonLifecycle.RegisterListener(AddonEvent.PreFinalize, ["InclusionShop", "Shop", "ShopExchangeItem", "ShopExchangeCurrency", "GrandCompanyExchange"], CheckThrottle);
+        // After the window's own update rather than during its draw: setting a value sends the window
+        // an event, which it should not be handed in the middle of drawing.
+        Svc.AddonLifecycle.RegisterListener(AddonEvent.PostUpdate, Addons, CheckNumerics);
+        Svc.AddonLifecycle.RegisterListener(AddonEvent.PreFinalize, Addons, ClearApplied);
         base.Enable();
     }
 
-    private void CheckThrottle(AddonEvent type, AddonArgs args) {
-        setNodes.Clear();
-    }
+    private void ClearApplied(AddonEvent type, AddonArgs args) => appliedTo.Clear();
 
-    private readonly HashSet<string> setNodes = [];
+    private void CheckNumerics(AddonEvent type, AddonArgs args) {
+        if (Configs.Value <= 1) return;
 
-    private unsafe void CheckNumerics(AddonEvent type, AddonArgs args) {
         try {
             var addon = (AtkUnitBase*)args.Addon.Address;
-            if (addon == null)
-                return;
+            if (addon == null || !addon->IsVisible) return;
 
-            for (var i = 0; i < addon->UldManager.NodeListCount; i++) {
-                try {
-                    var node = addon->UldManager.NodeList[i];
-                    if (node == null)
-                        continue;
+            // The node in each row that holds the item's name.
+            uint nameNodeId = args.AddonName switch {
+                "ShopExchangeCurrency" => 3,
+                "ShopExchangeItem" => 7,
+                _ => 5,
+            };
 
-                    var compNode = node->GetAsAtkComponentNode();
-                    if (compNode is null || compNode->Component is null)
-                        continue;
-
-                    var comp = compNode->Component;
-                    if (comp is null)
-                        continue;
-
-                    var componentInfo = comp->UldManager;
-                    if (componentInfo.Objects is null)
-                        continue;
-
-                    var objectInfo = (AtkUldComponentInfo*)componentInfo.Objects;
-                    if (objectInfo == null)
-                        continue;
-
-                    try {
-                        ComponentType? t = objectInfo->ComponentType;
-
-                        if (t is null)
-                            continue;
-
-                        if (t is ComponentType.TreeList or ComponentType.List) {
-                            for (int y = 0; y < compNode->Component->UldManager.NodeListCount; y++) {
-                                var renderNode = (AtkComponentNode*)compNode->Component->UldManager.NodeList[y];
-                                if (renderNode is null || renderNode->Component is null)
-                                    continue;
-
-                                for (int p = 0; p < renderNode->Component->UldManager.NodeListCount; p++) {
-                                    var subNode = renderNode->Component->UldManager.NodeList[p];
-
-                                    if (subNode is null || !subNode->IsVisible())
-                                        continue;
-
-                                    NodeType? t2 = subNode->Type;
-                                    if (t2 is null)
-                                        continue;
-
-                                    if (t2 is (NodeType)1012 or (NodeType)1011) {
-                                        uint NodeIdSearch = 5;
-                                        if (args.AddonName == "ShopExchangeCurrency")
-                                            NodeIdSearch = 3;
-                                        if (args.AddonName == "ShopExchangeItem")
-                                            NodeIdSearch = 7;
-
-                                        AtkTextNode* textNode = renderNode->Component->UldManager.SearchNodeById(NodeIdSearch)->GetAsAtkTextNode();
-
-                                        if (textNode is null || string.IsNullOrEmpty(textNode->NodeText.GetText()))
-                                            continue;
-
-                                        var uniqueVal = $"{textNode->NodeText.GetText()}{renderNode->AtkResNode.NodeId}";
-                                        if (setNodes.Contains(uniqueVal)) {
-                                            continue;
-                                        }
-
-                                        setNodes.Add(uniqueVal);
-
-                                        var component = (AtkComponentNode*)subNode;
-                                        var numeric = (AtkComponentNumericInput*)component->Component;
-
-                                        if (component is null || numeric is null)
-                                            continue;
-
-                                        Svc.Log.Debug($"Setting {uniqueVal}");
-                                        if (Configs.Value > 1)
-                                            numeric->SetValue(Configs.Value);
-                                    }
-
-                                    if (t2 is (NodeType)1007) {
-                                        uint NodeIdSearch = 3;
-
-                                        var textNode = renderNode->Component->UldManager.SearchNodeById(NodeIdSearch)->GetAsAtkTextNode();
-
-                                        if (textNode is null || string.IsNullOrEmpty(textNode->NodeText.GetText()))
-                                            continue;
-
-                                        var uniqueVal = $"{textNode->NodeText.GetText()}{renderNode->AtkResNode.NodeId}";
-                                        if (setNodes.Contains(uniqueVal)) {
-                                            continue;
-                                        }
-
-                                        setNodes.Add(uniqueVal);
-
-                                        var component = (AtkComponentNode*)subNode;
-                                        var numeric = (AtkComponentNumericInput*)component->Component;
-
-                                        if (component is null || numeric is null)
-                                            continue;
-
-                                        Svc.Log.Debug($"Setting {uniqueVal}");
-                                        if (Configs.Value > 1)
-                                            numeric->SetValue(Configs.Value);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    catch (Exception ex) {
-                        ex.Log();
-                    }
-                }
-                catch (Exception ex) {
-                    ex.Log();
-                }
-            }
+            Walk(&addon->UldManager, null, nameNodeId, 0);
         }
         catch (Exception ex) {
             ex.Log();
         }
     }
 
+    // Every cast here goes through the game's own "is this node really that kind of component" checks.
+    // Casting a plain node to a component reads past the end of it, which is what used to crash.
+    private void Walk(AtkUldManager* manager, AtkComponentListItemRenderer* row, uint nameNodeId, int depth) {
+        if (manager->NodeList == null) return;
+
+        for (var i = 0; i < manager->NodeListCount; i++) {
+            var node = manager->NodeList[i];
+            if (node == null || (ushort)node->Type < 1000) continue;
+
+            var numeric = node->GetAsAtkComponentNumericInput();
+            if (numeric != null) {
+                if (row != null && node->IsVisible())
+                    Apply(numeric, row, nameNodeId);
+                continue;
+            }
+
+            var component = node->GetComponent();
+            if (component == null || depth >= MaxDepth) continue;
+
+            var renderer = node->GetAsAtkComponentListItemRenderer();
+            if (renderer != null && !node->IsVisible()) continue;
+
+            Walk(&component->UldManager, renderer != null ? renderer : row, nameNodeId, depth + 1);
+        }
+    }
+
+    private void Apply(AtkComponentNumericInput* numeric, AtkComponentListItemRenderer* row, uint nameNodeId) {
+        var item = GetRowIdentity(row, nameNodeId);
+        if (item == 0) return;
+
+        if (appliedTo.TryGetValue((nint)numeric, out var appliedItem) && appliedItem == item) return;
+        appliedTo[(nint)numeric] = item;
+
+        // A box that isn't at its starting value has been changed by the player (or already holds the
+        // default), so it is never overwritten.
+        if (numeric->Value != numeric->Data.Min) return;
+
+        // The game keeps the value within what the box allows, and tells the window it changed.
+        // Unlike SetValue, this doesn't play the click sound for every row.
+        numeric->InnerSetValue(Configs.Value, true, false);
+    }
+
+    // Identifies the item a row is showing. 0 while the row is empty.
+    // Goes by the row's icons, which don't change while the same item is shown. Text is only a fallback
+    // for rows without icons: some of it (such as a total price) changes with the amount entered, and
+    // that would look like a different item every time the player typed.
+    private static ulong GetRowIdentity(AtkComponentListItemRenderer* row, uint nameNodeId) {
+        var manager = &((AtkComponentBase*)row)->UldManager;
+        if (manager->NodeList == null) return 0;
+
+        var hash = 14695981039346656037UL;
+        var found = false;
+
+        for (var i = 0; i < manager->NodeListCount; i++) {
+            var node = manager->NodeList[i];
+            if (node == null || (ushort)node->Type < 1000) continue;
+
+            var icon = node->GetAsAtkComponentIcon();
+            if (icon == null || icon->IconId == 0) continue;
+
+            hash = (hash ^ icon->IconId) * 1099511628211UL;
+            found = true;
+        }
+
+        if (!found) {
+            var nameNode = manager->SearchNodeById(nameNodeId);
+            var name = nameNode != null ? nameNode->GetAsAtkTextNode() : null;
+            if (name != null) {
+                foreach (var b in name->NodeText.AsSpan()) {
+                    hash = (hash ^ b) * 1099511628211UL;
+                    found = true;
+                }
+            }
+        }
+
+        return found ? (hash == 0 ? 1 : hash) : 0;
+    }
+
     public override void Disable() {
         SaveConfig(Configs);
         Svc.AddonLifecycle.UnregisterListener(CheckNumerics);
-        Svc.AddonLifecycle.UnregisterListener(CheckThrottle);
+        Svc.AddonLifecycle.UnregisterListener(ClearApplied);
+        appliedTo.Clear();
         base.Disable();
     }
 }

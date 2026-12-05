@@ -20,8 +20,6 @@ namespace PandorasBox.Features.UI;
 
 internal unsafe class FCChestQuickDeposit : Feature {
     public override string Name => "FC Chest Quick Deposit";
-    public override bool FeatureDisabled => false;
-    public override string DisabledReason => "Issues with crashing";
     public override string Description => "Adds a context menu to items whilst the FC chest is open to quickly deposit them.";
     public override FeatureType FeatureType => FeatureType.UI;
 

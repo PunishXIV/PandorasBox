@@ -3,6 +3,7 @@ using Dalamud.Interface.Windowing;
 using Dalamud.Plugin;
 using ECommons;
 using ECommons.DalamudServices;
+using PandorasBox.Helpers;
 using PandorasBox.Features;
 using PandorasBox.FeaturesSetup;
 using PandorasBox.IPC;
@@ -71,6 +72,7 @@ public class PandorasBox : IDalamudPlugin {
         Events.Init();
         provider.LoadFeatures();
         FeatureProviders.Add(provider);
+        NewFeatures.Init(Features);
     }
 
     public void Dispose() {
