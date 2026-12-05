@@ -20,7 +20,7 @@ namespace PandorasBox.Features.Actions;
 public unsafe class AutoMount : Feature {
     public override string Name => "Auto-Mount";
 
-    public override string Description => "Mounts after combat, after gathering, on zone change or after talking to an NPC or using an object. Will try to execute for up to 3 seconds after the delay.";
+    public override string Description => "Mounts after combat, after gathering, on zone change, after talking to an NPC or using an object, or when you start moving. Will try to execute for up to 3 seconds after the delay.";
 
     public override FeatureType FeatureType => FeatureType.Actions;
 
@@ -49,6 +49,10 @@ public unsafe class AutoMount : Feature {
         public bool AfterObject = false;
         public float ObjectDelay = 0.1f;
         public bool ObjectInSanctuaries = false;
+
+        public bool OnMove = false;
+        public float MoveDelay = 0.1f;
+        public bool MoveInSanctuaries = false;
     }
 
     private enum Trigger {
@@ -57,6 +61,7 @@ public unsafe class AutoMount : Feature {
         ZoneChange,
         Npc,
         Object,
+        Move,
     }
 
     public Configs Config { get; private set; } = null!;
@@ -76,6 +81,7 @@ public unsafe class AutoMount : Feature {
         Config = LoadConfig<Configs>() ?? new Configs();
         Svc.Condition.ConditionChange += OnConditionChange;
         Svc.ClientState.TerritoryChanged += OnTerritoryChanged;
+        Svc.Framework.Update += CheckMovement;
         base.Enable();
     }
 
@@ -83,12 +89,16 @@ public unsafe class AutoMount : Feature {
         SaveConfig(Config);
         Svc.Condition.ConditionChange -= OnConditionChange;
         Svc.ClientState.TerritoryChanged -= OnTerritoryChanged;
+        Svc.Framework.Update -= CheckMovement;
         base.Disable();
     }
 
     private void OnConditionChange(ConditionFlag flag, bool value) {
         if (flag == ConditionFlag.Fishing && value)
             wasFishing = true;
+
+        if (flag == ConditionFlag.Mounted && !value)
+            lastDismount = DateTime.Now;
 
         // NPCs and objects give the same conditions, so what the event is running on is the only thing
         // that tells them apart. Read at the start as well, since it can be cleared by the time it ends.
@@ -168,6 +178,31 @@ public unsafe class AutoMount : Feature {
         QueueMount(isNpc ? Trigger.Npc : Trigger.Object);
     }
 
+    private bool wasMoving;
+
+    // Getting off a mount briefly reads as standing still, so carrying on moving afterwards looks like
+    // setting off again. Movement that starts this soon after a dismount is ignored.
+    private const int DismountGraceMs = 2000;
+    private DateTime lastDismount = DateTime.MinValue;
+
+    // Fires once each time the player sets off on foot, not continuously while they keep moving.
+    private void CheckMovement(IFramework framework) {
+        var moving = Svc.Objects.LocalPlayer != null && IsMoving();
+        var started = moving && !wasMoving;
+        wasMoving = moving;
+
+        if (!started || !Config.OnMove) return;
+        if (DateTime.Now < lastDismount.AddMilliseconds(DismountGraceMs)) return;
+        if (TaskManager.IsBusy) return;
+        if (Svc.Condition[ConditionFlag.Mounted] || Svc.Condition[ConditionFlag.InCombat] || InInteraction) return;
+        if (Svc.Condition[ConditionFlag.BetweenAreas] || Svc.Condition[ConditionFlag.BetweenAreas51]) return;
+        if (!Config.MoveInSanctuaries && TerritoryInfo.Instance()->InSanctuary) return;
+        if (!Svc.Data.GetExcelSheet<TerritoryType>().TryGetRow(Svc.ClientState.TerritoryType, out var territory) || !territory.Mount) return;
+        if (Config.ExcludeHousing && IsHousing(territory)) return;
+
+        QueueMount(Trigger.Move);
+    }
+
     private void OnTerritoryChanged(uint territoryId) {
         if (!Config.OnZoneChange) return;
         if (!Svc.Data.GetExcelSheet<TerritoryType>().TryGetRow(territoryId, out var territory) || !territory.Mount) return;
@@ -205,6 +240,7 @@ public unsafe class AutoMount : Feature {
             Trigger.Gathering => Config.GatheringDelay,
             Trigger.Npc => Config.NpcDelay,
             Trigger.Object => Config.ObjectDelay,
+            Trigger.Move => Config.MoveDelay,
             _ => Config.ZoneChangeDelay,
         };
 
@@ -247,7 +283,8 @@ public unsafe class AutoMount : Feature {
             if (Config.DisableInFates && FateManager.Instance()->CurrentFate != null) return false;
         }
 
-        if (trigger is Trigger.Npc or Trigger.Object && InInteraction) return false;
+        if (trigger is Trigger.Npc or Trigger.Object or Trigger.Move && InInteraction) return false;
+        if (trigger == Trigger.Move && Svc.Condition[ConditionFlag.InCombat]) return false;
 
         var am = ActionManager.Instance();
 
@@ -359,6 +396,13 @@ public unsafe class AutoMount : Feature {
             using var _ = ImRaii.PushIndent();
             hasChanged |= ImGui.SliderFloat("Set Delay (seconds)##Object", ref Config.ObjectDelay, 0.1f, 10f, "%.1f");
             hasChanged |= ImGui.Checkbox("Also in towns (where able) and other sanctuaries##Object", ref Config.ObjectInSanctuaries);
+        }
+
+        hasChanged |= ImGui.Checkbox("Mount when you start moving", ref Config.OnMove);
+        if (Config.OnMove) {
+            using var _ = ImRaii.PushIndent();
+            hasChanged |= ImGui.SliderFloat("Set Delay (seconds)##Move", ref Config.MoveDelay, 0.1f, 10f, "%.1f");
+            hasChanged |= ImGui.Checkbox("Also in towns (where able) and other sanctuaries##Move", ref Config.MoveInSanctuaries);
         }
     };
 
