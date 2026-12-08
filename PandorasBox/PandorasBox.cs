@@ -57,6 +57,7 @@ public class PandorasBox : IDalamudPlugin {
     private void Initialize() {
         PunishLibMain.Init(Svc.PluginInterface, "Pandora's Box", new AboutPlugin() { Sponsor = "https://ko-fi.com/taurenkey" });
 
+        UI.Fonts.Init();
         Ws.AddWindow(MainWindow);
         Config = Svc.PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
         Config.Initialize(Svc.PluginInterface);
@@ -88,6 +89,7 @@ public class PandorasBox : IDalamudPlugin {
         Svc.PluginInterface.UiBuilder.OpenConfigUi -= DrawConfigUI;
         Ws.RemoveAllWindows();
         UI.AccentLogo.Dispose();
+        UI.Fonts.Dispose();
         ECommonsMain.Dispose();
         PunishLibMain.Dispose();
         FeatureProviders.Clear();

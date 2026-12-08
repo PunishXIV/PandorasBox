@@ -21,6 +21,10 @@ public class Configuration : IPluginConfiguration {
 
     public System.Numerics.Vector4 AccentColor = new(1f, 0.451f, 0.345f, 1f); // coral #FF7358
 
+    public bool LightMode = false;
+
+    public UI.UiSpacing UiSpacing = UI.UiSpacing.Comfortable;
+
     [NonSerialized]
     private IDalamudPluginInterface? pluginInterface;
 

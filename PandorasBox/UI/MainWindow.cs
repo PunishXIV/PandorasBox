@@ -55,24 +55,125 @@ internal class MainWindow : Window {
 
     }
 
-    private Theme.Scope? themeScope;
-
     public override void PreDraw() {
-        if (themeScope == null)
-            themeScope = Theme.Apply();
+        Theme.PushForWindow();
         base.PreDraw();
     }
 
     public override void PostDraw() {
-        themeScope?.Dispose();
-        themeScope = null;
+        Theme.PopForWindow();
         base.PostDraw();
     }
 
+    /// <summary>The sidebar pages in display order. Debug only shows in debug builds.</summary>
+    private static IEnumerable<OpenWindow> NavEntries() {
+        foreach (var window in Enum.GetValues<OpenWindow>()) {
+            if (window == OpenWindow.None) continue;
+#if !DEBUG
+            if (window == OpenWindow.Debug) continue;
+#endif
+            yield return window;
+        }
+    }
+
+    /// <summary>
+    ///     A fixed width that fits the longest page name, so nothing is cut off and the column never
+    ///     needs resizing.
+    /// </summary>
+    private static float SidebarWidth() {
+        var longest = 0f;
+        foreach (var window in NavEntries())
+            longest = MathF.Max(longest, ImGui.CalcTextSize($"{window}").X);
+
+        // panel padding + row padding + icon slot + gap + label + row padding + panel padding
+        var width = Theme.Px(Theme.Space.Sm) * 2f + Theme.Px(Theme.Space.Md) * 2f + Theme.Px(22f) + Theme.Px(Theme.Space.Sm) + longest;
+        return Math.Clamp(width, Theme.Px(170f), Theme.Px(300f));
+    }
+
+    /// <summary>The sidebar's own surface: a darker rounded panel with a border and a faint top highlight.</summary>
+    private static void DrawSidebarPanel() {
+        var min = ImGui.GetWindowPos();
+        var max = min + ImGui.GetWindowSize();
+        var rounding = Theme.Px(Theme.Radius.Lg);
+        var draw = ImGui.GetWindowDrawList();
+        draw.AddRectFilled(min, max, Theme.U32(Theme.Sidebar), rounding);
+
+        // A soft wash of the accent behind the header. It fades in from nothing at the top edge and
+        // back out below, so there is no hard line and nothing shows past the rounded corners.
+        var washPeak = min.Y + MathF.Min(Theme.Px(56f), (max.Y - min.Y) / 3f);
+        var washEnd = min.Y + MathF.Min(Theme.Px(170f), max.Y - min.Y);
+        var washClear = Theme.U32(Theme.Accent with { W = 0f });
+        var washFull = Theme.U32(Theme.Accent with { W = 0.08f });
+        draw.AddRectFilledMultiColor(
+            new Vector2(min.X + 1f, min.Y + 1f), new Vector2(max.X - 1f, washPeak),
+            washClear, washClear, washFull, washFull);
+        draw.AddRectFilledMultiColor(
+            new Vector2(min.X + 1f, washPeak), new Vector2(max.X - 1f, washEnd),
+            washFull, washFull, washClear, washClear);
+
+        draw.AddRect(min, max, Theme.U32(Theme.Border), rounding, ImDrawFlags.None, 1f);
+        Widgets.TopHighlight(draw, min, max, rounding);
+    }
+
+    private static bool logoHovered;
+
+    /// <summary>The logo on a soft accent halo, with the plugin name and version beneath it.</summary>
+    private static void DrawSidebarHeader() {
+        var size = Theme.Row(92f) * Theme.RowScale; // shrinks faster than rows: it is only decoration
+        var avail = ImGui.GetContentRegionAvail().X;
+        // Room above the logo for the halo, which would otherwise be clipped by the top of the panel
+        ImGui.Dummy(new Vector2(0, Theme.Px(Theme.Space.Xl)));
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + MathF.Max(0f, (avail - size) / 2f));
+
+        var pos = ImGui.GetCursorScreenPos();
+        var centre = pos + new Vector2(size / 2f);
+        var glow = Anim.Ease(ImGui.GetID("###PandoraLogoGlow"), logoHovered ? 1f : 0f, 10f);
+
+        // Halo: two offset stacks of translucent discs, one per gradient end, growing on hover
+        var draw = ImGui.GetWindowDrawList();
+        const int layers = 10;
+        var offset = size * 0.10f;
+        // Never let a disc reach the panel's edges: a clipped halo shows as a hard line
+        var room = MathF.Min(centre.Y - offset - ImGui.GetWindowPos().Y, MathF.Min(centre.X - offset - ImGui.GetWindowPos().X, ImGui.GetWindowPos().X + ImGui.GetWindowSize().X - centre.X - offset)) - Theme.Px(2f);
+        var baseRadius = size * 0.18f;
+        var reach = MathF.Max(0f, MathF.Min(size * (0.34f + 0.08f * glow), room - baseRadius));
+        for (var i = layers; i >= 1; i--) {
+            var radius = reach * i / layers + baseRadius;
+            var alpha = (0.022f + 0.014f * glow) * (1f - (i - 1f) / layers * 0.5f);
+            draw.AddCircleFilled(centre + new Vector2(-offset, -offset), radius, Theme.U32(Theme.AccentFrom with { W = alpha }), 48);
+            draw.AddCircleFilled(centre + new Vector2(offset, offset), radius, Theme.U32(Theme.AccentTo with { W = alpha }), 48);
+        }
+
+        var imagePath = Path.Combine(Svc.PluginInterface.AssemblyLocation.DirectoryName!, "pandora.png");
+        if (ThreadLoadImageHandler.TryGetTextureWrap(imagePath, out var logo)) {
+            ImGui.Image(AccentLogo.Get(logo).Handle, new Vector2(size));
+            logoHovered = ImGui.IsItemHovered();
+        }
+        else {
+            ImGui.Dummy(new Vector2(size));
+            logoHovered = false;
+        }
+
+        // Name, then the version as a badge, both centred
+        const string name = "Pandora's Box";
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + MathF.Max(0f, (avail - ImGui.CalcTextSize(name).X) / 2f));
+        ImGui.TextUnformatted(name);
+
+        var version = $"v{P.GetType().Assembly.GetName().Version}";
+        ImGui.SetCursorPosX(ImGui.GetCursorPosX() + MathF.Max(0f, (avail - Widgets.BadgeWidth(version)) / 2f));
+        Widgets.Badge(version);
+        ImGui.Dummy(new Vector2(0, Theme.Px(Theme.Space.Xs)));
+    }
+
+    /// <summary>
+    ///     A row of preset accent colours; clicking one recolours the whole theme. A light/dark toggle
+    ///     and the UI spacing button end the row.
+    /// </summary>
     private static void DrawAccentSwatches() {
         var size = Theme.Px(14f);
         var gap = Theme.Px(Theme.Space.Xs);
-        var total = Theme.AccentPresets.Length * size + (Theme.AccentPresets.Length - 1) * gap;
+        var modeGap = Theme.Px(Theme.Space.Sm);
+        var total = Theme.AccentPresets.Length * size + (Theme.AccentPresets.Length - 1) * gap + (modeGap + size) * 2f;
         ImGui.SetCursorPosX(ImGui.GetCursorPosX() + MathF.Max(0f, (ImGui.GetContentRegionAvail().X - total) / 2f));
         var dl = ImGui.GetWindowDrawList();
         for (var i = 0; i < Theme.AccentPresets.Length; i++) {
@@ -87,9 +188,70 @@ internal class MainWindow : Window {
             dl.AddCircleFilled(pos + new Vector2(size / 2f), size / 2f, Theme.U32(c));
             if (selected)
                 dl.AddCircle(pos + new Vector2(size / 2f), size / 2f + Theme.Px(2f), Theme.U32(Theme.Text), 0, Theme.Px(1.5f));
+            if (Widgets.HasNavFocus())
+                Widgets.FocusRing(pos, pos + new Vector2(size), size / 2f);
             if (i < Theme.AccentPresets.Length - 1) ImGui.SameLine(0, gap);
         }
+
+        ImGui.SameLine(0, modeGap);
+        if (IconToggle("###themeMode", Config.LightMode ? FontAwesomeIcon.Moon : FontAwesomeIcon.Sun, size,
+                Config.LightMode ? "Switch to the dark theme" : "Switch to the light theme")) {
+            Config.LightMode = !Config.LightMode;
+            Config.Save();
+        }
+
+        ImGui.SameLine(0, modeGap);
+        if (IconToggle("###uiSpacing", FontAwesomeIcon.TextHeight, size, $"UI spacing: {Config.UiSpacing}"))
+            ImGui.OpenPopup("###uiSpacingPopup");
+        DrawSpacingPopup();
+
         ImGui.Spacing();
+    }
+
+    /// <summary>A small icon button in muted text colour that turns to full text colour on hover.</summary>
+    private static bool IconToggle(string id, FontAwesomeIcon icon, float size, string tooltip) {
+        var pos = ImGui.GetCursorScreenPos();
+        var clicked = ImGui.InvisibleButton(id, new Vector2(size, size));
+        var hovered = ImGui.IsItemHovered();
+        var focused = Widgets.HasNavFocus();
+        if (hovered || focused)
+            ImGui.SetTooltip(tooltip);
+        if (hovered)
+            ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+
+        var glyph = icon.ToIconString();
+        using (ImRaii.PushFont(UiBuilder.IconFont)) {
+            var fontSize = ImGui.GetFontSize() * 0.85f;
+            var glyphSize = ImGui.CalcTextSize(glyph) * 0.85f;
+            var colour = hovered || focused ? Theme.Text : Theme.TextMuted;
+            ImGui.GetWindowDrawList().AddText(UiBuilder.IconFont, fontSize, pos + (new Vector2(size) - glyphSize) / 2f, Theme.U32(colour), glyph);
+        }
+        if (focused)
+            Widgets.FocusRing(pos, pos + new Vector2(size), Theme.Px(Theme.Radius.Sm));
+        return clicked;
+    }
+
+    private static void DrawSpacingPopup() {
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Theme.Px(Theme.Space.Md)));
+        ImGui.PushStyleVar(ImGuiStyleVar.PopupBorderSize, 1f);
+        ImGui.PushStyleColor(ImGuiCol.Border, Theme.Border);
+        if (ImGui.BeginPopup("###uiSpacingPopup")) {
+            Widgets.GroupLabel("UI spacing");
+            foreach (var spacing in Enum.GetValues<UiSpacing>()) {
+                if (Widgets.Chip($"###spacing{spacing}", $"{spacing}", Config.UiSpacing == spacing)) {
+                    Config.UiSpacing = spacing;
+                    Config.Save();
+                }
+                ImGui.SameLine(0, Theme.Px(Theme.Space.Xs));
+            }
+            ImGui.NewLine();
+            ImGui.PushStyleColor(ImGuiCol.Text, Theme.TextMuted);
+            ImGui.TextUnformatted("How tightly the window is laid out. Compact and Dense\nshrink gaps, padding and rows to fit more on screen.");
+            ImGui.PopStyleColor();
+            ImGui.EndPopup();
+        }
+        ImGui.PopStyleColor();
+        ImGui.PopStyleVar(2);
     }
 
     private string searchString = string.Empty;
@@ -203,59 +365,53 @@ internal class MainWindow : Window {
     }
 
     public override void Draw() {
-        // Accent gradient line along the bottom edge of the title bar
-        {
-            var winPos = ImGui.GetWindowPos();
-            var winSize = ImGui.GetWindowSize();
-            var draw = ImGui.GetWindowDrawList();
-            draw.PushClipRect(winPos, winPos + winSize, false);
-            var y = winPos.Y + ImGui.GetFrameHeight();
-            var from = Theme.U32(Theme.AccentFrom);
-            var to = Theme.U32(Theme.AccentTo);
-            draw.AddRectFilledMultiColor(new Vector2(winPos.X, y), new Vector2(winPos.X + winSize.X, y + Theme.Px(2f)), from, to, to, from);
-            draw.PopClipRect();
-        }
+        Theme.TitleBarAccent();
 
         HandleShortcuts();
 
         var region = ImGui.GetContentRegionAvail();
-        var itemSpacing = ImGui.GetStyle().ItemSpacing;
-
         var topLeftSideHeight = region.Y;
 
-        if (ImGui.BeginTable("$PandorasBoxTableContainer", 2, ImGuiTableFlags.Resizable)) {
+        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new Vector2(Theme.Px(5f), 0));
+        if (ImGui.BeginTable("$PandorasBoxTableContainer", 2, ImGuiTableFlags.NoSavedSettings)) {
             try {
-                ImGui.TableSetupColumn($"###LeftColumn", ImGuiTableColumnFlags.WidthFixed, ImGui.GetWindowWidth() / 2);
+                ImGui.TableSetupColumn("###LeftColumn", ImGuiTableColumnFlags.WidthFixed | ImGuiTableColumnFlags.NoResize, SidebarWidth());
+                ImGui.TableSetupColumn("###RightColumn", ImGuiTableColumnFlags.WidthStretch);
                 ImGui.TableNextColumn();
 
                 var regionSize = ImGui.GetContentRegionAvail();
-                ImGui.PushStyleVar(ImGuiStyleVar.SelectableTextAlign, new Vector2(0.5f, 0.5f));
-                if (ImGui.BeginChild($"###PandoraLeft", regionSize with { Y = topLeftSideHeight }, false, ImGuiWindowFlags.NoDecoration)) {
-                    var imagePath = Path.Combine(Svc.PluginInterface.AssemblyLocation.DirectoryName!, "pandora.png");
-
-                    if (ThreadLoadImageHandler.TryGetTextureWrap(imagePath, out var logo)) {
-                        ImGuiEx.LineCentered("###Logo", () => { ImGui.Image(AccentLogo.Get(logo).Handle, new(125f.Scale(), 125f.Scale())); });
-
-                    }
-
-                    ImGui.Spacing();
+                ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(Theme.Px(Theme.Space.Sm)));
+                if (ImGui.BeginChild("###PandoraLeft", regionSize with { Y = topLeftSideHeight }, false,
+                        ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoScrollWithMouse | ImGuiWindowFlags.AlwaysUseWindowPadding)) {
+                    DrawSidebarPanel();
+                    DrawSidebarHeader();
                     Theme.GradientDivider();
 
-                    foreach (var window in Enum.GetValues(typeof(OpenWindow))) {
-                        if ((OpenWindow)window == OpenWindow.None) continue;
-
-#if !DEBUG
-                        if ((OpenWindow)window == OpenWindow.Debug) continue;
-#endif
-
-                        if (Widgets.NavItem($"###nav{window}", IconFor((OpenWindow)window), $"{window}", OpenWindow == (OpenWindow)window, ImGui.GetContentRegionAvail().X)) {
-                            OpenWindow = (OpenWindow)window;
+                    // The nav list scrolls on its own, so the accent swatches stay pinned to the bottom
+                    var footerHeight = Theme.Px(14f) + ImGui.GetStyle().ItemSpacing.Y * 4f + Theme.Px(1f);
+                    using (ImRaii.PushStyle(ImGuiStyleVar.WindowPadding, Vector2.Zero))
+                    using (ImRaii.PushStyle(ImGuiStyleVar.ItemSpacing, new Vector2(0, Theme.Px(2f))))
+                    using (var navChild = ImRaii.Child("###PandoraNav", new Vector2(0, -footerHeight), false)) {
+                        var navWidth = ImGui.GetContentRegionAvail().X;
+                        foreach (var window in NavEntries()) {
+                            if (Widgets.NavItem($"###nav{window}", IconFor(window), $"{window}", OpenWindow == window, navWidth))
+                                OpenWindow = window;
                         }
+                        Widgets.DrawNavIndicator();
                     }
 
-                    Widgets.DrawNavIndicator();
+                    // A hairline above the swatches, fading out towards both edges
+                    {
+                        var p = ImGui.GetCursorScreenPos();
+                        var w = ImGui.GetContentRegionAvail().X;
+                        var edge = Theme.U32(Theme.BorderStrong with { W = 0f });
+                        var mid = Theme.U32(Theme.BorderStrong);
+                        var dl = ImGui.GetWindowDrawList();
+                        dl.AddRectFilledMultiColor(p, p + new Vector2(w / 2f, Theme.Px(1f)), edge, mid, mid, edge);
+                        dl.AddRectFilledMultiColor(p + new Vector2(w / 2f, 0), p + new Vector2(w, Theme.Px(1f)), mid, edge, edge, mid);
+                        ImGui.Dummy(new Vector2(w, Theme.Px(1f)));
+                    }
 
-                    ImGui.Spacing();
                     DrawAccentSwatches();
                 }
                 ImGui.EndChild();
@@ -291,8 +447,7 @@ internal class MainWindow : Window {
                                 DrawCommands([.. P.Features.Where(x => x.FeatureType == FeatureType.Commands)]);
                                 break;
                             case OpenWindow.About:
-                                ImGuiEx.LineCentered("featureHeaderAbout", () => ImGui.Text("About"));
-                                Theme.GradientDivider();
+                                Widgets.PageHeader(IconFor(OpenWindow.About), "About");
                                 // The About content is drawn by a library component, so it can't be
                                 // restyled directly; a card gives it the same surface as the rest.
                                 // No side padding: PunishLib centres its lines from the window's left
@@ -305,8 +460,7 @@ internal class MainWindow : Window {
                                 }
                                 break;
                             case OpenWindow.Debug:
-                                ImGuiEx.LineCentered("featureHeaderDebug", () => ImGui.Text("Debug"));
-                                Theme.GradientDivider();
+                                Widgets.PageHeader(IconFor(OpenWindow.Debug), "Debug");
                                 DebugTabDraw();
                                 break;
                         }
@@ -320,6 +474,7 @@ internal class MainWindow : Window {
             }
             ImGui.EndTable();
         }
+        ImGui.PopStyleVar();
 
         Widgets.ClearSearchFocusRequest();
         CommandPalette.Draw(this, ImGui.GetWindowPos(), ImGui.GetWindowSize());
@@ -352,8 +507,7 @@ internal class MainWindow : Window {
 
     private void DrawCommands(BaseFeature[] features) {
         if (features == null || features.Length == 0) return;
-        ImGuiEx.LineCentered($"featureHeader{features.First().FeatureType}", () => ImGui.Text($"{features.First().FeatureType}"));
-        Theme.GradientDivider();
+        Widgets.PageHeader(IconFor(OpenWindow.Commands), "Commands");
 
         var query = searchString;
         var shown = 0;
@@ -419,8 +573,10 @@ internal class MainWindow : Window {
         }
 
         var searching = searchString.Length > 0;
-        ImGuiEx.LineCentered($"featureHeader{list[0].FeatureType}", () => ImGui.Text(searching ? "Search Results" : $"{list[0].FeatureType}"));
-        Theme.GradientDivider();
+        if (searching)
+            Widgets.PageHeader(FontAwesomeIcon.Search, "Search Results");
+        else
+            Widgets.PageHeader(IconFor(OpenWindow), $"{OpenWindow}");
 
         foreach (var feature in list) {
             using var card = Widgets.Card(feature.Key);

@@ -92,7 +92,7 @@ internal static class CommandPalette {
         if (ImGui.IsKeyPressed(ImGuiKey.Enter, false) || ImGui.IsKeyPressed(ImGuiKey.KeypadEnter, false))
             picked = _results[_selected];
 
-        var rowHeight = Theme.Px(34f);
+        var rowHeight = Theme.LineRow(34f);
         var listHeight = Math.Min(_results.Count * rowHeight, Theme.Px(320f));
         using (var list = ImRaii.Child("##paletteResults", new Vector2(0, listHeight), false)) {
             if (list) {

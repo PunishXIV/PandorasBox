@@ -265,7 +265,7 @@ public unsafe class AutoConsumables : Feature<AutoConsumables.Configs> {
     }
 
     protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) => {
-        using (ImRaii.PushColor(ImGuiCol.Text, ImGuiColors.DalamudYellow))
+        using (ImRaii.PushColor(ImGuiCol.Text, global::PandorasBox.UI.Theme.Readable(ImGuiColors.DalamudYellow)))
             ImGui.TextWrapped("Do not use this alongside other plugins that manage your food or manuals for you. They will both try to use items and can waste them.");
 
         ImGui.PushItemWidth(300);

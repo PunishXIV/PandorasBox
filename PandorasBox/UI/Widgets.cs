@@ -16,8 +16,8 @@ internal static class Widgets {
     ///     sizing itself to its content. Dispose the returned scope to close it.
     /// </summary>
     public static CardScope Card(
-        string id, float padding = Theme.Space.Md, Vector4? background = null, Vector4? border = null, bool raised = true) =>
-        new(id, Theme.Px(padding), background ?? Theme.Surface, border ?? Theme.Border, raised);
+        string id, float? padding = null, Vector4? background = null, Vector4? border = null, bool raised = true) =>
+        new(id, Theme.Px(padding ?? Theme.Space.Md), background ?? Theme.Surface, border ?? Theme.Border, raised);
 
     /// <remarks>
     ///     The child window can't size itself to its content, so it opens at the height
@@ -138,14 +138,53 @@ internal static class Widgets {
         var knobX = pos.X + height / 2f + (width - height) * t;
         var track = Theme.Lerp(from, to, Math.Clamp((knobX - pos.X) / width, 0f, 1f));
         var lightTrack = Theme.Luminance(track) > KnobDarkAbove ? 1f : 0f;
+        var knobOff = Theme.IsLight ? Vector4.One : Theme.Text;
+        var knobOn = lightTrack > 0f ? Theme.Ink : knobOff;
         draw.AddCircleFilled(new Vector2(knobX, pos.Y + height / 2f), knobR,
-            Theme.U32(Theme.Lerp(Theme.Text, Theme.Bg, t * lightTrack)));
+            Theme.U32(Theme.Lerp(knobOff, knobOn, t)));
 
         if (focused)
             FocusRing(pos, pos + size, height / 2f);
 
         return changed;
     }
+
+    /// <summary>
+    ///     Drop-in replacement for <c>ImGui.Checkbox(label, ref value)</c>: a <see cref="ToggleSwitch"/>
+    ///     followed by the label text. Honours the <c>text###id</c> label convention (only the part
+    ///     before <c>##</c> is shown) and toggles when the label text is clicked too.
+    /// </summary>
+    /// <param name="wrap">
+    ///     Wrap the label to the available width. Off by default, like a checkbox: a wrapping label has
+    ///     no natural width, which collapses auto-sized windows and table columns.
+    /// </param>
+    public static bool ToggleSwitchLabeled(string label, ref bool value, bool wrap = false) {
+        var split = label.IndexOf("##", StringComparison.Ordinal);
+        var text = split >= 0 ? label[..split] : label;
+        var id = "##toggle" + (split >= 0 ? label[split..] : label);
+
+        var changed = ToggleSwitch(id, ref value);
+
+        if (text.Length > 0) {
+            ImGui.SameLine(0, Theme.Px(Theme.Space.Sm));
+            ImGui.AlignTextToFramePadding();
+            if (wrap)
+                ImGui.TextWrapped(text);
+            else
+                ImGui.TextUnformatted(text);
+            if (ImGui.IsItemClicked()) {
+                value = !value;
+                changed = true;
+            }
+            if (ImGui.IsItemHovered())
+                ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+        }
+
+        return changed;
+    }
+
+    /// <summary>The height of a <see cref="NavItem"/> row.</summary>
+    public static float NavRowHeight => Theme.LineRow(34f);
 
     private static Vector2 _navTarget;
     private static bool _navHasTarget;
@@ -157,7 +196,7 @@ internal static class Widgets {
     ///     Call <see cref="DrawNavIndicator"/> once after the rows. True on the frame it is clicked.
     /// </summary>
     public static bool NavItem(string id, FontAwesomeIcon icon, string label, bool selected, float width) {
-        var height = Theme.Px(34f);
+        var height = NavRowHeight;
         var size = new Vector2(width, height);
         var pos = ImGui.GetCursorScreenPos();
 
@@ -215,7 +254,7 @@ internal static class Widgets {
             if (Vector2.Distance(_navPos, _navTarget) < 0.3f) _navPos = _navTarget;
         }
 
-        var rowHeight = Theme.Px(34f);
+        var rowHeight = NavRowHeight;
         var barHeight = rowHeight * 0.5f;
         var p = ImGui.GetWindowPos() + _navPos;
         var top = p.Y + (rowHeight - barHeight) / 2f;
@@ -305,6 +344,198 @@ internal static class Widgets {
         return clicked;
     }
 
+    private static readonly HashSet<string> OpenSections = [];
+
+    /// <summary>
+    ///     A card whose header (accent icon, title, chevron) folds its contents away. Pass an image to
+    ///     use it as the icon in place of the glyph. Closed until
+    ///     clicked, like a collapsing header. Draw the contents only while <see cref="CollapsibleScope.Open"/>.
+    /// </summary>
+    /// <param name="forceOpen">Holds the card open or closed for now, whatever the player last chose, without forgetting that choice.</param>
+    public static CollapsibleScope CollapsibleCard(string id, FontAwesomeIcon icon, string title, Dalamud.Interface.Textures.TextureWraps.IDalamudTextureWrap? image = null, bool? forceOpen = null) =>
+        new(id, icon, title, image, forceOpen);
+
+    internal sealed class CollapsibleScope : IDisposable {
+        private readonly CardScope _card;
+        public bool Open { get; }
+
+        public CollapsibleScope(string id, FontAwesomeIcon icon, string title, Dalamud.Interface.Textures.TextureWraps.IDalamudTextureWrap? image, bool? forceOpen = null) {
+            _card = new CardScope(id, Theme.Px(Theme.Space.Md), Theme.Surface, Theme.Border, true);
+
+            var open = forceOpen ?? OpenSections.Contains(id);
+            var pos = ImGui.GetCursorScreenPos();
+            var size = new Vector2(ImGui.GetContentRegionAvail().X, ImGui.GetFrameHeight());
+            // While held open or closed the header does nothing, and the player's own choice is left alone
+            if (ImGui.InvisibleButton($"###header{id}", size) && forceOpen is null) {
+                open = !open;
+                if (open) OpenSections.Add(id); else OpenSections.Remove(id);
+            }
+            var hovered = ImGui.IsItemHovered();
+            var focused = HasNavFocus();
+            if (hovered) ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+            var hoverT = Anim.ForItem(Anim.Hover, hovered);
+            var openT = Anim.ForItem(Anim.Selected, open);
+
+            var draw = ImGui.GetWindowDrawList();
+            var textY = pos.Y + (size.Y - ImGui.GetTextLineHeight()) / 2f;
+            var slot = Theme.Px(22f);
+            var x = pos.X;
+
+            var iconColour = Theme.U32(Theme.Lerp(Theme.Lerp(Theme.TextMuted, Theme.Text, hoverT), Theme.Accent, openT));
+            if (image is not null && image.Height > 0) {
+                // An image in place of the glyph, fitted to the icon slot and tinted like one
+                var h = MathF.Min(ImGui.GetTextLineHeight() * 1.15f, size.Y);
+                var w = image.Width * (h / image.Height);
+                if (w > slot) { h *= slot / w; w = slot; }
+                var min = new Vector2(x + (slot - w) / 2f, pos.Y + (size.Y - h) / 2f);
+                draw.AddImage(image.Handle, min, min + new Vector2(w, h), Vector2.Zero, Vector2.One, iconColour);
+            }
+            else {
+                var glyph = icon.ToIconString();
+                using (ImRaii.PushFont(UiBuilder.IconFont)) {
+                    var g = ImGui.CalcTextSize(glyph);
+                    draw.AddText(new Vector2(x + (slot - g.X) / 2f, pos.Y + (size.Y - g.Y) / 2f), iconColour, glyph);
+                }
+            }
+            x += slot + Theme.Px(Theme.Space.Sm);
+
+            draw.AddText(new Vector2(x, textY), Theme.U32(Theme.Lerp(Theme.Lerp(Theme.TextMuted, Theme.Text, hoverT), Theme.Text, openT)), title);
+
+            var chevron = (open ? FontAwesomeIcon.AngleDown : FontAwesomeIcon.AngleRight).ToIconString();
+            using (ImRaii.PushFont(UiBuilder.IconFont)) {
+                var g = ImGui.CalcTextSize(chevron);
+                draw.AddText(new Vector2(pos.X + size.X - slot + (slot - g.X) / 2f, pos.Y + (size.Y - g.Y) / 2f),
+                    Theme.U32(Theme.Lerp(Theme.TextMuted, Theme.Text, hoverT)), chevron);
+            }
+
+            if (focused) FocusRing(pos, pos + size, Theme.Px(Theme.Radius.Sm));
+
+            if (open) {
+                // The accent gradient under the header, fading out to the right
+                var p = ImGui.GetCursorScreenPos();
+                var w = ImGui.GetContentRegionAvail().X;
+                var from = Theme.U32(Theme.AccentFrom);
+                var to = Theme.U32(Theme.AccentTo with { W = 0f });
+                draw.AddRectFilledMultiColor(p, p + new Vector2(w, Theme.Px(1.5f)), from, to, to, from);
+                ImGui.Dummy(new Vector2(w, Theme.Px(1.5f) + Theme.Px(Theme.Space.Xs)));
+            }
+
+            Open = open;
+        }
+
+        public void Dispose() {
+            _card.Dispose();
+        }
+    }
+
+    /// <summary>A small muted heading for a group of settings, with a hairline running off to the right.</summary>
+    public static void GroupLabel(string text) {
+        ImGui.Dummy(new Vector2(0, Theme.Px(2f)));
+        var pos = ImGui.GetCursorScreenPos();
+        var size = ImGui.CalcTextSize(text);
+        ImGui.PushStyleColor(ImGuiCol.Text, Theme.Accent);
+        ImGui.TextUnformatted(text);
+        ImGui.PopStyleColor();
+        var y = pos.Y + size.Y / 2f;
+        var start = pos.X + size.X + Theme.Px(Theme.Space.Sm);
+        var end = pos.X + ImGui.GetContentRegionAvail().X;
+        if (end > start) {
+            var line = Theme.U32(Theme.BorderStrong);
+            var clear = Theme.U32(Theme.BorderStrong with { W = 0f });
+            ImGui.GetWindowDrawList().AddRectFilledMultiColor(new Vector2(start, y), new Vector2(end, y + 1f), line, clear, clear, line);
+        }
+        ImGui.Dummy(new Vector2(0, Theme.Px(2f)));
+    }
+
+    /// <summary>A section title inside a card: an accent icon, the title, and a hairline beneath.</summary>
+    public static void SectionHeader(FontAwesomeIcon icon, string title) {
+        using (ImRaii.PushFont(UiBuilder.IconFont))
+        using (ImRaii.PushColor(ImGuiCol.Text, Theme.Accent)) {
+            ImGui.AlignTextToFramePadding();
+            ImGui.TextUnformatted(icon.ToIconString());
+        }
+        ImGui.SameLine(0, Theme.Px(Theme.Space.Sm));
+        ImGui.AlignTextToFramePadding();
+        ImGui.TextUnformatted(title);
+        ImGui.Separator();
+        ImGui.Spacing();
+    }
+
+    /// <summary>
+    ///     The banner at the top of a page: the page's icon on an accent tile with a soft glow, its name in
+    ///     larger type, what the page is for in muted text beside it, and an accent rule underneath.
+    /// </summary>
+    public static void PageHeader(FontAwesomeIcon icon, string title, string? intro = null) {
+        var draw = ImGui.GetWindowDrawList();
+        var tile = Theme.Row(44f);
+        var rounding = Theme.Px(Theme.Radius.Md);
+        var min = ImGui.GetCursorScreenPos();
+        var max = min + new Vector2(tile);
+        var centre = (min + max) / 2f;
+
+        // A glow behind the tile in the two ends of the accent gradient, as behind the logo. The tile sits
+        // in the top left corner of the page, where the page's own edge would cut the glow off in a hard
+        // line, so the glow is let out past that edge: always to the left, into the gap beside the
+        // sidebar, and upwards only until the page is scrolled, so it never trails over what is above.
+        {
+            const int layers = 6;
+            var offset = tile * 0.08f;
+            var reach = tile * 0.4f;
+            var clipMin = draw.GetClipRectMin();
+            var clipMax = draw.GetClipRectMax();
+            var spill = reach + offset + 1f;
+            var spillUp = MathF.Max(0f, spill - ImGui.GetScrollY());
+            draw.PushClipRect(clipMin - new Vector2(spill, spillUp), clipMax, false);
+            for (var i = layers; i >= 1; i--) {
+                var radius = tile * 0.5f + reach * i / layers;
+                var alpha = 0.02f * (1f - (i - 1f) / layers * 0.5f);
+                draw.AddCircleFilled(centre + new Vector2(-offset), radius, Theme.U32(Theme.AccentFrom with { W = alpha }), 32);
+                draw.AddCircleFilled(centre + new Vector2(offset), radius, Theme.U32(Theme.AccentTo with { W = alpha }), 32);
+            }
+            draw.PopClipRect();
+        }
+
+        draw.AddRectFilled(min, max, Theme.U32(Theme.Sidebar), rounding);
+        draw.AddRectFilled(min, max, Theme.U32(Theme.AccentSoft), rounding);
+        GradientOutline(min, max, rounding, Theme.Px(1.5f));
+        TopHighlight(draw, min, max, rounding);
+
+        var glyph = icon.ToIconString();
+        using (Fonts.LargeIcon.Push()) {
+            var glyphSize = ImGui.CalcTextSize(glyph);
+            draw.AddText(centre - glyphSize / 2f, Theme.U32(Theme.Accent), glyph);
+        }
+
+        ImGui.Dummy(new Vector2(tile));
+        ImGui.SameLine(0, Theme.Px(Theme.Space.Md));
+
+        ImGui.BeginGroup();
+        {
+            // The name, larger than body text, in a font built at that size so it stays sharp
+            Vector2 titleSize;
+            using (Fonts.Title.Push())
+                titleSize = ImGui.CalcTextSize(title);
+            var titlePos = ImGui.GetCursorScreenPos();
+            // Alone, the name sits level with the middle of the tile
+            if (string.IsNullOrEmpty(intro))
+                titlePos.Y += MathF.Max(0f, (tile - titleSize.Y) / 2f);
+            using (Fonts.Title.Push())
+                draw.AddText(titlePos, Theme.U32(Theme.Text), title);
+            ImGui.Dummy(new Vector2(titleSize.X, titlePos.Y - ImGui.GetCursorScreenPos().Y + titleSize.Y));
+
+            if (!string.IsNullOrEmpty(intro)) {
+                ImGui.PushStyleColor(ImGuiCol.Text, Theme.TextMuted);
+                ImGui.TextWrapped(intro);
+                ImGui.PopStyleColor();
+            }
+        }
+        ImGui.EndGroup();
+
+        ImGui.Dummy(new Vector2(0, Theme.Px(Theme.Space.Xs)));
+        Theme.GradientDivider();
+        ImGui.Dummy(new Vector2(0, Theme.Px(Theme.Space.Xs)));
+    }
+
     /// <summary>A small rounded label. Draws inline and advances the cursor.</summary>
     public static void Badge(string text, Vector4? color = null) {
         var c = color ?? Theme.Accent;
@@ -336,18 +567,11 @@ internal static class Widgets {
     private static readonly List<Vector2> OutlinePoints = [];
 
     /// <summary>
-    ///     A rounded outline in the accent gradient (left to right), built from short
-    ///     segments coloured by position. Draws nothing when alpha is near zero.
+    ///     The points of a rounded rectangle, clockwise from the top-left corner, with the straight
+    ///     edges cut into pieces about <paramref name="spacing"/> long so each can be coloured on its own.
+    ///     The list is reused: read it before asking for another.
     /// </summary>
-    public static void GradientOutline(Vector2 min, Vector2 max, float rounding, float thickness, float alpha = 1f) {
-        if (alpha < 0.01f) return;
-
-        var half = thickness / 2f;
-        min += new Vector2(half);
-        max -= new Vector2(half);
-        var width = Math.Max(1f, max.X - min.X);
-        var r = Math.Clamp(rounding - half, 0f, Math.Max(0f, Math.Min(max.X - min.X, max.Y - min.Y) / 2f));
-
+    private static List<Vector2> RoundedPath(Vector2 min, Vector2 max, float r, float spacing) {
         var points = OutlinePoints;
         points.Clear();
 
@@ -360,7 +584,7 @@ internal static class Widgets {
         }
 
         void Edge(Vector2 from, Vector2 to) {
-            var count = Math.Max(1, (int)(Vector2.Distance(from, to) / Theme.Px(10f)));
+            var count = Math.Max(1, (int)(Vector2.Distance(from, to) / spacing));
             for (var i = 1; i < count; i++)
                 points.Add(Vector2.Lerp(from, to, i / (float)count));
         }
@@ -378,6 +602,24 @@ internal static class Widgets {
         Edge(new Vector2(br.X, max.Y), new Vector2(bl.X, max.Y));
         Arc(bl, 90f);
         Edge(new Vector2(min.X, bl.Y), new Vector2(min.X, tl.Y));
+
+        return points;
+    }
+
+    /// <summary>
+    ///     A rounded outline in the accent gradient (left to right), built from short
+    ///     segments coloured by position. Draws nothing when alpha is near zero.
+    /// </summary>
+    public static void GradientOutline(Vector2 min, Vector2 max, float rounding, float thickness, float alpha = 1f) {
+        if (alpha < 0.01f) return;
+
+        var half = thickness / 2f;
+        min += new Vector2(half);
+        max -= new Vector2(half);
+        var width = Math.Max(1f, max.X - min.X);
+        var r = Math.Clamp(rounding - half, 0f, Math.Max(0f, Math.Min(max.X - min.X, max.Y - min.Y) / 2f));
+
+        var points = RoundedPath(min, max, r, Theme.Px(10f));
 
         var draw = ImGui.GetWindowDrawList();
         for (var i = 0; i < points.Count; i++) {

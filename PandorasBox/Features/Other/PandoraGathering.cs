@@ -145,6 +145,9 @@ public unsafe class PandoraGathering : Feature<PandoraGathering.Configs> {
 
     public override string Description => "Replaces the Quick Gather checkbox with a new one that enables better quick gathering. Works on all nodes and can be interrupted at any point by disabling the checkbox. Also remembers your settings between sessions.";
 
+    public override bool FeatureDisabled => true;
+
+    public override string DisabledReason => "Migrated to Gather & Chill.";
     public bool InDiadem => Svc.ClientState.TerritoryType == 939;
 
     private string? LocationEffect;

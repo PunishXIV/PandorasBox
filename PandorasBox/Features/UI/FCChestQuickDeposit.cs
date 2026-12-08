@@ -139,7 +139,7 @@ internal unsafe class FCChestQuickDeposit : Feature<FCChestQuickDeposit.Configs>
             var item = source->GetInventorySlot(i);
             if (item->ItemId == itemId && item->Quantity > 0) {
                 sourceSlot = item->Slot;
-                amount = (int)item->Quantity;
+                amount = item->Quantity;
                 break;
             }
         }
@@ -226,7 +226,7 @@ internal unsafe class FCChestQuickDeposit : Feature<FCChestQuickDeposit.Configs>
             var item = container->GetInventorySlot(i);
             if (item->ItemId != itemId) continue;
             if (item->Flags.HasFlag(InventoryItem.ItemFlags.HighQuality) != hq) continue;
-            quantity = (int)item->Quantity;
+            quantity = item->Quantity;
             return item->Slot;
         }
         return -1;
@@ -244,7 +244,7 @@ internal unsafe class FCChestQuickDeposit : Feature<FCChestQuickDeposit.Configs>
             if (destSlot == -1 || bag == null || !Svc.Data.GetExcelSheet<Item>()!.TryGetRow(itemId, out var crystalRow)) return;
 
             // Only withdraw what fits in the crystal bag.
-            var held = (int)bag->GetInventorySlot(destSlot)->Quantity;
+            var held = bag->GetInventorySlot(destSlot)->Quantity;
             var amount = Math.Min(quantity, (int)crystalRow.StackSize - held);
             if (amount <= 0) {
                 Svc.Log.Debug($"[{Name}] Crystal bag full for item {itemId}.");

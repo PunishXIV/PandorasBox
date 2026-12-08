@@ -13,5 +13,5 @@
     "punish",
     "plugin"
   ],
-  "ChangeLog": "- Update Desynth All to include block list and HQ/NQ only options."
+  "ChangeLog": "- Disable Pandora Gathering (RIP) and update UI theme."
 }

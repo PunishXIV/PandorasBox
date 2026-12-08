@@ -110,7 +110,7 @@ public unsafe class AutoVoteMvp : Feature<AutoVoteMvp.Configs> {
         var voteTarget = ChoosePlayer(candidates);
         if (voteTarget == null) return;
 
-        var contentId = (ulong)voteTarget.ContentId;
+        var contentId = voteTarget.ContentId;
         vote(contentId);
 
         // A vote that went through clears the director's candidates; if they are still there it wasn't
@@ -150,7 +150,7 @@ public unsafe class AutoVoteMvp : Feature<AutoVoteMvp.Configs> {
         // The director's candidates can include players who have since left; like the game's own
         // windows, only offer the ones still in the party.
         var list = Svc.Party
-            .Where(pm => pm.EntityId != LocalPlayer?.EntityId && candidates.Contains((ulong)pm.ContentId))
+            .Where(pm => pm.EntityId != LocalPlayer?.EntityId && candidates.Contains(pm.ContentId))
             .ToList();
 
         if (Config.ExcludeDeaths)
