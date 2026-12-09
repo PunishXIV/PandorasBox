@@ -47,6 +47,23 @@ public unsafe class AutoChocobo : Feature<AutoChocobo.Configs> {
         base.Enable();
     }
 
+    public override void DrawDebug() {
+        DebugTools.Group("What it checks every frame");
+        DebugTools.Condition(ConditionFlag.NormalConditions);
+        DebugTools.Condition(ConditionFlag.Casting, false);
+        DebugTools.Check("Standing still", !IsMoving());
+        var inCombat = Svc.Condition[ConditionFlag.InCombat];
+        DebugTools.Check("Combat allows it", !inCombat || Config.UseInCombat, inCombat ? "in combat" : "out of combat");
+        DebugTools.Check("Party allows it", Svc.Party.Length <= 1 || Config.UseInParty, $"party of {Svc.Party.Length}");
+        DebugTools.Check("Not held back by the AFK timer", !(IsAFK() && Config.AfkCheck), $"timer at {AFKTimer.Elapsed.TotalSeconds:0}s");
+        var timeLeft = UIState.Instance()->Buddy.CompanionInfo.TimeLeft;
+        DebugTools.Check("Chocobo time at or below the limit", timeLeft <= Config.RemainingTimeLimit, $"{timeLeft:0}s left, limit {Config.RemainingTimeLimit}s");
+
+        DebugTools.Group("Gysahl Greens");
+        DebugTools.ItemCount(4868);
+        DebugTools.Action(ActionType.Item, 4868, 65535, "Summon with Gysahl Greens");
+    }
+
     public override void Disable() {
         Svc.Framework.Update -= RunFeature;
         base.Disable();

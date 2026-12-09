@@ -109,6 +109,16 @@ public unsafe class GCVendorDefault : Feature<GCVendorDefault.Configs> {
             SaveConfig(Config);
     };
 
+    public override void DrawDebug() {
+        DebugTools.Value("Rank tab", Tabs.ElementAtOrDefault(Config.DefaultRank) ?? $"(invalid: {Config.DefaultRank})");
+        DebugTools.Value("Category", Categories.ElementAtOrDefault(Config.DefaultTab) ?? $"(invalid: {Config.DefaultTab})");
+        var addon = DebugTools.Addon("GrandCompanyExchange");
+        if (DebugTools.Button("Apply them now", addon != null && addon->IsVisible)) {
+            SelectRank(addon, Config.DefaultRank);
+            SelectTab(addon, Config.DefaultTab);
+        }
+    }
+
     public override void Disable() {
         Svc.AddonLifecycle.UnregisterListener(AddonEvent.PostSetup, "GrandCompanyExchange", PostSetup);
         base.Disable();

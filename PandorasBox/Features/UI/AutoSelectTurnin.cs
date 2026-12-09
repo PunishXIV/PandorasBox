@@ -80,6 +80,22 @@ public unsafe class AutoSelectTurnin : Feature<AutoSelectTurnin.Configs> {
         }
     }
 
+    public override void DrawDebug() {
+        DebugTools.Value("Slots filled", SlotsFilled.Count == 0 ? "(none)" : string.Join(", ", SlotsFilled));
+        if (TryGetAddonByName<AddonRequest>("Request", out var addon)) {
+            DebugTools.Addon("Request");
+            DebugTools.Value("Slots to fill", addon->EntryCount);
+            DebugTools.Check("Hand Over enabled", addon->HandOverButton != null && addon->HandOverButton->IsEnabled);
+            if (DebugTools.Button("Run the hand-over step now", tooltip: Config.AutoConfirm ? null : "With Automatically Confirm off this only stops the queue."))
+                ConfirmOrAbort(addon);
+        }
+        else {
+            DebugTools.Addon("Request");
+        }
+        DebugTools.Addon("ContextIconMenu");
+        if (DebugTools.Button("Forget the filled slots", SlotsFilled.Count > 0)) SlotsFilled.Clear();
+    }
+
     public override void Disable() {
         Svc.Framework.Update -= RunFeature;
         SlotsFilled.Clear();

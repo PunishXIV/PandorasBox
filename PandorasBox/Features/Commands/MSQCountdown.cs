@@ -15,6 +15,32 @@ public unsafe class MSQCountdown : CommandFeature {
 
     public override string Command { get; set; } = "/pmsq";
 
+    private List<(string Expansion, int Total, int Completed)>? debugCounts;
+
+    public override void DrawDebug() {
+        DebugTools.Value("Starting city", PlayerState.Instance()->StartTown);
+        if (DebugTools.Button("Count main scenario quests per expansion")) {
+            var uim = UIState.Instance();
+            var quests = Svc.Data.GetExcelSheet<Quest>().Where(x => x.JournalGenre.Value.Icon == 61412 && !string.IsNullOrEmpty(x.Name.ToString())).ToList();
+            debugCounts = [];
+            foreach (var expansion in Svc.Data.GetExcelSheet<ExVersion>()) {
+                var total = 0;
+                var completed = 0;
+                foreach (var quest in quests.Where(q => q.Expansion.RowId == expansion.RowId)) {
+                    total++;
+                    if (uim->IsUnlockLinkUnlockedOrQuestCompleted(quest.RowId, quest.TodoParams.Max(x => x.ToDoCompleteSeq))) completed++;
+                }
+                debugCounts.Add((expansion.Name.ToString(), total, completed));
+            }
+        }
+        if (debugCounts == null) return;
+        DebugTools.Hint("Raw counts. For A Realm Reborn the command also takes off the other starting cities' quests.");
+        using var table = DebugTools.Table("###msq", debugCounts.Count, "Expansion", "Quests", "Completed", "Left");
+        if (!table) return;
+        foreach (var (expansion, total, completed) in debugCounts)
+            DebugTools.Row(expansion, total, completed, total - completed);
+    }
+
     protected override void OnCommand(List<string> args) {
         string debug = "";
         if (args.Count > 0) {

@@ -111,6 +111,21 @@ public unsafe class ReduceAll : Feature {
         return true;
     }
 
+    public override void DrawDebug() {
+        DebugTools.Value("Reducing", Reducing);
+        var addon = DebugTools.Addon("PurifyItemSelector");
+        if (addon != null) DebugTools.Value("Items in the list", GetItemCount(addon));
+        DebugTools.Addon("PurifyResult");
+        DebugTools.Condition(Dalamud.Game.ClientState.Conditions.ConditionFlag.Mounted, false);
+        DebugTools.Condition(Dalamud.Game.ClientState.Conditions.ConditionFlag.Occupied39, false);
+        DebugTools.Throttle("Generating");
+        if (DebugTools.Button("Stop and clear the Reducing flag", Reducing || TaskManager.IsBusy)) {
+            Reducing = false;
+            TaskManager.Abort();
+            YesAlready.Unlock();
+        }
+    }
+
     public override void Disable() {
         button?.Dispose();
         button = null;

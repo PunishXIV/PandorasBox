@@ -19,6 +19,14 @@ internal class AutoFollowFairy : Feature {
         Svc.Condition.ConditionChange += Condition_ConditionChange;
     }
 
+    public override void DrawDebug() {
+        DebugTools.Check("Pet out", Svc.Buddies.PetBuddy != null, Svc.Buddies.PetBuddy?.GameObject?.Name.TextValue);
+        DebugTools.Condition(ConditionFlag.InCombat, false);
+        DebugTools.Action(FFXIVClientStructs.FFXIV.Client.Game.ActionType.PetAction, 2);
+        if (DebugTools.Button("Simulate combat ending"))
+            Condition_ConditionChange(ConditionFlag.InCombat, false);
+    }
+
     public override void Disable() {
         base.Disable();
         Svc.Condition.ConditionChange -= Condition_ConditionChange;

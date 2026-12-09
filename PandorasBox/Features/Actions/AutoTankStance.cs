@@ -132,6 +132,19 @@ public unsafe class AutoTankStance : Feature<AutoTankStance.Configs> {
         return true;
     }
 
+    public override void DrawDebug() {
+        DebugTools.Check("On a tank", LocalPlayer?.GetRole() is CombatRole.Tank, $"job {LocalPlayer?.ClassJob.RowId}");
+        DebugTools.Check("Stance already on", HasStance());
+        DebugTools.Check("Party small enough", Svc.Party.Length <= Config.MaxParty, $"{Svc.Party.Length}, most allowed {Config.MaxParty}");
+        DebugTools.Check("Duty allows it", !Config.OnlyInDuty || IsInDuty(), $"duty {CurrentDutyId}");
+        DebugTools.Check("In a FATE", FateManager.Instance()->CurrentFate != null);
+        var others = Svc.Party.Where(x => x.EntityId != LocalPlayer?.GameObjectId && x.Statuses.Any(y => Stances.Contains(y.StatusId))).Select(x => x.Name.TextValue).ToList();
+        DebugTools.Value("Other tanks with a stance", others);
+        DebugTools.Value("Main tank being watched", MainTank == 0 ? "(none)" : Svc.Party.FirstOrDefault(x => x.EntityId == MainTank)?.Name.TextValue ?? $"{MainTank:X}");
+        if (DebugTools.Button("Queue the stance now"))
+            EnableStance();
+    }
+
     public override void Disable() {
         Svc.ClientState.ClassJobChanged -= OnClassChange;
         Svc.ClientState.LevelChanged -= OnLevelChange;

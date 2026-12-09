@@ -93,6 +93,32 @@ public unsafe class ActionTargeting : Feature<ActionTargeting.Configs> {
         return offsetFromOrigin.LengthSquared() <= radius * radius;
     }
 
+    public override void DrawDebug() {
+        DebugTools.Check("An enemy is in the cone", CanConeAoe());
+        DebugTools.Value("Would target", DebugTools.Describe(NearestConeTarget()));
+        DebugTools.Value("Current target", DebugTools.Describe(Svc.Targets.Target));
+        if (DebugTools.Button("Run the targeting now")) TargetEnemy();
+
+        var player = LocalPlayer;
+        if (player == null) return;
+        var range = Config.MaxDistance + 10f;
+        DebugTools.Group($"Enemies within {range:0}y");
+        var enemies = Svc.Objects.Where(o => o.ObjectKind == ObjectKind.BattleNpc
+            && o.Struct()->BattleNpcSubKind == FFXIVClientStructs.FFXIV.Client.Game.Object.BattleNpcSubKind.Combatant
+            && o.IsTargetable && GameObjectHelper.GetTargetDistance(o) <= range)
+            .OrderBy(GameObjectHelper.GetTargetDistance).ToList();
+        if (enemies.Count == 0) {
+            DebugTools.Hint("None.");
+            return;
+        }
+        using var table = DebugTools.Table("###enemies", enemies.Count, "Enemy", "Distance", "In the cone", "In range");
+        if (!table) return;
+        foreach (var o in enemies)
+            DebugTools.Row(o.Name.TextValue, $"{GameObjectHelper.GetTargetDistance(o):0.0}y",
+                PointInCone(o.Position - player.Position, player.Rotation, o.HitboxRadius / 2),
+                PointInCircle(o.Position - player.Position, Config.MaxDistance + o.HitboxRadius));
+    }
+
     public override void Disable() {
         Svc.Framework.Update -= RunFeature;
         base.Disable();

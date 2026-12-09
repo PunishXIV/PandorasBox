@@ -78,6 +78,23 @@ public unsafe class AutoDismountFate : Feature<AutoDismountFate.Configs> {
         return false;
     }
 
+    public override void DrawDebug() {
+        var manager = FateManager.Instance();
+        var fate = manager->CurrentFate;
+        DebugTools.Check("In a FATE", fate != null, fate != null ? $"{fate->Name} (#{fate->FateId}), levels {fate->Level} to {fate->MaxLevel}" : null);
+        DebugTools.Value("Synced to FATE", manager->SyncedFateId);
+        DebugTools.Value("FATE counted as joined", GetJoinedFateId());
+        DebugTools.Value("Last FATE seen", lastFateId);
+        DebugTools.Condition(ConditionFlag.Mounted);
+        DebugTools.Condition(ConditionFlag.InFlight, false);
+        DebugTools.Action(ActionType.GeneralAction, DismountAction);
+        if (DebugTools.Button("Run the dismount step now"))
+            TryDismount();
+        DebugTools.SameLine();
+        if (DebugTools.Button("Forget the last FATE", tooltip: "Being in that FATE then counts as entering it again."))
+            lastFateId = 0;
+    }
+
     public override void Disable() {
         Svc.Framework.Update -= RunFeature;
         lastFateId = 0;

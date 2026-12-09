@@ -124,6 +124,45 @@ public unsafe class AutoInteractDungeons : Feature<AutoInteractDungeons.Configs>
         }
     }
 
+    private bool IsExit(uint baseId) =>
+        Svc.Data.GetExcelSheet<EObj>().TryGetRow(baseId, out var row)
+        && (row.SgbPath.ValueNullable?.SgbPath.ToString().Contains("bgcommon/world/lvd/shared/for_vfx/sgvf_w_lvd_b0005.sgb") == true || Exits.Contains(row.RowId));
+
+    public override void DrawDebug() {
+        DebugTools.Check("In a duty", CurrentDutyId > 0, $"duty {CurrentDutyId}");
+        DebugTools.Condition(ConditionFlag.BetweenAreas, false);
+        DebugTools.Condition(ConditionFlag.CarryingItem, false);
+        DebugTools.Condition(ConditionFlag.CarryingObject, false);
+        DebugTools.Condition(ConditionFlag.OccupiedInQuestEvent, false);
+        DebugTools.Check("Combat allows it", !(Config.ExcludeCombat && Svc.Condition[ConditionFlag.InCombat]));
+        DebugTools.Check("Movement allows it", !(Config.OnlyStanding && IsMoving()));
+
+        DebugTools.Group("Objects within 10y");
+        var objects = DebugTools.Nearby(10, Dalamud.Game.ClientState.Objects.Enums.ObjectKind.EventObj);
+        if (objects.Count == 0) {
+            DebugTools.Hint("None.");
+            return;
+        }
+        using var table = DebugTools.Table("###objects", objects.Count, "Object", "Base id", "Distance", "Height", "Shown", "In view", "In reach", "Exit", "");
+        if (!table) return;
+        foreach (var o in objects) {
+            var obj = (GameObject*)o.Address;
+            var distance = GameObjectHelper.GetTargetDistance(o);
+            var height = GameObjectHelper.GetHeightDifference(o);
+            DebugTools.BeginRow();
+            DebugTools.Cell(o.Name.TextValue);
+            DebugTools.Cell(o.BaseId);
+            DebugTools.Cell($"{distance:0.0}y");
+            DebugTools.Cell($"{height:0.0}y");
+            DebugTools.Cell(obj->RenderFlags == 0);
+            DebugTools.Cell(TargetSystem.Instance()->IsObjectInViewRange(obj));
+            DebugTools.Cell(distance <= Config.MaxDistance && height <= Config.MaxHeight);
+            DebugTools.Cell(IsExit(o.BaseId));
+            DebugTools.Cell();
+            if (DebugTools.SmallButton("Interact", o.GameObjectId)) TryInteract(obj);
+        }
+    }
+
     public override void Disable() {
         Svc.Framework.Update -= RunFeature;
         Svc.Condition.ConditionChange -= TriggerCooldown;

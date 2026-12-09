@@ -11,6 +11,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
+using ECommons.ExcelServices;
+using FFXIVClientStructs.FFXIV.Client.UI;
+using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 
 namespace PandorasBox.Features.UI;
 
@@ -56,6 +59,56 @@ public unsafe class AutoVoteMvp : Feature<AutoVoteMvp.Configs> {
 
         Svc.Framework.Update += FrameworkUpdate;
         base.Enable();
+    }
+
+    private string? debugPick;
+
+    public override void DrawDebug() {
+        DebugTools.Check("Commendation functions found", vote != null && getCandidates != null, vote == null ? "looked up when the feature is enabled" : null);
+        if (getCandidates != null) {
+            var candidates = GetCandidates();
+            DebugTools.Value("Players you can still commend", candidates.Count);
+            if (candidates.Count > 0) {
+                using var table = DebugTools.Table("###candidates", candidates.Count, "Player", "Role", "Deaths", "Content id");
+                if (table) {
+                    foreach (var id in candidates) {
+                        var member = Svc.Party.FirstOrDefault(pm => pm.ContentId == id);
+                        var deaths = member != null && DeathTracker.TryGetValue(member.EntityId, out var d) ? d : 0;
+                        DebugTools.Row(member?.Name.TextValue ?? "(left the party)", member?.ClassJob.Value.Role, deaths, id);
+                    }
+                }
+            }
+            if (DebugTools.Button("Pick someone (no vote)", candidates.Count > 0))
+                debugPick = ChoosePlayer(candidates)?.Name.TextValue ?? "(nobody eligible)";
+            DebugTools.SameLine();
+            if (DebugTools.Button("Vote now", candidates.Count > 0 && vote != null))
+                TryVote();
+            if (debugPick != null) DebugTools.Value("Picked", debugPick);
+        }
+
+        DebugTools.Group("Deaths counted");
+        if (DeathTracker.Count == 0) DebugTools.Hint("None.");
+        foreach (var (entityId, deaths) in DeathTracker) {
+            var name = Svc.Party.FirstOrDefault(pm => pm.EntityId == entityId)?.Name.TextValue ?? $"{entityId:X}";
+            DebugTools.Value(name, $"{deaths}{(DeadPlayers.Contains(entityId) ? ", dead now" : "")}");
+        }
+        if (DebugTools.Button("Clear the death counts", DeathTracker.Count > 0)) {
+            DeathTracker.Clear();
+            DeadPlayers.Clear();
+        }
+
+        DebugTools.Group("Commendation list window");
+        var agent = (AgentContentsMvp*)UIModule.Instance()->GetAgentModule()->GetAgentByInternalId(AgentId.ContentsMvp);
+        if (agent == null || agent->Candidates == null) {
+            DebugTools.Hint("Not open.");
+            return;
+        }
+        using var list = DebugTools.Table("###agentCandidates", (int)agent->CandidateCount, "Name", "Job", "In party", "Selectable", "Content id");
+        if (!list) return;
+        for (var i = 0; i < agent->CandidateCount; i++) {
+            var c = agent->Candidates[i];
+            DebugTools.Row(c.Name.ToString(), (Job)c.ClassJobId, c.IsInParty, c.IsSelectable, c.ContentId);
+        }
     }
 
     public override void Disable() {

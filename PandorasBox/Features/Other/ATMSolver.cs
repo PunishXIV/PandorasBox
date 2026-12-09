@@ -68,6 +68,17 @@ internal class ATMSolver : Feature {
         }
     }
 
+    public override unsafe void DrawDebug() {
+        DebugTools.Addon("QTE");
+        DebugTools.Addon("QTE", 2);
+        DebugTools.Check("Chat log has focus (Escape is pressed first)", ChatLogIsFocused());
+        DebugTools.Value("Direct chat setting", Svc.GameConfig.UiControl.GetBool("DirectChat"));
+        DebugTools.Value("Turned off direct chat (will restore it)", hasDirectChat);
+        DebugTools.Value("Next key press in", $"{Math.Max(0, Throttler - Environment.TickCount64)}ms");
+        if (DebugTools.Button("Restore direct chat now", hasDirectChat))
+            EnableDirectChatIfNeeded();
+    }
+
     public override void Disable() {
         Svc.Framework.Update -= RunFeature;
         base.Disable();

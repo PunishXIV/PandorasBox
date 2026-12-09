@@ -40,6 +40,15 @@ internal class AutoSoulsow : Feature {
         }
     }
 
+    public override void DrawDebug() {
+        DebugTools.Check("On Reaper", Player.Job == Job.RPR, Player.Job.ToString());
+        DebugTools.Condition(ConditionFlag.InCombat, false);
+        DebugTools.Check("Outside a sanctuary", !InSanctuary);
+        DebugTools.Throttle("RPRSoulsow");
+        DebugTools.Action(ActionType.Action, 24387);
+        DebugTools.Action(ActionType.Action, 24388, label: "Harvest Moon (must not be ready, or Soulsow is already up)", usable: false);
+    }
+
     public override void Disable() {
         Svc.Framework.Update -= RunFeature;
         Events.OnJobChanged -= DelayStart;

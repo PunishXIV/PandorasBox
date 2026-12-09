@@ -77,6 +77,30 @@ public unsafe class AutoSyncFate : Feature<AutoSyncFate.Configs> {
         }
     }
 
+    public override void DrawDebug() {
+        var fate = FateManager.Instance()->CurrentFate;
+        DebugTools.Check("In a FATE", fate != null, fate != null ? $"{fate->Name} (#{fate->FateId}), max level {fate->MaxLevel}" : null);
+        DebugTools.Value("FATE it is tracking", FateID);
+        DebugTools.Value("Its max level", FateMaxLevel);
+        DebugTools.Check("Overlevelled", LocalPlayer?.Level > FateMaxLevel, $"level {LocalPlayer?.Level}");
+        if (Svc.Data.GetExcelSheet<TerritoryType>().TryGetRow(Svc.ClientState.TerritoryType, out var zone)) {
+            var excluded = zone.ExVersion.RowId switch {
+                0 => Config.ExcludeARR,
+                1 => Config.ExcludeHW,
+                2 => Config.ExcludeSB,
+                3 => Config.ExcludeShB,
+                4 => Config.ExcludeEW,
+                _ => false,
+            };
+            DebugTools.Check("Zone's expansion not left out", !excluded, zone.ExVersion.Value.Name.ToString());
+        }
+        DebugTools.Check("Combat allows it", !(Config.ExcludeCombat && Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.InCombat]));
+        DebugTools.Check("Not a crafter or gatherer", LocalPlayer?.ClassJob.Value.ClassJobCategory.RowId is not (32 or 33));
+        if (DebugTools.Button("Run the sync step now", FateID != 0)) SyncFate(FateID);
+        DebugTools.SameLine();
+        if (DebugTools.Button("Send /lsync")) Chat.SendMessage("/lsync");
+    }
+
     public override void Disable() {
         Svc.Framework.Update -= CheckFates;
         base.Disable();

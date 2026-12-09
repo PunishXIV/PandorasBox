@@ -263,6 +263,17 @@ public unsafe class PandoraGathering : Feature<PandoraGathering.Configs> {
         }
     }
 
+    public override void DrawDebug() {
+        DebugTools.Check("In the Diadem", InDiadem);
+        DebugTools.Value("Node integrity", $"{CurrentIntegrity}/{MaxIntegrity}");
+        DebugTools.Value("Last gathered slot", lastGatheredIndex);
+        DebugTools.Value("Last gathered item", lastGatheredItem == 0 ? "(none)" : DebugTools.ItemName(lastGatheredItem));
+        DebugTools.Value("Hidden items revealed", HiddenRevealed);
+        DebugTools.Value("Quick gather switched on", Config.Gathering);
+        DebugTools.Value("Panel checkboxes attached", panelCheckboxes.Count);
+        DebugTools.Addon("Gathering");
+    }
+
     public override void Disable() {
         panelController?.Dispose();
         panelController = null;

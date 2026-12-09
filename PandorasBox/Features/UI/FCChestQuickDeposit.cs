@@ -396,6 +396,36 @@ internal unsafe class FCChestQuickDeposit : Feature<FCChestQuickDeposit.Configs>
         return null;
     }
 
+    private string debugItem = string.Empty;
+
+    public override void DrawDebug() {
+        var open = GenericHelpers.TryGetAddonByName<AtkUnitBase>("FreeCompanyChest", out var addon) && addon->IsVisible;
+        DebugTools.Addon("FreeCompanyChest");
+        InventoryType? page = null;
+        if (open) {
+            page = GetCurrentFCPage(addon);
+            DebugTools.Value("Page shown", page);
+            if (addon->UldManager.NodeListCount > 7)
+                DebugTools.Check("On an item tab (not crystals or gil)", !addon->UldManager.NodeList[4]->IsVisible() && !addon->UldManager.NodeList[7]->IsVisible());
+        }
+        DebugTools.Check("Ctrl shortcut held", ShortcutPressed, Config.UseShortcut ? null : "the shortcut option is off");
+        DebugTools.Value("Amount waiting for the number prompt", pendingCrystalAmount is { } amount ? $"{amount}, set {pendingCrystalTime:HH:mm:ss}" : "(none)");
+        DebugTools.Addon("InputNumeric");
+
+        DebugTools.Group("Find an item");
+        DebugTools.Input("Item id", ref debugItem, 16);
+        if (!uint.TryParse(debugItem, out var id) || id == 0) return;
+        DebugTools.Value("Item", DebugTools.ItemName(id));
+        DebugTools.Value("Crystal", IsCrystal(id));
+        DebugTools.ItemCount(id, "Carried");
+        if (page is { } shown) {
+            var slot = FindChestSlot(shown, id, false, out var quantity);
+            DebugTools.Value("On this chest page (NQ)", slot < 0 ? "not there" : $"slot {slot}, {quantity}");
+            slot = FindChestSlot(shown, id, true, out quantity);
+            DebugTools.Value("On this chest page (HQ)", slot < 0 ? "not there" : $"slot {slot}, {quantity}");
+        }
+    }
+
     public override void Disable() {
         Svc.ContextMenu.OnMenuOpened -= AddInventoryItem;
         Svc.AddonLifecycle.UnregisterListener(AddonEvent.PostSetup, "InputNumeric", OnInputNumeric);

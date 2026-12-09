@@ -569,6 +569,50 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
         _ => "Normal and high quality",
     };
 
+    public override void DrawDebug() {
+        DebugTools.Value("Desynthing", Desynthing);
+        DebugTools.Value("Slots that failed this run", failedSlots.Count);
+        DebugTools.Value("Last attempt", lastAttempt is { } a ? $"{DebugTools.ItemName(a.ItemId)} x{a.Quantity} in {a.Inventory} slot {a.Slot}" : "(none)");
+        DebugTools.Value("Blocked items", Config.BlockedItems.Count == 0 ? "(none)" : string.Join(", ", Config.BlockedItems.Select(ItemName)));
+        DebugTools.Value("Gearset pieces cached", gearsetItemIds.Count);
+        DebugTools.Value("List rows marked", rowMarkers.Count);
+        DebugTools.Condition(ConditionFlag.Mounted, false);
+
+        if (DebugTools.Button("Forget failed slots", failedSlots.Count > 0)) {
+            failedSlots.Clear();
+            lastAttempt = null;
+        }
+        DebugTools.SameLine();
+        if (DebugTools.Button("Rebuild the gearset list")) gearsetItemsBuiltAt = -1;
+        DebugTools.SameLine();
+        if (DebugTools.Button("Stop", Desynthing || TaskManager.IsBusy)) {
+            TaskManager.Abort();
+            StopDesynth();
+        }
+
+        DebugTools.Addon("SalvageDialog");
+        DebugTools.Addon("SalvageResult");
+        DebugTools.Addon(SelectorAddon);
+        if (!TryGetAddonByName<AddonSalvageItemSelector>(SelectorAddon, out var addon)) return;
+        DebugTools.Value("Next item", TryFindNextItem(addon, out var nextInventory, out var nextSlot) ? $"{nextInventory} slot {nextSlot}" : "(nothing left)");
+
+        DebugTools.Group("The window's list");
+        using var table = DebugTools.Table("###salvage", (int)addon->ItemCount, "Item", "Where", "Slot", "Will it desynth");
+        if (!table) return;
+        for (var i = 0; i < addon->ItemCount; i++) {
+            var entry = addon->Items[i];
+            var item = GetSlot(entry.Inventory, entry.Slot);
+            string verdict;
+            if (item == null || item->ItemId == 0) verdict = "No: slot is empty";
+            else if (failedSlots.Contains((entry.Inventory, entry.Slot))) verdict = "No: failed this run";
+            else if (Config.BlockedItems.Contains(item->ItemId)) verdict = "No: blocked";
+            else if (Config.SkipGearsetItems && IsInGearset(item)) verdict = "No: in a gearset";
+            else if (!ShouldDesynth(item)) verdict = "No: quality filter";
+            else verdict = "Yes";
+            DebugTools.Row(item != null && item->ItemId != 0 ? ItemName(item->ItemId) : "(empty)", entry.Inventory, entry.Slot, verdict);
+        }
+    }
+
     public override void Disable() {
         Svc.PluginInterface.UiBuilder.Draw -= DrawBlockWindow;
         contextMenu?.Dispose();

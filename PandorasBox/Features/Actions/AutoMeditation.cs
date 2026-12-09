@@ -39,12 +39,24 @@ internal class AutoMeditation : Feature {
         if (Svc.Condition[ConditionFlag.InCombat]) return;
         if (InSanctuary) return;
 
-        if (!Svc.Condition[ConditionFlag.InCombat] && EzThrottler.Throttle("PCTMotifs", 1500)) {
+        if (!Svc.Condition[ConditionFlag.InCombat] && EzThrottler.Throttle("MNKMed", 1500)) {
             if (GetActionStatus(ActionType.Action, 36942) == 0)
                 UseAction(ActionType.Action, 36942);
             if (GetActionStatus(ActionType.Action, 36940) == 0)
                 UseAction(ActionType.Action, 36940);
         }
+    }
+
+    public override void DrawDebug() {
+        var monk = Player.Job is Job.MNK or Job.PGL;
+        DebugTools.Check("On Monk or Pugilist", monk, Player.Job.ToString());
+        if (monk) DebugTools.Value("Chakra", Svc.Gauges.Get<MNKGauge>().Chakra);
+        DebugTools.Condition(ConditionFlag.InCombat, false);
+        DebugTools.Check("Outside a sanctuary", !InSanctuary);
+        DebugTools.Throttle("MNKMed");
+        DebugTools.Hint("Uses the actions every 1.5s on \"MNKMed\"; a job change pushes that back 3s.");
+        DebugTools.Action(ActionType.Action, 36942);
+        DebugTools.Action(ActionType.Action, 36940);
     }
 
     public override void Disable() {

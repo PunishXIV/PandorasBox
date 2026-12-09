@@ -16,6 +16,35 @@ internal class UseItem : CommandFeature {
 
     public override List<string> Parameters => ["itemName"];
 
+    private string debugQuery = string.Empty;
+    private (string Query, uint ItemId, uint KeyItemId) debugMatch = ("", 0, 0);
+
+    public override unsafe void DrawDebug() {
+        DebugTools.Input("Name or id", ref debugQuery);
+        if (debugQuery.Length == 0) return;
+        if (debugMatch.Query != debugQuery) {
+            var name = debugQuery.Replace("\"", "").ToLower().Trim();
+            uint itemId, keyItemId;
+            if (uint.TryParse(debugQuery.Split(' ')[0].Trim(), out var id)) {
+                itemId = Svc.Data.GetExcelSheet<Item>().TryGetRow(id, out var item) && !item.Name.IsEmpty ? id : 0;
+                keyItemId = Svc.Data.GetExcelSheet<EventItem>().TryGetRow(id, out var key) && !key.Name.IsEmpty ? id : 0;
+            }
+            else {
+                itemId = Svc.Data.GetExcelSheet<Item>().FirstOrDefault(x => x.Name.ToString().Contains(name, StringComparison.CurrentCultureIgnoreCase)).RowId;
+                keyItemId = Svc.Data.GetExcelSheet<EventItem>().FirstOrDefault(x => x.Name.ToString().Contains(name, StringComparison.CurrentCultureIgnoreCase)).RowId;
+            }
+            debugMatch = (debugQuery, itemId, keyItemId);
+        }
+        if (debugQuery.Trim().Equals("aether compass", StringComparison.OrdinalIgnoreCase))
+            DebugTools.Hint("Special case: uses the Aether Compass action instead of an item.");
+        if (DebugTools.Check("Item found", debugMatch.ItemId != 0, debugMatch.ItemId != 0 ? $"{DebugTools.ItemName(debugMatch.ItemId)} ({debugMatch.ItemId})" : null))
+            DebugTools.ItemCount(debugMatch.ItemId, "Carried");
+        var keyName = debugMatch.KeyItemId != 0 && Svc.Data.GetExcelSheet<EventItem>().TryGetRow(debugMatch.KeyItemId, out var keyItem) ? keyItem.Name.ToString() : null;
+        DebugTools.Check("Key item found", debugMatch.KeyItemId != 0, keyName != null ? $"{keyName} ({debugMatch.KeyItemId}), used only if no item matches" : null);
+        if (DebugTools.Button("Use it", debugMatch.ItemId != 0 || debugMatch.KeyItemId != 0))
+            OnCommand([.. debugQuery.Split(' ')]);
+    }
+
     protected override unsafe void OnCommand(List<string> args) {
         if (args == null || args.Count == 0) {
             DuoLog.Error("No item name or ID provided.");

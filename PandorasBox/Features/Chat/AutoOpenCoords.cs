@@ -12,6 +12,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using static ECommons.ExcelServices.TerritoryIntendedUseEnum;
+using Dalamud.Game.ClientState.Conditions;
 
 namespace PandorasBox.Features.ChatFeature;
 
@@ -138,6 +139,37 @@ internal class AutoOpenCoords : Feature<AutoOpenCoords.Configs> {
     public override void Enable() {
         Svc.Chat.ChatMessage += OnChatMessage;
         base.Enable();
+    }
+
+    private int debugTerritory;
+    private float debugX = 20f, debugY = 20f;
+
+    public override void DrawDebug() {
+        var use = Player.TerritoryIntendedUseEnum;
+        DebugTools.Check("This zone allows placing flags", use is City_Area or Open_World or Inn or Starting_Area or Housing_Instances or Residential_Area or Chocobo_Square or Gold_Saucer or Diadem or Barracks, use.ToString());
+        DebugTools.Check("Combat allows it", !(Config.DisableInCombat && Svc.Condition[ConditionFlag.InCombat]));
+
+        DebugTools.Group("Flags placed recently (the same flag again within 30s is ignored)");
+        if (MapLinkMessageList.Count == 0) DebugTools.Hint("None.");
+        else {
+            using var table = DebugTools.Table("###links", MapLinkMessageList.Count, "When", "From", "Channel", "Place", "X", "Y");
+            if (table)
+                foreach (var m in MapLinkMessageList)
+                    DebugTools.Row(m.RecordTime, m.Sender, m.ChatType, m.PlaceName, m.X, m.Y);
+        }
+        if (DebugTools.Button("Forget them", MapLinkMessageList.Count > 0)) MapLinkMessageList.Clear();
+
+        DebugTools.Group("Place a test flag");
+        if (debugTerritory == 0) debugTerritory = (int)Svc.ClientState.TerritoryType;
+        DebugTools.InputInt("Territory", ref debugTerritory);
+        var place = Svc.Data.GetExcelSheet<TerritoryType>().TryGetRow((uint)debugTerritory, out var territory) ? territory.PlaceName.ValueNullable?.Name.ExtractText() ?? "" : "";
+        DebugTools.Value("Zone", place.Length > 0 ? place : "(unknown territory)");
+        DebugTools.InputFloat("X", ref debugX);
+        DebugTools.InputFloat("Y", ref debugY);
+        if (DebugTools.Button("Place it, as a chat link would", place.Length > 0)) {
+            var placed = PlaceMapMarker(new MapLinkMessage(XivChatType.Debug, "Debug", "Debug", debugX, debugY, 100, (uint)debugTerritory, place, DateTime.Now));
+            Svc.Log.Debug($"[{Name}] Test flag {(placed ? "placed" : "skipped by the checks above")}");
+        }
     }
 
     public override void Disable() {

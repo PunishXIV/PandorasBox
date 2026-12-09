@@ -106,6 +106,24 @@ public unsafe class AutoPeloton : Feature<AutoPeloton.Configs> {
         }
     }
 
+    public override void DrawDebug() {
+        DebugTools.Check("Keeping Peloton up now (what Auto-Sprint asks)", IsHandling());
+        DebugTools.Check("Walking allowed", !IsRpWalking() || Config.RPWalk, IsRpWalking() ? "walking" : "running");
+        DebugTools.Condition(ConditionFlag.InCombat, false);
+        DebugTools.Check("Duty allows it", !Config.OnlyInDuty || CurrentDutyId != 0, $"duty {CurrentDutyId}");
+        var housing = new Regex("/hou/|/ind/").IsMatch(Svc.Data.GetExcelSheet<TerritoryType>().GetRow(Svc.ClientState.TerritoryType).Bg.ToString());
+        DebugTools.Check("Zone allows it", !(Config.ExcludeHousing && housing), housing ? "housing" : "not housing");
+        var countdown = AgentCountDownSettingDialog.Instance()->TimeRemaining;
+        DebugTools.Check("No countdown holding it back", !(Config.AbortCooldown && countdown > 0), countdown > 0 ? $"{countdown:0.0}s on the countdown" : "no countdown");
+        DebugTools.Check("Moving", IsMoving());
+        DebugTools.Status(1199);
+        DebugTools.Status(50);
+        DebugTools.Action(ActionType.Action, 7557);
+        DebugTools.Throttle("Pelotoning");
+        if (DebugTools.Button("Run the use step now", tooltip: "Uses Peloton if the step's own checks pass, so keep moving."))
+            UsePeloton();
+    }
+
     public override void Disable() {
         Svc.Framework.Update -= RunFeature;
         if (active == this) active = null;

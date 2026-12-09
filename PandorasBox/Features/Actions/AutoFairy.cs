@@ -86,6 +86,27 @@ public unsafe class AutoFairy : Feature<AutoFairy.Configs> {
         }
         return true;
     }
+    public override void DrawDebug() {
+        var job = LocalPlayer?.ClassJob.RowId;
+        var petJob = job is 26 or 27 or 28;
+        DebugTools.Check("On Arcanist, Scholar or Summoner", petJob, $"job {job}");
+        DebugTools.Check("Pet already out", Svc.Buddies.PetBuddy != null, Svc.Buddies.PetBuddy?.GameObject?.Name.TextValue);
+        DebugTools.Value("Duty", CurrentDutyId);
+        DebugTools.Action(ActionType.Action, 25798);
+        DebugTools.Action(ActionType.Action, 17215);
+        DebugTools.Action(ActionType.Action, 7, label: "Auto-attack ready (the duty and respawn triggers wait for this)", usable: false);
+
+        DebugTools.Group("Run it by hand");
+        if (DebugTools.Button("Summon now", petJob))
+            TrySummon(job);
+        DebugTools.SameLine();
+        if (DebugTools.Button("Simulate a job change", tooltip: "Does nothing while \"Trigger on Job Change\" is off."))
+            RunFeature(job);
+        DebugTools.SameLine();
+        if (DebugTools.Button("Simulate a duty start", tooltip: "Does nothing outside a duty or while \"Trigger at Duty Start\" is off."))
+            CheckForDuty(Svc.ClientState.TerritoryType);
+    }
+
     public override void Disable() {
         Events.OnJobChanged -= RunFeature;
         Svc.Condition.ConditionChange -= CheckIfRespawned;

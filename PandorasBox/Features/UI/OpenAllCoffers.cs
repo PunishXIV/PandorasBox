@@ -7,6 +7,7 @@ using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using Lumina.Excel.Sheets;
 using PandorasBox.FeaturesSetup;
 using PandorasBox.Helpers;
+using System.Collections.Generic;
 
 namespace PandorasBox.Features.UI;
 
@@ -32,19 +33,20 @@ public class OpenAllCoffers : Feature {
             args.AddMenuItem(item);
     }
 
-    private MenuItem? CheckInventoryItem(uint ItemId) {
-        if (Svc.Data.GetExcelSheet<Item>().FindFirst(x => x.RowId == ItemId, out var sheetItem)) {
-            if (sheetItem.StackSize <= 1) return null;
-            if (sheetItem.ItemAction.RowId is 388 or 367 or 2462) {
-                var menuItem = new MenuItem {
-                    Name = OpenString
-                };
-                menuItem.OnClicked += _ => TaskManager.Enqueue(() => OpenItem(ItemId));
-                return menuItem;
-            }
-        }
+    // Stacking items that are opened from the inventory, such as coffers.
+    private static bool CanOpenAll(uint itemId) =>
+        Svc.Data.GetExcelSheet<Item>().TryGetRow(itemId, out var sheetItem)
+        && sheetItem.StackSize > 1
+        && sheetItem.ItemAction.RowId is 388 or 367 or 2462;
 
-        return null;
+    private MenuItem? CheckInventoryItem(uint ItemId) {
+        if (!CanOpenAll(ItemId)) return null;
+
+        var menuItem = new MenuItem {
+            Name = OpenString
+        };
+        menuItem.OnClicked += _ => TaskManager.Enqueue(() => OpenItem(ItemId));
+        return menuItem;
     }
 
     private unsafe bool? OpenItem(uint ItemId) {
@@ -70,6 +72,35 @@ public class OpenAllCoffers : Feature {
         AgentInventoryContext.Instance()->UseItem(ItemId);
 
         return true;
+    }
+
+    public override unsafe void DrawDebug() {
+        DebugTools.Value("Free inventory slots", GetInventoryFreeSlotCount());
+        DebugTools.Check("Standing still", !IsMoving());
+
+        var im = InventoryManager.Instance();
+        var openable = new SortedSet<uint>();
+        foreach (var type in new[] { InventoryType.Inventory1, InventoryType.Inventory2, InventoryType.Inventory3, InventoryType.Inventory4 }) {
+            var container = im->GetInventoryContainer(type);
+            for (var i = 0; i < container->Size; i++) {
+                var id = container->GetInventorySlot(i)->ItemId;
+                if (id != 0 && CanOpenAll(id)) openable.Add(id);
+            }
+        }
+        DebugTools.Group("Items that get the Open All option");
+        if (openable.Count == 0) {
+            DebugTools.Hint("None in your inventory.");
+            return;
+        }
+        using var table = DebugTools.Table("###openable", openable.Count, "Item", "Carried", "");
+        if (!table) return;
+        foreach (var id in openable) {
+            DebugTools.BeginRow();
+            DebugTools.Cell(DebugTools.ItemName(id));
+            DebugTools.Cell(im->GetInventoryItemCount(id));
+            DebugTools.Cell();
+            if (DebugTools.SmallButton("Open all", id)) TaskManager.Enqueue(() => OpenItem(id));
+        }
     }
 
     public override void Disable() {

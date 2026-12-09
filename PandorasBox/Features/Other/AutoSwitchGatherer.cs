@@ -82,6 +82,32 @@ public unsafe class AutoSwitchGatherer : Feature<AutoSwitchGatherer.Configs> {
         return null;
     }
 
+    public override void DrawDebug() {
+        var nodes = DebugTools.Nearby(10, Dalamud.Game.ClientState.Objects.Enums.ObjectKind.GatheringPoint);
+        DebugTools.Value("Gathering points within 10y", nodes.Count);
+        if (nodes.Count > 0) {
+            var nearest = nodes[0];
+            DebugTools.Value("Nearest", DebugTools.Describe(nearest));
+            DebugTools.Check("Targetable", ((FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject*)nearest.Address)->GetIsTargetable());
+            if (Svc.Data.GetExcelSheet<GatheringPoint>().TryGetRow(nearest.BaseId, out var point)) {
+                var type = point.GatheringPointBase.Value.GatheringType.Value.RowId;
+                DebugTools.Value("Gathering type", type);
+                DebugTools.Value("Needs", type switch { 0 or 1 => "Miner", 2 or 3 => "Botanist", 4 or 5 => "Fisher", _ => "(not handled)" });
+            }
+        }
+        DebugTools.Status(217);
+        DebugTools.Status(225);
+        DebugTools.Check("Both searches active (needed for Miner and Botanist nodes)", LocalPlayer?.StatusList.Count(x => x.StatusId is 217 or 225) == 2);
+
+        DebugTools.Group("Gearsets it would switch to");
+        foreach (var (job, name) in new[] { (16u, "Miner"), (17u, "Botanist"), (18u, "Fisher") }) {
+            var gearset = GetGearsetForClassJob(job);
+            DebugTools.Check(name, gearset != null, gearset != null ? $"gearset {gearset + 1}" : "no gearset");
+            DebugTools.SameLine();
+            if (DebugTools.SmallButton("Switch", job)) SwitchJobGearset(job);
+        }
+    }
+
     public override void Disable() {
         Svc.Framework.Update -= RunFeature;
         base.Disable();

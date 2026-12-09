@@ -2,6 +2,7 @@ using ECommons.DalamudServices;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using PandorasBox.FeaturesSetup;
 using System.Linq;
+using Dalamud.Game.ClientState.Conditions;
 
 namespace PandorasBox.Features.Actions;
 
@@ -40,6 +41,16 @@ public unsafe class AutoCollect : Feature<AutoCollect.Configs> {
     public override void Enable() {
         Events.OnJobChanged += ActivateBuff;
         base.Enable();
+    }
+
+    public override void DrawDebug() {
+        DebugTools.Check("On Fisher", LocalPlayer?.ClassJob.RowId == 18, $"job {LocalPlayer?.ClassJob.RowId}");
+        DebugTools.Status(805);
+        DebugTools.Condition(ConditionFlag.Gathering, false);
+        DebugTools.Condition(ConditionFlag.BetweenAreas, false);
+        DebugTools.Action(ActionType.Action, 4101);
+        if (DebugTools.Button("Run the job-change handler now"))
+            ActivateBuff(LocalPlayer?.ClassJob.RowId);
     }
 
     public override void Disable() {

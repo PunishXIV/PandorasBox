@@ -40,6 +40,15 @@ public unsafe class AutoRecommended : Feature<AutoRecommended.Configs> {
         }
     }
 
+    public override void DrawDebug() {
+        DebugTools.Value("Job", LocalPlayer?.ClassJob.RowId);
+        DebugTools.Value("Current gearset", RaptureGearsetModule.Instance()->CurrentGearsetIndex + 1);
+        DebugTools.Condition(Dalamud.Game.ClientState.Conditions.ConditionFlag.InCombat, false);
+        DebugTools.Condition(Dalamud.Game.ClientState.Conditions.ConditionFlag.BetweenAreas, false);
+        if (DebugTools.Button("Equip recommended gear now", LocalPlayer != null, Config.UpdateGearset ? "Also updates the current gearset." : null))
+            AutoEquip(LocalPlayer?.ClassJob.RowId);
+    }
+
     public override void Disable() {
         Events.OnJobChanged -= AutoEquip;
         base.Disable();

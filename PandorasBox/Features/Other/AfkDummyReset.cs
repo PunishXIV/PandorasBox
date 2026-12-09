@@ -4,6 +4,7 @@ using ECommons.DalamudServices;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using PandorasBox.FeaturesSetup;
 using System;
+using System.Linq;
 
 namespace PandorasBox.Features.Other;
 
@@ -41,6 +42,20 @@ internal class AfkDummyReset : Feature<AfkDummyReset.Configs> {
             }
         }
         return base.UseActionDetour(actionManager, actionType, actionId, targetId, extraParam, mode, comboRouteId, outOptAreaTargeted);
+    }
+
+    public override void DrawDebug() {
+        DebugTools.Value("Resets after", $"{Config.InactivityTimer}s plus the action's cast time");
+        DebugTools.Value("Striking dummies within 50y", DebugTools.Nearby(50).Count(x => x is Dalamud.Game.ClientState.Objects.Types.IBattleChara { NameId: 541 }));
+        DebugTools.Check("A reset is pending", TaskManager.IsBusy);
+        if (DebugTools.Button("Simulate using an action", tooltip: "Starts the countdown as an action with no cast time would.")) {
+            TaskManager.Abort();
+            TaskManager.EnqueueDelay(Config.InactivityTimer * 1000);
+            TaskManager.Enqueue(() => { Chat.SendMessage("/presetenmity"); });
+        }
+        DebugTools.SameLine();
+        if (DebugTools.Button("Reset now"))
+            Chat.SendMessage("/presetenmity");
     }
 
     public override void Disable() {

@@ -9,6 +9,7 @@ using Dalamud.Bindings.ImGui;
 using PandorasBox.FeaturesSetup;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace PandorasBox.Features.Other;
 
@@ -111,6 +112,17 @@ internal class TurboController : Feature<TurboController.Configs> {
         ImGui.Columns(1);
 
     };
+
+    public override unsafe void DrawDebug() {
+        var inCombat = Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.InCombat];
+        DebugTools.Check("Combat allows it", !Config.CombatOnly || inCombat, inCombat ? "in combat" : "out of combat");
+        var cross = IsCrossHotbarActive();
+        DebugTools.Check("Cross hotbar allows it", !Config.CrossHotbarOnly || cross, cross ? "a set is selected" : "no set selected");
+        var held = GamePad.ControllerButtons.Where(b => b.Key != GamepadButtons.None && GamePad.IsButtonHeld(b.Key)).Select(b => b.Value).ToList();
+        DebugTools.Value("Buttons held", held.Count == 0 ? "(none)" : string.Join(", ", held));
+        DebugTools.Value("Left alone", Config.ExcludedButtons.Count == 0 ? "(none)" : string.Join(", ", Config.ExcludedButtons));
+        DebugTools.Value("Next pulse in", $"{Math.Max(0, ThrottleTime - Environment.TickCount64)}ms");
+    }
 
     public override void Disable() {
         gamepadPoll?.Disable();

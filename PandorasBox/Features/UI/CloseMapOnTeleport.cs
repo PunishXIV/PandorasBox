@@ -56,6 +56,18 @@ public unsafe class CloseMapOnTeleport : Feature<CloseMapOnTeleport.Configs> {
             agent->Hide();
     }
 
+    public override void DrawDebug() {
+        DebugTools.Check("Casting Teleport", IsCastingTeleport());
+        DebugTools.Value("Was casting it last frame", wasCastingTeleport);
+        var agent = AgentMap.Instance();
+        DebugTools.Check("Map open", agent != null && agent->IsAgentActive());
+        if (DebugTools.Button("Run the close step now", tooltip: "Leaves the map alone unless you are teleporting."))
+            CloseMap();
+        DebugTools.SameLine();
+        if (DebugTools.Button("Close the map", agent != null && agent->IsAgentActive()))
+            agent->Hide();
+    }
+
     public override void Disable() {
         Svc.Framework.Update -= RunFeature;
         wasCastingTeleport = false;

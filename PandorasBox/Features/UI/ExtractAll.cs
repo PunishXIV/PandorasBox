@@ -8,6 +8,7 @@ using PandorasBox.Helpers;
 using PandorasBox.UI;
 using System;
 using static ECommons.GenericHelpers;
+using System.Collections.Generic;
 
 namespace PandorasBox.Features.UI;
 
@@ -335,6 +336,32 @@ public unsafe class ExtractAll : Feature {
 
         return true;
     }
+    public override void DrawDebug() {
+        DebugTools.Value("Extracting", Extracting);
+        DebugTools.Addon("Materialize");
+        DebugTools.Addon("MaterializeDialog");
+        DebugTools.Check("Some gear is fully spiritbonded", HasSpiritbondedItems());
+        if (DebugTools.Button("Abort", Extracting || TaskManager.IsBusy)) Abort();
+
+        var im = InventoryManager.Instance();
+        var ready = new List<(string Name, InventoryType Where)>();
+        foreach (var type in ExtractableInventories) {
+            var container = im->GetInventoryContainer(type);
+            if (container == null) continue;
+            for (var i = 0; i < container->Size; i++) {
+                var item = container->GetInventorySlot(i);
+                if (item != null && item->ItemId != 0 && item->SpiritbondOrCollectability == FullSpiritbond)
+                    ready.Add((DebugTools.ItemName(item->ItemId), type));
+            }
+        }
+        if (ready.Count == 0) return;
+        DebugTools.Group("Ready to extract");
+        using var table = DebugTools.Table("###ready", ready.Count, "Item", "Where");
+        if (!table) return;
+        foreach (var (name, where) in ready)
+            DebugTools.Row(name, where);
+    }
+
     public override void Disable() {
         button?.Dispose();
         button = null;

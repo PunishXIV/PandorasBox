@@ -114,6 +114,20 @@ public unsafe class TradeAllCollectibles : Feature {
         TaskManager.Enqueue(() => { Trading = false; TaskManager.Abort(); });
     }
 
+    public override void DrawDebug() {
+        DebugTools.Value("Trading", Trading);
+        var addon = DebugTools.Addon("CollectablesShop");
+        if (addon != null) DebugTools.Value("Collectables in the hand-in list", GetTradeCount(addon));
+        DebugTools.Addon("SelectYesno");
+        if (DebugTools.Button("Stop and clear the Trading flag", Trading || TaskManager.IsBusy)) {
+            Trading = false;
+            TaskManager.Abort();
+        }
+        DebugTools.SameLine();
+        if (DebugTools.Button("Move the cursor to Trade All", addon != null && button != null))
+            button!.Focus();
+    }
+
     public override void Disable() {
         Svc.AddonLifecycle.UnregisterListener(AddonEvent.PostReceiveEvent, ShopAddon, OnShopEvent);
         button?.Dispose();

@@ -183,6 +183,36 @@ public unsafe partial class CoordsToMapLink : Feature {
         base.Enable();
     }
 
+    private string debugText = string.Empty;
+
+    public override void DrawDebug() {
+        DebugTools.Value("Map names known", maps.Count);
+        DebugTools.Value("Links remembered", historyCoordinates.Count);
+        if (DebugTools.Button("Forget remembered links", historyCoordinates.Count > 0)) historyCoordinates.Clear();
+
+        DebugTools.Group("Test the map link reader");
+        DebugTools.Hint("Paste the text of a copied map link (it starts with the map link symbol) to see how it is read.");
+        DebugTools.Input("Text", ref debugText, 512);
+        if (debugText.Length > 0) {
+            var match = mapLinkPattern.Match(debugText);
+            if (DebugTools.Check("Recognised as a map link", match.Success)) {
+                var mapName = match.Groups["map"].Value;
+                if (unmaskedMapNames.TryGetValue(mapName, out var unmasked)) mapName = unmasked;
+                DebugTools.Value("Map", mapName);
+                DebugTools.Value("Instance", match.Groups["instance"].Value.Length > 0 ? match.Groups["instance"].Value[0] - 0xe0b0 : "(none)");
+                DebugTools.Value("Coordinates", $"{match.Groups["x"].Value}, {match.Groups["y"].Value}");
+                DebugTools.Check("Map name known", maps.TryGetValue(mapName, out var info), maps.ContainsKey(mapName) ? $"territory {info.Item1}, map {info.Item2}" : null);
+            }
+        }
+
+        if (historyCoordinates.Count == 0) return;
+        DebugTools.Group("Remembered links");
+        using var table = DebugTools.Table("###history", historyCoordinates.Count, "Text", "Territory", "Map", "Raw X", "Raw Y");
+        if (!table) return;
+        foreach (var (key, (territory, map, x, y)) in historyCoordinates)
+            DebugTools.Row(key, territory, map, x, y);
+    }
+
     public override void Disable() {
         parseMessageHook?.Disable();
         Svc.Chat.ChatMessage -= HandleChatMessage;

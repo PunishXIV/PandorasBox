@@ -7,10 +7,7 @@ using Dalamud.Interface.Windowing;
 using Dalamud.Utility;
 using ECommons;
 using ECommons.DalamudServices;
-using ECommons.ExcelServices;
 using ECommons.ImGuiMethods;
-using FFXIVClientStructs.FFXIV.Client.UI;
-using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using PandorasBox.Helpers;
 using PandorasBox.Features;
 using PandorasBox.Features.ChatFeature;
@@ -422,7 +419,8 @@ internal class MainWindow : Window {
                     if (hasFeatures)
                         DrawTopBar(showEnabledChip: OpenWindow != OpenWindow.Commands);
 
-                    var searching = searchString.Length > 0 && OpenWindow != OpenWindow.Commands;
+                    // About and Debug have no search box, so a search left over from another page doesn't apply to them
+                    var searching = hasFeatures && searchString.Length > 0 && OpenWindow != OpenWindow.Commands;
                     if (searching) {
                         DrawFeatures(Filter(P.Features.Where(x => x.FeatureType != FeatureType.Commands && Matches(x))));
                     }
@@ -460,8 +458,7 @@ internal class MainWindow : Window {
                                 }
                                 break;
                             case OpenWindow.Debug:
-                                Widgets.PageHeader(IconFor(OpenWindow.Debug), "Debug");
-                                DebugTabDraw();
+                                DebugTab.Draw();
                                 break;
                         }
                     }
@@ -478,31 +475,6 @@ internal class MainWindow : Window {
 
         Widgets.ClearSearchFocusRequest();
         CommandPalette.Draw(this, ImGui.GetWindowPos(), ImGui.GetWindowSize());
-    }
-
-    private unsafe void DebugTabDraw() {
-        try {
-            AgentContentsMvp* agent = (AgentContentsMvp*)UIModule.Instance()->GetAgentModule()->GetAgentByInternalId(AgentId.ContentsMvp);
-            if (agent == null) {
-                ImGui.Text("AgentContentsMvp is null");
-                return;
-            }
-
-            ImGui.Text($"{agent->CandidateCount} candidates found");
-
-            if (agent->Candidates == null) {
-                ImGui.Text("Candidates is null");
-                return;
-            }
-
-            for (var i = 0; i < agent->CandidateCount; i++) {
-                var com = agent->Candidates[i];
-                ImGui.Text($"ID: {com.ContentId} | Name: {com.Name.ToString()} | Job: {(Job)com.ClassJobId} | InParty: {com.IsInParty} | Selectable: {com.IsSelectable}");
-            }
-        }
-        catch (Exception ex) {
-            ImGui.Text($"Error: {ex}");
-        }
     }
 
     private void DrawCommands(BaseFeature[] features) {

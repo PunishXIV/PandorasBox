@@ -139,6 +139,46 @@ internal unsafe class HotbarMapDecipher : Feature<HotbarMapDecipher.Configs> {
         return false;
     }
 
+    public override void DrawDebug() {
+        DebugTools.Value("Free inventory slots", GetInventoryFreeSlotCount());
+        DebugTools.Check("Standing still", !IsMoving());
+        DebugTools.Addon("SelectYesno");
+        if (DebugTools.Button("Confirm the Yes/No now"))
+            ConfirmYesNo();
+
+        DebugTools.Group("Treasure maps carried");
+        var maps = new SortedSet<uint>();
+        var im = InventoryManager.Instance();
+        foreach (var type in new[] { InventoryType.Inventory1, InventoryType.Inventory2, InventoryType.Inventory3, InventoryType.Inventory4 }) {
+            var container = im->GetInventoryContainer(type);
+            for (var i = 0; i < container->Size; i++) {
+                var id = container->GetInventorySlot(i)->ItemId;
+                if (id != 0 && Svc.Data.GetExcelSheet<Item>().TryGetRow(id, out var row) && row.FilterGroup == 18)
+                    maps.Add(id);
+            }
+        }
+        if (maps.Count == 0) {
+            DebugTools.Hint("No treasure maps in your inventory.");
+            return;
+        }
+        using var table = DebugTools.Table("###maps", maps.Count, "Map", "Id", "Carried", "");
+        if (!table) return;
+        foreach (var id in maps) {
+            DebugTools.BeginRow();
+            DebugTools.Cell(DebugTools.ItemName(id));
+            DebugTools.Cell(id);
+            DebugTools.Cell(im->GetInventoryItemCount(id));
+            DebugTools.Cell();
+            if (DebugTools.SmallButton(Config.AutoDecipher ? "Decipher" : "Open menu", id)) {
+                TaskManager.Enqueue(() => OpenItem(id));
+                if (Config.AutoDecipher) {
+                    TaskManager.EnqueueDelay(200);
+                    TaskManager.Enqueue(ConfirmYesNo);
+                }
+            }
+        }
+    }
+
     public override void Disable() {
         base.Disable();
     }

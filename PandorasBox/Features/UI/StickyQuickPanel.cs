@@ -16,6 +16,14 @@ internal unsafe class StickyQuickPanel : Feature {
         base.Enable();
     }
 
+    public override void DrawDebug() {
+        var addon = DebugTools.Addon("QuickPanel");
+        if (addon == null) return;
+        DebugTools.Check("Stays open through load screens", addon->DisableCloseOnLoadScreen);
+        if (DebugTools.Button("Apply to the open panel", !addon->DisableCloseOnLoadScreen))
+            addon->DisableCloseOnLoadScreen = true;
+    }
+
     public override void Disable() {
         Svc.AddonLifecycle.UnregisterListener(AddonEvent.PostSetup, "QuickPanel", PreventCloseEvent);
         base.Disable();

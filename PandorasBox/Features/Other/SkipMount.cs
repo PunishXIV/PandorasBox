@@ -12,6 +12,17 @@ internal class SkipMount : Feature {
 
     public override FeatureType FeatureType => FeatureType.Other;
 
+    public override unsafe void DrawDebug() {
+        var shell = RaptureShellModule.Instance();
+        var line = shell->MacroLineText.ToString();
+        var mounted = Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.Mounted];
+        DebugTools.Value("Macro line running", shell->MacroCurrentLine);
+        DebugTools.Value("Its text", line);
+        DebugTools.Check("Mounted", mounted);
+        DebugTools.Check("A mount action from this line would be skipped", shell->MacroCurrentLine > 0 && mounted && (line.StartsWith("/mount") || line.StartsWith("/ac")),
+            "for /ac lines, only the mount roulettes");
+    }
+
     public override unsafe bool UseActionDetour(ActionManager* actionManager, ActionType actionType, uint actionId, ulong targetId, uint extraParam, ActionManager.UseActionMode mode, uint comboRouteId, bool* outOptAreaTargeted) {
         var macroLine = RaptureShellModule.Instance()->MacroCurrentLine;
         if (macroLine > 0) {

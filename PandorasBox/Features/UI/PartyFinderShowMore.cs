@@ -27,6 +27,14 @@ public unsafe class PartyFinderShowMore : Feature {
         base.Enable();
     }
 
+    public override void DrawDebug() {
+        var agent = AgentLookingForGroup.Instance();
+        DebugTools.Check("Party Finder agent found", agent != null);
+        if (agent != null)
+            DebugTools.Value("Listing limit the agent holds (offset 1152)", Marshal.ReadInt16((nint)agent + 1152));
+        DebugTools.Addon("LookingForGroup");
+    }
+
     public override void Disable() {
         partyFinderHook?.Disable();
         base.Disable();

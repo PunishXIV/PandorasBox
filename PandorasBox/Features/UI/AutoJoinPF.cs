@@ -59,6 +59,18 @@ public unsafe class AutoJoinPF : Feature {
         return false;
     }
 
+    public override void DrawDebug() {
+        var detail = DebugTools.Addon("LookingForGroupDetail");
+        if (detail != null && LocalPlayer != null) {
+            var addon = (AddonLookingForGroupDetail*)detail;
+            DebugTools.Check("Not a private listing", !IsPrivatePF(addon));
+            DebugTools.Check("Not your own listing", !IsSelfParty(addon));
+        }
+        DebugTools.Addon("SelectYesno");
+        DebugTools.Condition(Dalamud.Game.ClientState.Conditions.ConditionFlag.Occupied39, false);
+        if (DebugTools.Button("Confirm the Yes/No now")) ConfirmYesNo();
+    }
+
     public override void Disable() {
         Svc.Framework.Update -= RunFeature;
         base.Disable();

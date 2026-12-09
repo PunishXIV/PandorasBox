@@ -39,6 +39,16 @@ internal class RefreshPF : Feature<RefreshPF.Configs> {
         }
     }
 
+    public override unsafe void DrawDebug() {
+        var addon = DebugTools.Addon("LookingForGroup");
+        DebugTools.Value("Next refresh in", $"{Math.Max(0, ThrottleTime - Environment.TickCount64) / 1000f:0.0}s");
+        if (DebugTools.Button("Refresh now", addon != null && addon->IsVisible))
+            Callback.Fire(addon, true, 17);
+        DebugTools.SameLine();
+        if (DebugTools.Button("Refresh on the next frame", tooltip: "Restarts the timer at zero."))
+            ThrottleTime = Environment.TickCount64;
+    }
+
     public override void Disable() {
         Svc.Framework.Update -= RunFeature;
         base.Disable();

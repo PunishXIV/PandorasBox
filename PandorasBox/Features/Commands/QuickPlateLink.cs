@@ -32,6 +32,31 @@ public unsafe class QuickPlateLink : CommandFeature {
     private readonly List<Gearset> gearsets = [];
     private readonly List<string> roles = ["tanks", "healers", "dps", "ranged", "casters", "magical ranged", "melees", "physical ranged", "doh", "crafters", "dol", "gatherers"];
     private List<ClassJob> jobsList = [];
+    private string debugRole = string.Empty;
+
+    public override void DrawDebug() {
+        DebugTools.Group("Gearsets");
+        var module = RaptureGearsetModule.Instance();
+        var rows = new List<(int Number, string Name, string Job, byte Plate)>();
+        for (var i = 0; i < 100; i++) {
+            var gs = module->GetGearset(i);
+            if (gs == null || !gs->Flags.HasFlag(RaptureGearsetModule.GearsetFlag.Exists) || gs->Id != i) continue;
+            var job = Svc.Data.GetExcelSheet<ClassJob>().TryGetRow(gs->ClassJob, out var cj) ? cj.Abbreviation.ToString() : $"{gs->ClassJob}";
+            rows.Add((i + 1, gs->NameString, job, gs->GlamourSetLink));
+        }
+        using (var table = DebugTools.Table("###gearsets", rows.Count, "#", "Name", "Job", "Linked plate")) {
+            if (table)
+                foreach (var row in rows)
+                    DebugTools.Row(row.Number, row.Name, row.Job, row.Plate == 0 ? "(none)" : row.Plate);
+        }
+
+        DebugTools.Group("Role names");
+        DebugTools.Input("Role", ref debugRole);
+        if (debugRole.Length > 0)
+            DebugTools.Check("Matches a role", IsRoleMatch(debugRole, out var role), role);
+        DebugTools.Hint("The command needs -n with a plate number (0-255); without a valid one it prints the usage and stops.");
+    }
+
     protected override void OnCommand(List<string> args) {
         gearsets.Clear();
 
@@ -56,12 +81,12 @@ public unsafe class QuickPlateLink : CommandFeature {
         }
 
         if (sortedArgs.ContainsKey("-h")) {
-            PrintModuleMessage("Usage: /pgl -j <jobs> <plate number>\n/pgl -r <role> <plate number>");
+            PrintModuleMessage("Usage: /pgl -j <jobs> -n <plate number>\n/pgl -r <role> -n <plate number>\n/pgl -g <gearset names/nums> -n <plate number>");
             return;
         }
 
-        if (sortedArgs.TryGetValue("-j", out var plateValues) && plateValues.Count == 0) {
-            PrintModuleMessage("Invalid glamour plate number");
+        if (!sortedArgs.TryGetValue("-n", out var plateValues) || plateValues.Count == 0 || !byte.TryParse(plateValues[0], out var plate)) {
+            PrintModuleMessage("Invalid glamour plate number\nUsage: /pgl -j <jobs> -n <plate number>\n/pgl -r <role> -n <plate number>\n/pgl -g <gearset names/nums> -n <plate number>");
             return;
         }
 
@@ -75,7 +100,6 @@ public unsafe class QuickPlateLink : CommandFeature {
             return;
         }
 
-        var plate = byte.Parse(sortedArgs["-n"][0]);
         foreach (var kvp in sortedArgs) {
             var flag = kvp.Key;
             var values = kvp.Value;

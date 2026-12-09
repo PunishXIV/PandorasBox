@@ -78,6 +78,31 @@ internal class AutoMotif : Feature<AutoMotif.Configs> {
         UseAction(ActionType.Action, motif);
     }
 
+    public override unsafe void DrawDebug() {
+        DebugTools.Check("On Pictomancer", LocalPlayer?.ClassJob.RowId == 42, $"job {LocalPlayer?.ClassJob.RowId}");
+        DebugTools.Condition(Dalamud.Game.ClientState.Conditions.ConditionFlag.InCombat, false);
+        var housing = InHousingZone();
+        DebugTools.Check("Allowed here", !InSanctuary || Config.UseInHousing && housing, InSanctuary ? housing ? "housing sanctuary" : "sanctuary" : "not a sanctuary");
+        DebugTools.Throttle("PCTMotifs");
+
+        var am = ActionManager.Instance();
+        using (var table = DebugTools.Table("###motifs", 3, "Button", "Would draw", "Status", "Cast time")) {
+            if (table) {
+                for (var button = FirstMotifButton; button <= LastMotifButton; button++) {
+                    var motif = am->GetAdjustedActionId(button);
+                    var isMotif = motif is >= FirstMotifAction and <= LastMotifAction;
+                    DebugTools.Row(DebugTools.ActionName(ActionType.Action, button),
+                        isMotif ? DebugTools.ActionName(ActionType.Action, motif) : "(canvas already painted)",
+                        DebugTools.ActionStatusText(GetActionStatus(ActionType.Action, motif)),
+                        $"{ActionManager.GetAdjustedCastTime(ActionType.Action, motif)}ms");
+                }
+            }
+        }
+        if (DebugTools.Button("Draw now", tooltip: "Draws each motif that is instant right now, as the frame check would."))
+            for (var button = FirstMotifButton; button <= LastMotifButton; button++)
+                TryDraw(button);
+    }
+
     public override void Disable() {
         Svc.Framework.Update -= CheckMotifs;
         Events.OnJobChanged -= DelayStart;

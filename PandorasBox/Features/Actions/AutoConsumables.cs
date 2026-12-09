@@ -183,6 +183,49 @@ public unsafe class AutoConsumables : Feature<AutoConsumables.Configs> {
         return true;
     }
 
+    public override void DrawDebug() {
+        var since = DateTime.Now - lastInput;
+        DebugTools.Check("An input in the last 5 seconds", since.TotalSeconds <= InputWindowSeconds, lastInput == DateTime.MinValue ? "none seen yet" : $"{since.TotalSeconds:0.0}s ago");
+        var player = LocalPlayer;
+        DebugTools.Check("Alive and not casting", player is { IsDead: false, IsCasting: false });
+        DebugTools.Check("Not in PvP", !Svc.ClientState.IsPvP);
+        DebugTools.Check("Combat allows it", !Svc.Condition[ConditionFlag.InCombat] || Config.UseInCombat);
+        DebugTools.Condition(ConditionFlag.Mounted, false);
+        DebugTools.Condition(ConditionFlag.BetweenAreas, false);
+        DebugTools.Throttle("AutoConsumables");
+        if (DebugTools.Button("Run one check now", tooltip: "Counts as an input, so the 5 second window is open.")) {
+            lastInput = DateTime.Now;
+            RunFeature(Svc.Framework);
+        }
+        if (player is null) return;
+
+        var group = GetJobGroup(player.ClassJob.RowId);
+        DebugTools.Value("Job group", group);
+        var food = group switch {
+            JobGroup.Crafter => Config.CrafterFood,
+            JobGroup.Gatherer => Config.GathererFood,
+            _ => Config.CombatFood,
+        };
+
+        DebugTools.Group("Food");
+        DebugTools.Value("Food for this job", food == 0 ? "(none)" : DebugTools.ItemName(food));
+        if (food != 0) {
+            DebugTools.ItemCount(food);
+            DebugTools.Value("Use status", DebugTools.ActionStatusText(GetActionStatus(ActionType.Item, food)));
+        }
+        DebugTools.Status(WellFedStatus);
+        DebugTools.Check("Well Fed needs refreshing (under 10s or missing)", !HasStatus(WellFedStatus));
+        DebugTools.Value("Foods known", Foods.Count);
+
+        DebugTools.Group("Manuals");
+        DebugTools.Status(CraftersGraceStatus);
+        DebugTools.Status(GatherersGraceStatus);
+        using var table = DebugTools.Table("###manuals", EngineeringManuals.Length + SurvivalManuals.Length, "Manual", "Allowed", "Carried", "Status");
+        if (!table) return;
+        foreach (var id in EngineeringManuals.Concat(SurvivalManuals))
+            DebugTools.Row(DebugTools.ItemName(id), !Config.DisabledManuals.Contains(id), InventoryManager.Instance()->GetInventoryItemCount(id), DebugTools.ActionStatusText(GetActionStatus(ActionType.Item, id)));
+    }
+
     public override void Disable() {
         Svc.Framework.Update -= RunFeature;
         base.Disable();

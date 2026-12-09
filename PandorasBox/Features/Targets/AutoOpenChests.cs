@@ -142,6 +142,47 @@ public unsafe class AutoOpenChests : Feature<AutoOpenChests.Configs> {
         return;
     }
 
+    public override void DrawDebug() {
+        var highEnd = Svc.Data.GetExcelSheet<ContentFinderCondition>().TryGetRow(CurrentDutyId, out var duty) && duty.HighEndDuty;
+        DebugTools.Check("Duty allows it", Config.OpenInHighEndDuty || !highEnd, highEnd ? "high-end duty" : null);
+        DebugTools.Condition(ConditionFlag.BetweenAreas, false);
+        DebugTools.Throttle("ChestThrottle");
+        DebugTools.Value("Last chest tried", lastChestId == 0 ? "(none)" : $"{lastChestId:X}, left alone until {lastChestRetryTime:HH:mm:ss}");
+        DebugTools.Value("Locked coffer", lockedChestId == 0 ? "(none)" : $"{lockedChestId:X}, left alone until {lockedChestRetryTime:HH:mm:ss} and out of combat");
+        if (DebugTools.Button("Forget both", lastChestId != 0 || lockedChestId != 0)) {
+            lastChestId = 0;
+            lockedChestId = 0;
+        }
+
+        DebugTools.Group("Chests within 10y (opened within 2y)");
+        var chests = DebugTools.Nearby(10, ObjectKind.Treasure);
+        if (chests.Count == 0) {
+            DebugTools.Hint("None.");
+            return;
+        }
+        using var table = DebugTools.Table("###chests", chests.Count, "Chest", "Distance", "Targetable", "Opened", "Being looted", "Locked out", "");
+        if (!table) return;
+        foreach (var o in chests) {
+            var obj = (FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject*)o.Address;
+            var treasure = (FFXIVClientStructs.FFXIV.Client.Game.Object.Treasure*)obj;
+            var opened = treasure->Flags.HasFlag(FFXIVClientStructs.FFXIV.Client.Game.Object.Treasure.TreasureFlags.Opened)
+                || treasure->Flags.HasFlag(FFXIVClientStructs.FFXIV.Client.Game.Object.Treasure.TreasureFlags.FadedOut);
+            var looting = false;
+            foreach (var item in Loot.Instance()->Items)
+                looting |= item.ChestObjectId == o.GameObjectId;
+            DebugTools.BeginRow();
+            DebugTools.Cell($"{o.Name.TextValue} ({treasure->CofferKind})");
+            DebugTools.Cell($"{GameObjectHelper.GetTargetDistance(o):0.0}y");
+            DebugTools.Cell(obj->GetIsTargetable());
+            DebugTools.Cell(opened);
+            DebugTools.Cell(looting);
+            DebugTools.Cell(IsLockedOut(o.GameObjectId, treasure));
+            DebugTools.Cell();
+            if (DebugTools.SmallButton("Open", o.GameObjectId))
+                TargetSystem.Instance()->InteractWithObject(obj);
+        }
+    }
+
     public override void Disable() {
         Svc.Framework.Update -= RunFeature;
         Svc.Chat.LogMessage -= OnLogMessage;

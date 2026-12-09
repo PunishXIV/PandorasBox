@@ -16,6 +16,15 @@ public unsafe class TestCommand : CommandFeature {
     public override FeatureType FeatureType => FeatureType.Commands;
 
     public override bool Disabled => true;
+    public override void DrawDebug() {
+        DebugTools.Hint("A placeholder command, switched off. Each button runs it with one of its parameters, which prints a line in chat.");
+        foreach (var parameter in Parameters) {
+            if (DebugTools.SmallButton(parameter, parameter)) OnCommand([parameter]);
+            DebugTools.SameLine();
+        }
+        DebugTools.NewLine();
+    }
+
     protected override void OnCommand(List<string> args) {
         foreach (var p in Parameters) {
             if (args.Any(x => x == p)) {

@@ -83,6 +83,38 @@ public unsafe class AutoMount : Feature<AutoMount.Configs> {
         base.Enable();
     }
 
+    private Trigger debugTrigger = Trigger.Move;
+
+    public override void DrawDebug() {
+        DebugTools.Group("What it is tracking");
+        DebugTools.Value("Was moving last frame", wasMoving);
+        DebugTools.Value("Fished during this gathering", wasFishing);
+        DebugTools.Value("Last dismount", lastDismount);
+        DebugTools.Value("Last interaction ended", lastInteractionEnded);
+        DebugTools.Value("Interaction object kind", interactionTargetKind);
+        DebugTools.Value("Running event's object kind", GetInteractionObjectKind());
+
+        DebugTools.Group("Whether it can mount here");
+        var hasTerritory = Svc.Data.GetExcelSheet<TerritoryType>().TryGetRow(Svc.ClientState.TerritoryType, out var territory);
+        DebugTools.Check("Zone allows mounts", hasTerritory && territory.Mount);
+        DebugTools.Check("Not left out as housing", !(Config.ExcludeHousing && hasTerritory && IsHousing(territory)));
+        DebugTools.Check("Not in an interaction or cutscene", !InInteraction);
+        DebugTools.Check("Not in a FATE", FateManager.Instance()->CurrentFate == null);
+        DebugTools.Check("Outside a sanctuary", !InSanctuary);
+        DebugTools.Condition(ConditionFlag.InCombat, false);
+        DebugTools.Condition(ConditionFlag.Mounted, false);
+
+        DebugTools.Group("Mount");
+        if (Config.SelectedMount > 0)
+            DebugTools.Action(ActionType.Mount, Config.SelectedMount);
+        DebugTools.Action(ActionType.GeneralAction, 9, label: "Mount Roulette (general action 9)");
+
+        DebugTools.Group("Run it by hand");
+        DebugTools.Enum("Trigger", ref debugTrigger);
+        if (DebugTools.Button("Queue a mount for this trigger", tooltip: "The same steps as the real trigger, with its delay and the jump or auto-move after."))
+            QueueMount(debugTrigger);
+    }
+
     public override void Disable() {
         Svc.Condition.ConditionChange -= OnConditionChange;
         Svc.ClientState.TerritoryChanged -= OnTerritoryChanged;

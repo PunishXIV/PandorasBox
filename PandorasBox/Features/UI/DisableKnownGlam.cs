@@ -106,6 +106,28 @@ namespace PandorasBox.Features.UI {
             }
         }
 
+        private string debugItem = string.Empty;
+
+        public override unsafe void DrawDebug() {
+            DebugTools.Value("Outfit pieces known", OutfitPieces.Count);
+            DebugTools.Addon("MiragePrismPrismBoxCrystallize");
+            var agent = AgentMiragePrismPrismBox.Instance();
+            var loaded = agent != null && agent->Data != null;
+            DebugTools.Check("Glamour dresser data loaded", loaded);
+            if (loaded) {
+                DebugTools.Value("Items offered for transfer", agent->Data->CrystallizeItemCount);
+                DebugTools.Value("Items in the dresser", agent->Data->PrismBoxItems.ToArray().Count(x => x.ItemId != 0));
+            }
+
+            DebugTools.Group("Check an item");
+            DebugTools.Input("Item id", ref debugItem, 16);
+            if (!uint.TryParse(debugItem, out var id) || id == 0) return;
+            DebugTools.Value("Item", DebugTools.ItemName(id));
+            DebugTools.Value("Part of an outfit", OutfitPieces.Contains(id));
+            if (loaded)
+                DebugTools.Value("In the dresser", agent->Data->PrismBoxItems.ToArray().Any(x => x.ItemId == id));
+        }
+
         public override void Disable() {
             Svc.AddonLifecycle.UnregisterListener(DisableGlams);
             Svc.AddonLifecycle.UnregisterListener(ReenableNodes);

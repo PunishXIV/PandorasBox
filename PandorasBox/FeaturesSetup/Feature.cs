@@ -26,4 +26,14 @@ public abstract class Feature<TConfig> : Feature where TConfig : FeatureConfig, 
         if (loadedConfig is not null) SaveConfig(loadedConfig);
         base.Disable();
     }
+
+    internal override bool DebugReloadConfig() {
+        loadedConfig = LoadConfig<TConfig>() ?? new TConfig();
+        return true;
+    }
+
+    internal override bool DebugResetConfig() {
+        loadedConfig = new TConfig();
+        return true;
+    }
 }

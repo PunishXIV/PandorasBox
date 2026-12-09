@@ -4,6 +4,7 @@ using FFXIVClientStructs.FFXIV.Component.GUI;
 using System.Collections.Generic;
 using System.Linq;
 using static ECommons.GenericHelpers;
+using PandorasBox.UI;
 
 namespace PandorasBox.Features.Commands;
 
@@ -14,6 +15,35 @@ public unsafe class CallbackCommand : CommandFeature {
 
     public override List<string> Parameters => ["addonName", "updateStateBool", "atkValues"];
     public override string Description => "Fires arbitrary callbacks to any addon of your choosing. Play with responsibly.";
+
+    private string debugAddon = string.Empty;
+    private string debugValues = string.Empty;
+    private bool debugUpdate = true;
+    private string? debugParsedFrom;
+    private List<object> debugParsed = [];
+
+    public override void DrawDebug() {
+        DebugTools.Input("Window", ref debugAddon, 64);
+        AtkUnitBase* addon = null;
+        if (debugAddon.Length > 0) addon = DebugTools.Addon(debugAddon);
+        DebugTools.Toggle("Update state", ref debugUpdate);
+        DebugTools.Input("Values", ref debugValues);
+
+        // Parsed only when the text changes: the parser logs unclosed quotes
+        if (debugParsedFrom != debugValues) {
+            debugParsedFrom = debugValues;
+            debugParsed = debugValues.Length == 0 ? [] : ParseValueArguments([.. debugValues.Split(' ')], 0);
+        }
+        DebugTools.Value("Read as", debugParsed.Count == 0 ? "(no values)" : string.Join(", ", debugParsed.Select(v => $"{v} ({v.GetType().Name})")));
+        DebugTools.Value("Same as typing", $"{Command} {debugAddon} {debugUpdate.ToString().ToLower()} {debugValues}".TrimEnd());
+        if (DebugTools.Button("Fire the callback", addon != null))
+            Callback.Fire(addon, debugUpdate, [.. debugParsed]);
+
+        if (addon != null) {
+            DebugTools.Group("The window's current values");
+            DebugTab.DrawAtkValues(addon);
+        }
+    }
 
     protected override void OnCommandInternal(string _, string args) {
         OnCommand([.. args.Split(' ')]);

@@ -25,6 +25,14 @@ public unsafe class SanctuarySprint : Feature<SanctuarySprint.Configs> {
         base.Enable();
     }
 
+    public override void DrawDebug() {
+        DebugTools.Check("On Island Sanctuary", InIslandSanctuary(), $"territory {Svc.ClientState.TerritoryType}");
+        DebugTools.Check("Walking allowed", !IsRpWalking() || Config.RPWalk, IsRpWalking() ? "walking" : "running");
+        DebugTools.Check("Moving", IsMoving());
+        DebugTools.Status(50);
+        DebugTools.Action(ActionType.Action, 31314);
+    }
+
     public override void Disable() {
         Svc.Framework.Update -= RunFeature;
         base.Disable();

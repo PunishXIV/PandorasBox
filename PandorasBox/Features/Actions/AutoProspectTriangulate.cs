@@ -2,6 +2,7 @@ using ECommons.DalamudServices;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using PandorasBox.FeaturesSetup;
 using System.Linq;
+using Dalamud.Game.ClientState.Conditions;
 
 namespace PandorasBox.Features.Actions;
 
@@ -53,6 +54,18 @@ public unsafe class AutoProspectTriangulate : Feature<AutoProspectTriangulate.Co
     public override void Enable() {
         Events.OnJobChanged += ActivateBuff;
         base.Enable();
+    }
+
+    public override void DrawDebug() {
+        DebugTools.Check("On Miner or Botanist", LocalPlayer?.ClassJob.RowId is 16 or 17, $"job {LocalPlayer?.ClassJob.RowId}");
+        DebugTools.Status(225);
+        DebugTools.Status(217);
+        DebugTools.Condition(ConditionFlag.Gathering, false);
+        DebugTools.Condition(ConditionFlag.BetweenAreas, false);
+        foreach (var action in new uint[] { 210, 221, 227, 238 })
+            DebugTools.Action(ActionType.Action, action);
+        if (DebugTools.Button("Run the job-change handler now"))
+            ActivateBuff(LocalPlayer?.ClassJob.RowId);
     }
 
     public override void Disable() {

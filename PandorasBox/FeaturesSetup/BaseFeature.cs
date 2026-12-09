@@ -84,12 +84,11 @@ public abstract class BaseFeature {
     }
 
     private void UpdateTimer(IFramework framework) {
-        if (Player.Available && Player.IsMoving || Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.InCombat]) {
-            if (!AFKTimer.IsRunning)
-                AFKTimer.Restart();
-        }
-        else
-            AFKTimer.Reset();
+        // Measures how long the player has been idle: any movement or combat resets it.
+        if (Player.Available && Player.IsMoving || Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.InCombat])
+            AFKTimer.Restart();
+        else if (!AFKTimer.IsRunning)
+            AFKTimer.Start();
     }
 
     public virtual void Dispose() {
@@ -452,4 +451,35 @@ public abstract class BaseFeature {
     public unsafe Hook<T> HookFromVTable<T>(void* vtblAddress, int vfIndex, T detour) where T : Delegate => HookFromVTable((nint)vtblAddress, vfIndex, detour);
     public unsafe Hook<T> HookFromVTable<T>(nint vtblAddress, int vfIndex, T detour) where T : Delegate => Svc.Hook.HookFromAddress(*(nint*)(vtblAddress + vfIndex * 0x08), detour);
 
+    #region Debug page
+    // The Debug page (UI/DebugTab.cs) already shows every feature's state, task queue, hooks and settings.
+    // A feature overrides DrawDebug for what only it knows: the checks it makes before acting, what it
+    // is tracking, and buttons that run its steps by hand. Draw with the helpers in UI/DebugTools.cs.
+
+    /// <summary>Draws this feature's own tools on the Debug page. Runs whether or not the feature is enabled.</summary>
+    public virtual void DrawDebug() { }
+
+    /// <summary>Whether the feature draws tools of its own on the Debug page.</summary>
+    public bool HasDebugTools => GetType().GetMethod(nameof(DrawDebug))!.DeclaringType != typeof(BaseFeature);
+
+    internal TaskManager DebugTaskManager => TaskManager;
+    internal bool DebugUsesAfkTimer => UseAFKTimer;
+    internal TimeSpan DebugAfkElapsed => AFKTimer.Elapsed;
+
+    /// <summary>The feature's settings object, or null for a feature without settings.</summary>
+    internal FeatureConfig? DebugConfig =>
+        GetType().GetProperties().FirstOrDefault(p => p.PropertyType.IsSubclassOf(typeof(FeatureConfig)))?.GetValue(this) as FeatureConfig;
+
+    /// <summary>Writes the settings to disk, as changing them in the settings UI would.</summary>
+    internal void DebugSaveConfig() => ConfigChanged();
+
+    /// <summary>Throws away the settings in memory and reads them from disk again. False if there is nothing to reload.</summary>
+    internal virtual bool DebugReloadConfig() => false;
+
+    /// <summary>Puts the settings back to their defaults (in memory only until saved). False if there is nothing to reset.</summary>
+    internal virtual bool DebugResetConfig() => false;
+
+    /// <summary>The settings file this feature reads and writes.</summary>
+    internal string DebugConfigPath => Path.Combine(Svc.PluginInterface.GetPluginConfigDirectory(), Key + ".json");
+    #endregion
 }

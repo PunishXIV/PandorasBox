@@ -97,6 +97,28 @@ public unsafe class AutoCordial : Feature<AutoCordial.Configs> {
         base.Enable();
     }
 
+    public override void DrawDebug() {
+        var player = LocalPlayer;
+        var job = player?.ClassJob.RowId;
+        DebugTools.Check("On a gatherer it covers", job is 16 or 17 || job == 18 && Config.UseOnFisher, $"job {job}");
+        DebugTools.Check("GP below the threshold", player != null && player.CurrentGp < Config.Threshold, $"{player?.CurrentGp}/{player?.MaxGp}, threshold {Config.Threshold}");
+        if (DebugTools.Button("Run one check now"))
+            RunFeature(Svc.Framework);
+
+        DebugTools.Group(Config.InvertPriority ? "Cordials, in the order tried (inverted)" : "Cordials, in the order tried");
+        if (cordials.Length == 0) {
+            DebugTools.Hint("The list is built when the feature is enabled.");
+            return;
+        }
+        using var table = DebugTools.Table("###cordials", cordials.Length, "Cordial", "Id", "GP", "Carried", "Would overcap", "Status");
+        if (!table) return;
+        foreach (var c in Config.InvertPriority ? Enumerable.Reverse(cordials) : cordials) {
+            var hq = c.Id >= 1_000_000;
+            var count = InventoryManager.Instance()->GetInventoryItemCount(hq ? c.Id - 1_000_000 : c.Id, hq);
+            DebugTools.Row(DebugTools.ItemName(c.Id), c.Id, c.GP, count, player != null && WillOvercap(c.GP), DebugTools.ActionStatusText(GetActionStatus(ActionType.Item, c.Id)));
+        }
+    }
+
     public override void Disable() {
         Svc.Framework.Update -= RunFeature;
         base.Disable();

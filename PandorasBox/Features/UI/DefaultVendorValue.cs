@@ -140,6 +140,15 @@ internal unsafe class DefaultVendorValue : Feature<DefaultVendorValue.Configs> {
         return found ? (hash == 0 ? 1 : hash) : 0;
     }
 
+    public override void DrawDebug() {
+        foreach (var name in Addons)
+            DebugTools.Addon(name);
+        DebugTools.Check("Default above 1 (1 leaves boxes alone)", Config.Value > 1, $"{Config.Value}");
+        DebugTools.Value("Quantity boxes set so far", appliedTo.Count);
+        if (DebugTools.Button("Forget them", appliedTo.Count > 0, "Boxes still at their starting value are then set again."))
+            appliedTo.Clear();
+    }
+
     public override void Disable() {
         Svc.AddonLifecycle.UnregisterListener(CheckNumerics);
         Svc.AddonLifecycle.UnregisterListener(ClearApplied);

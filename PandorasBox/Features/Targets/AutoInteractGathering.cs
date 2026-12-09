@@ -167,6 +167,42 @@ public unsafe class AutoInteractGathering : Feature<AutoInteractGathering.Config
         return handler->RemainingCount < handler->Count;
     }
 
+    public override void DrawDebug() {
+        DebugTools.Condition(ConditionFlag.Gathering, false);
+        DebugTools.Condition(ConditionFlag.OccupiedInQuestEvent, false);
+        DebugTools.Condition(ConditionFlag.Jumping, false);
+        var player = LocalPlayer;
+        DebugTools.Check("Not casting", player is { IsCasting: false });
+        DebugTools.Check("Zone allowed", Config.ZoneWhitelist.Count == 0 || Config.ZoneWhitelist.Contains(Svc.ClientState.TerritoryType), Config.ZoneWhitelist.Count == 0 ? "no whitelist" : $"{Config.ZoneWhitelist.Count} zones whitelisted");
+        DebugTools.Check("Island allows it", !(Config.ExcludeIsland && InIslandSanctuary()));
+        if (player == null) return;
+        var targetGp = Math.Min(Config.RequiredGP, player.MaxGp);
+        DebugTools.Check("Enough GP", player.CurrentGp >= targetGp, $"{player.CurrentGp}, needs {targetGp}");
+
+        var nodes = Svc.Objects.Where(x => x.ObjectKind is Dalamud.Game.ClientState.Objects.Enums.ObjectKind.GatheringPoint or Dalamud.Game.ClientState.Objects.Enums.ObjectKind.ReactionEventObject
+            && Vector3.Distance(x.Position, player.Position) < 4 && GameObjectHelper.GetHeightDifference(x) <= 4 && x.IsTargetable)
+            .OrderBy(GameObjectHelper.GetTargetDistance).ToList();
+        DebugTools.Group("Nearest node within 4y");
+        if (nodes.Count == 0) {
+            DebugTools.Hint("None.");
+            return;
+        }
+        var node = nodes[0];
+        DebugTools.Value("Node", DebugTools.Describe(node));
+        if (node.ObjectKind == Dalamud.Game.ClientState.Objects.Enums.ObjectKind.GatheringPoint && Svc.Data.GetExcelSheet<GatheringPoint>().TryGetRow(node.BaseId, out var point)) {
+            var type = point.GatheringPointBase.Value.GatheringType.Value.RowId;
+            var job = type switch { 0 or 1 => 16u, 2 or 3 => 17u, 4 or 5 => 18u, _ => 0u };
+            DebugTools.Check("On the right job", player.ClassJob.RowId == job, $"needs job {job}, you are {player.ClassJob.RowId}");
+            DebugTools.Check("Full durability", !IsPartiallyGathered(node));
+            if (Svc.Data.GetExcelSheet<GatheringPointTransient>().TryGetRow(node.BaseId, out var transient)) {
+                DebugTools.Value("Timed", transient.GatheringRarePopTimeTable.RowId > 0);
+                DebugTools.Value("Ephemeral", transient.EphemeralStartTime != 65535);
+            }
+        }
+        if (DebugTools.Button("Interact with it now"))
+            TargetSystem.Instance()->OpenObjectInteraction((FFXIVClientStructs.FFXIV.Client.Game.Object.GameObject*)node.Address);
+    }
+
     public override void Disable() {
         Svc.Framework.Update -= RunFeature;
         Svc.Condition.ConditionChange -= TriggerCooldown;

@@ -93,6 +93,23 @@ public unsafe class AutoSprint : Feature<AutoSprint.Configs> {
         }
     }
 
+    public override void DrawDebug() {
+        DebugTools.Check("In a sanctuary (not the island)", InSanctuary && !InIslandSanctuary());
+        var housing = new Regex("/hou/|/ind/").IsMatch(Svc.Data.GetExcelSheet<TerritoryType>().GetRow(Svc.ClientState.TerritoryType).Bg.ToString());
+        DebugTools.Check("Zone allows it", !(Config.ExcludeHousing && housing), housing ? "housing" : "not housing");
+        DebugTools.Check("Walking allowed", !IsRpWalking() || Config.RPWalk, IsRpWalking() ? "walking" : "running");
+        DebugTools.Check("Peloton not taking priority", !PelotonTakesPriority(), AutoPeloton.IsHandlingMovementSpeed() ? "Auto-Peloton is handling it" : null);
+        DebugTools.Check("Jog not taking priority", !JogTakesPriority());
+        DebugTools.Check("Moving", IsMoving());
+        DebugTools.Status(50);
+        DebugTools.Status(PelotonStatusId);
+        DebugTools.Status(JogStatusId);
+        DebugTools.Action(ActionType.GeneralAction, 4);
+        DebugTools.Throttle("Sprinting");
+        if (DebugTools.Button("Run the use step now", tooltip: "Uses Sprint if the step's own checks pass, so keep moving."))
+            UseSprint();
+    }
+
     public override void Disable() {
         Svc.Framework.Update -= RunFeature;
         base.Disable();

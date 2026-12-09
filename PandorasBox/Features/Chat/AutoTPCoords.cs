@@ -182,6 +182,47 @@ internal class AutoTPCoords : Feature<AutoTPCoords.Configs> {
         if (Svc.ClientState.IsLoggedIn && !TeleporterIPC.IsEnabled()) Disable();
     }
 
+    private int debugTerritory;
+    private float debugX = 20f, debugY = 20f;
+    private string? debugNearest;
+
+    public override void DrawDebug() {
+        DebugTools.Check("Teleporter available", TeleporterIPC.IsEnabled(), "without it the feature turns itself off");
+
+        DebugTools.Group("Links seen recently (the same one again within 5 minutes is ignored)");
+        if (MapLinkMessageList.Count == 0) DebugTools.Hint("None.");
+        else {
+            using var table = DebugTools.Table("###links", MapLinkMessageList.Count, "When", "From", "Channel", "Place", "X", "Y");
+            if (table)
+                foreach (var m in MapLinkMessageList)
+                    DebugTools.Row(m.RecordTime, m.Sender, m.ChatType, m.PlaceName, m.X, m.Y);
+        }
+        if (DebugTools.Button("Forget them", MapLinkMessageList.Count > 0)) MapLinkMessageList.Clear();
+
+        DebugTools.Group("Find the nearest aetheryte");
+        if (debugTerritory == 0) debugTerritory = (int)Svc.ClientState.TerritoryType;
+        DebugTools.InputInt("Territory", ref debugTerritory);
+        var place = Svc.Data.GetExcelSheet<TerritoryType>().TryGetRow((uint)debugTerritory, out var territory) ? territory.PlaceName.ValueNullable?.Name.ExtractText() ?? "" : "";
+        DebugTools.Value("Zone", place.Length > 0 ? place : "(unknown territory)");
+        DebugTools.InputFloat("X", ref debugX);
+        DebugTools.InputFloat("Y", ref debugY);
+        var scale = place.Length > 0 ? territory.Map.Value.SizeFactor : 100;
+        var message = new MapLinkMessage(XivChatType.Debug, "Debug", "Debug", debugX, debugY, scale, (uint)debugTerritory, place, DateTime.Now);
+        if (DebugTools.Button("Find it", place.Length > 0)) {
+            // Only loaded while the feature is on
+            Aetherytes ??= Svc.Data.GetExcelSheet<Aetheryte>();
+            AetherytesMap ??= Svc.Data.GetSubrowExcelSheet<MapMarker>();
+            debugNearest = GetNearestAetheryte(message);
+        }
+        DebugTools.SameLine();
+        if (DebugTools.Button("Teleport there", place.Length > 0 && TeleporterIPC.IsEnabled())) {
+            Aetherytes ??= Svc.Data.GetExcelSheet<Aetheryte>();
+            AetherytesMap ??= Svc.Data.GetSubrowExcelSheet<MapMarker>();
+            TeleportToAetheryte(message);
+        }
+        if (debugNearest != null) DebugTools.Value("Nearest aetheryte", debugNearest.Length > 0 ? debugNearest : "(none found)");
+    }
+
     public override void Disable() {
         Svc.Framework.Update -= CheckForTeleporter;
         Svc.Chat.ChatMessage -= OnChatMessage;
