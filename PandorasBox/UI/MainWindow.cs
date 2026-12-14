@@ -363,6 +363,7 @@ internal class MainWindow : Window {
 
     public override void Draw() {
         Theme.TitleBarAccent();
+        using var content = Theme.WindowContent();
 
         HandleShortcuts();
 
