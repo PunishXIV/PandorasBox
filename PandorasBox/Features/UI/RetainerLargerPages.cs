@@ -6,6 +6,7 @@ using Dalamud.Plugin.Services;
 using ECommons.DalamudServices;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
+using FFXIVClientStructs.FFXIV.Client.UI.Arrays;
 using FFXIVClientStructs.FFXIV.Client.UI.Misc;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using KamiToolKit.Core.Enums;
@@ -15,7 +16,10 @@ using PandorasBox.UI;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
+using ChildAddonInfo = FFXIVClientStructs.FFXIV.Component.GUI.AtkAddonControl.ChildAddonInfo;
+using GameInventoryType = FFXIVClientStructs.FFXIV.Client.Game.InventoryType;
 
 namespace PandorasBox.Features.UI;
 
@@ -60,21 +64,21 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
         ImGui.PopItemWidth();
 
         var pages = PagesFor(slots);
-        var last = TotalSlots - (pages - 1) * slots;
+        var lastPageSlots = TotalSlots - (pages - 1) * slots;
         var shape = pages == 1 ? $"1 inventory of {slots}"
-            : last == slots ? $"{pages} inventories of {slots}"
-            : $"{pages} inventories: {pages - 1} of {slots} and 1 of {last}";
+            : lastPageSlots == slots ? $"{pages} inventories of {slots}"
+            : $"{pages} inventories: {pages - 1} of {slots} and 1 of {lastPageSlots}";
         ImGui.TextUnformatted($"{shape}, {RowsFor(slots, columns)} rows of {columns}");
 
         ImGui.Spacing();
         ImGui.TextUnformatted("Crystals in the expanded retainer inventory");
 
         ImGui.TextUnformatted("Next to inventory");
-        var anchorChoice = Math.Clamp(Config.CrystalInventory, 1, pages);
-        for (var n = 1; n <= pages; n++) {
+        var chosenInventory = Math.Clamp(Config.CrystalInventory, 1, pages);
+        for (var inventory = 1; inventory <= pages; inventory++) {
             ImGui.SameLine();
-            if (Widgets.Chip($"###CrystalInventory{n}", $"{n}", anchorChoice == n)) {
-                Config.CrystalInventory = n;
+            if (Widgets.Chip($"###CrystalInventory{inventory}", $"{inventory}", chosenInventory == inventory)) {
+                Config.CrystalInventory = inventory;
                 hasChanged = true;
             }
         }
@@ -108,9 +112,9 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
     private const int TotalSlots = 175;
     private const int FirstRetainerUiContainer = 52;
 
-    // Number array 34: 140 entries of 6 ints from index 1 (icon, ?, quantity << 16, flags, dye 1, dye 2).
+    // The game's item arrays only hold this many slots at a time.
     private const int ArrayWindow = 140;
-    private const int EntryInts = 6;
+    private const int ItemArrayIntCount = 1 + ArrayWindow * 6; // header + 6-int entries
     private const int NameBufferSize = 256;
 
     // Normal window: tabs 0-4 are the item pages, tab 5 is crystals.
@@ -121,48 +125,44 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
     private const int LargeGridsPerTab = 2;
     private const int LargeTabCount = 3;
     private const int LargeNativeCrystalTab = 2;
-    private const int LargeAddonControlOffset = 0x270;
-    private const int LargeCrystalEntryOffset = 0x2F8;
-    private const int ChildAddonIdOffset = 0x2C;
-
-    private const int GridSlotsOffset = 0x238;
-    private const int GridPageOffset = 0x350;
-    private const int GridModeOffset = 0x354;
-    private const int AddonParentIdOffset = 0x1E8;
-
-    private const int NormalGridEntryOffset = 0x2E8;
-    private const int LargeGridEntriesOffset = 0x2D0;
-    private const int TabButtonsOffset = 0x258;
 
     private const int NumberArrayInventoryRetainer = 34;
     private const int StringArrayInventoryRetainer = 31;
+
+    // A click with this button fires the grid's own callback instead of the item click handler.
+    private const int GridCallbackMouseButton = 5;
+    private const int GridSlotClickCallback = 3;
+    private const uint ItemClickHandler = 30;
+    private const int GridModeDimsGlamourItems = 1;
 
     private const int CrystalGap = 8;
 
     private static int PagesFor(int slotsPerPage) => (TotalSlots + slotsPerPage - 1) / slotsPerPage;
     private static int RowsFor(int slots, int columns) => (slots + columns - 1) / columns;
 
-    // UI container 52+page, slot -> storage InventoryType, slot.
     private delegate byte UiSlotToStorageDelegate(nint agent, int* inventoryType, short* slot, int page, int pageSlot);
     private const string UiSlotToStorageSig = "48 89 5C 24 ?? 48 89 74 24 ?? 57 48 83 EC 20 48 8B 49 ?? 41 8B F9 49 8B D8 48 8B F2 48 8B 01 FF 90 ?? ?? ?? ?? 48 8B C8";
 
     private delegate void FillItemArraysDelegate(nint agent, NumberArrayData* numbers, StringArrayData* strings);
     private const string FillItemArraysSig = "4C 89 44 24 ?? 48 89 54 24 ?? 48 89 4C 24 ?? 53 55 56 57 41 54 41 55 41 56 41 57 48 81 EC A8 00 00 00";
 
-    // RetainerGrid vf OnRequestedUpdate / vf ReceiveEvent.
-    private delegate void GridUpdateDelegate(AtkUnitBase* grid, NumberArrayData** numbers, StringArrayData** strings);
-    private const string GridUpdateSig = "4C 8B DC 49 89 4B ?? 57 41 54 48 81 EC 88 00 00 00";
+    private delegate void GridRequestedUpdateDelegate(AtkUnitBase* grid, NumberArrayData** numbers, StringArrayData** strings);
+    private const string GridRequestedUpdateSig = "4C 8B DC 49 89 4B ?? 57 41 54 48 81 EC 88 00 00 00";
 
-    private delegate void GridEventDelegate(AtkUnitBase* grid, AtkEventType type, int param, AtkEvent* atkEvent, AtkEventData* data);
-    private const string GridEventSig = "40 53 55 56 57 41 56 48 81 EC 90 00 00 00 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 84 24 ?? ?? ?? ?? 48 8B 9C 24";
+    private delegate void GridReceiveEventDelegate(AtkUnitBase* grid, AtkEventType type, int param, AtkEvent* atkEvent, AtkEventData* data);
+    private const string GridReceiveEventSig = "40 53 55 56 57 41 56 48 81 EC 90 00 00 00 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 84 24 ?? ?? ?? ?? 48 8B 9C 24";
 
     private const string SetSlotDimmedSig = "80 A1 ?? ?? ?? ?? ?? 0F B6 C2 C0 E0 04";
     private const string SetQuantityTextSig = "48 89 5C 24 ?? 48 89 74 24 ?? 57 48 83 EC 20 49 8B D8 0F B6 F2";
     private const string SetIconDyesSig = "48 85 C9 74 ?? 48 89 5C 24 ?? 48 89 74 24 ?? 57 48 83 EC 20 8B FA";
 
-    // With hideOthers, hides the other switchable children first.
     private const string ShowChildSig = "48 89 5C 24 ?? 48 89 7C 24 ?? 41 54 41 56 41 57 48 83 EC 20 48 8B 79";
     private delegate* unmanaged<AtkAddonControl*, int, byte, byte, void> showChild;
+
+    private void ShowChild(AtkAddonControl* control, ChildAddonInfo* child, bool hideOthers) {
+        if (child != null && child->AtkUnitBase != null)
+            showChild(control, child->AtkUnitBase->Id, (byte)(hideOthers ? 1 : 0), 0);
+    }
 
     // AgentRetainer: opens InventoryRetainer or InventoryRetainerLarge, by UI config option 310.
     private const string OpenRetainerInventorySig = "48 89 5C 24 ?? 48 89 6C 24 ?? 48 89 74 24 ?? 57 41 56 41 57 48 81 EC E0 00 00 00 48 8B 05";
@@ -181,8 +181,8 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
 
     private Hook<UiSlotToStorageDelegate>? uiSlotHook;
     private Hook<FillItemArraysDelegate>? fillHook;
-    private Hook<GridUpdateDelegate>? gridUpdateHook;
-    private Hook<GridEventDelegate>? gridEventHook;
+    private Hook<GridRequestedUpdateDelegate>? gridUpdateHook;
+    private Hook<GridReceiveEventDelegate>? gridEventHook;
     private Hook<AddonInventoryRetainer.Delegates.SetTab>? setTabHook;
     private Hook<AddonInventoryRetainerLarge.Delegates.SetTab>? setTabLargeHook;
 
@@ -208,7 +208,7 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
     private float slotRowPitch;
     private float slotColumnPitch;
 
-    private WindowKind kind;
+    private WindowKind patchedWindowKind;
     private AtkUnitBase* patchedWindow;
     private readonly List<nint> hiddenGrids = [];
     private readonly List<PatchedGrid> grids = [];
@@ -217,13 +217,13 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
     private string lastPatchError = "";
     private int cachedFills;
 
-    private int* slotCache;
+    private RetainerItemEntry* slotCache;
     private readonly nint[] nameCache = new nint[TotalSlots];
 
     private readonly (short X, short Y)[] gridPositions = new (short, short)[LargeGridCount];
     private int itemTabs;
-    private int tabSpace; // freed by hiding a lone tab; the grids and crystals move up by it
-    private AtkAddonControl.ChildAddonInfo* crystalEntry;
+    private int freedTabHeight; // the grids and crystals move up by it
+    private ChildAddonInfo* crystalEntry;
     private (short X, short Y) crystalSavedPosition;
     private float crystalContentTop;
     private float crystalContentLeft;
@@ -236,8 +236,8 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
     private float slotHeight;
     private float slotWidth;
     private float slotOffsetX;
-    private int anchor; // 0-based
-    private CrystalSide side;
+    private int crystalAnchorGrid;
+    private CrystalSide crystalSide;
     private bool crystalShown;
 
     // Recorded so the window can be resized again by any amount.
@@ -251,9 +251,9 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
     private static readonly nint EmptyString = AllocEmptyString();
 
     private static nint AllocEmptyString() {
-        var ptr = Marshal.AllocHGlobal(1);
-        *(byte*)ptr = 0;
-        return ptr;
+        var emptyString = Marshal.AllocHGlobal(1);
+        *(byte*)emptyString = 0;
+        return emptyString;
     }
 
     public override void Enable() {
@@ -267,8 +267,8 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
 
             uiSlotHook ??= Svc.Hook.HookFromSignature<UiSlotToStorageDelegate>(UiSlotToStorageSig, UiSlotToStorageDetour);
             fillHook ??= Svc.Hook.HookFromSignature<FillItemArraysDelegate>(FillItemArraysSig, FillItemArraysDetour);
-            gridUpdateHook ??= Svc.Hook.HookFromSignature<GridUpdateDelegate>(GridUpdateSig, GridUpdateDetour);
-            gridEventHook ??= Svc.Hook.HookFromSignature<GridEventDelegate>(GridEventSig, GridEventDetour);
+            gridUpdateHook ??= Svc.Hook.HookFromSignature<GridRequestedUpdateDelegate>(GridRequestedUpdateSig, GridRequestedUpdateDetour);
+            gridEventHook ??= Svc.Hook.HookFromSignature<GridReceiveEventDelegate>(GridReceiveEventSig, GridReceiveEventDetour);
             setTabHook ??= Svc.Hook.HookFromAddress<AddonInventoryRetainer.Delegates.SetTab>(AddonInventoryRetainer.MemberFunctionPointers.SetTab, SetTabDetour);
             setTabLargeHook ??= Svc.Hook.HookFromAddress<AddonInventoryRetainerLarge.Delegates.SetTab>(AddonInventoryRetainerLarge.MemberFunctionPointers.SetTab, SetTabLargeDetour);
         }
@@ -280,12 +280,13 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
         }
 
         if (slotCache == null) {
-            slotCache = (int*)Marshal.AllocHGlobal(TotalSlots * EntryInts * sizeof(int));
+            slotCache = (RetainerItemEntry*)Marshal.AllocHGlobal(TotalSlots * sizeof(RetainerItemEntry));
             for (var i = 0; i < TotalSlots; i++)
                 nameCache[i] = Marshal.AllocHGlobal(NameBufferSize);
         }
         ClearCache();
 
+        Instance = this;
         uiSlotHook.Enable();
         fillHook.Enable();
         gridUpdateHook.Enable();
@@ -300,6 +301,7 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
     }
 
     public override void Disable() {
+        if (Instance == this) Instance = null;
         Svc.Framework.Update -= OnUpdate;
         Svc.AddonLifecycle.UnregisterListener(AddonEvent.PreFinalize, WatchedAddons, OnPreFinalize);
         Svc.AddonLifecycle.UnregisterListener(AddonEvent.PostRequestedUpdate, "InventoryRetainerLarge", OnLargeRequestedUpdate);
@@ -334,7 +336,7 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
 
     private void ClearCache() {
         if (slotCache == null) return;
-        new Span<int>(slotCache, TotalSlots * EntryInts).Clear();
+        new Span<RetainerItemEntry>(slotCache, TotalSlots).Clear();
         foreach (var name in nameCache)
             if (name != 0) *(byte*)name = 0;
     }
@@ -350,15 +352,16 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
 
         if (Active) {
             // The game re-shows these on tab change.
-            foreach (var ptr in hiddenGrids) {
-                var grid = (AtkUnitBase*)ptr;
+            foreach (var gridAddress in hiddenGrids) {
+                var grid = (AtkUnitBase*)gridAddress;
                 if (grid->RootNode != null && grid->RootNode->IsVisible())
                     grid->RootNode->ToggleVisibility(false);
             }
             return;
         }
 
-        if (TryFindWindow("InventoryRetainer", WindowKind.Normal) || TryFindWindow("InventoryRetainerLarge", WindowKind.Large)) { }
+        if (!TryFindWindow("InventoryRetainer", WindowKind.Normal))
+            TryFindWindow("InventoryRetainerLarge", WindowKind.Large);
     }
 
     private bool TryFindWindow(string name, WindowKind windowKind) {
@@ -366,15 +369,15 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
         if (window == null || !window->IsReady || !window->IsVisible) return false;
         if ((nint)window == lastFailedWindow) return true;
 
-        var found = windowKind == WindowKind.Normal ? NormalGrids(window) : LargeGrids(window);
-        if (found == null) {
-            if (++framesWithoutGrids == 120)
+        var foundGrids = windowKind == WindowKind.Normal ? NormalGrids(window) : LargeGrids(window);
+        if (foundGrids == null) {
+            if (++framesWithoutGrids == FramesBeforeGridWarning)
                 Svc.Log.Warning($"[{Name}] {name} is open but its grids weren't found or aren't ready: {DescribeGrids(window, windowKind)}");
             return true;
         }
         framesWithoutGrids = 0;
 
-        if (!Patch(window, windowKind, found)) {
+        if (!Patch(window, windowKind, foundGrids)) {
             Svc.Log.Warning($"[{Name}] Couldn't patch {name}: {lastPatchError}");
             lastFailedWindow = (nint)window;
             Unpatch(restoreLayout: true);
@@ -382,54 +385,51 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
         return true;
     }
 
+    private const int FramesBeforeGridWarning = 120;
     private int framesWithoutGrids;
 
     private static string DescribeGrids(AtkUnitBase* window, WindowKind windowKind) {
         var parts = new List<string>();
         var count = windowKind == WindowKind.Normal ? 1 : LargeGridCount;
         for (var i = 0; i < count; i++) {
-            var offset = windowKind == WindowKind.Normal ? NormalGridEntryOffset : LargeGridEntriesOffset + 8 * i;
-            var entry = *(nint*)((byte*)window + offset);
-            var grid = entry == 0 ? null : *(AtkUnitBase**)(entry + 8);
+            var entry = windowKind == WindowKind.Normal ? AsRetainerWindow(window)->NormalItemGrid : GridEntry(window, i);
+            var grid = entry == null ? null : entry->AtkUnitBase;
             parts.Add(grid == null ? $"#{i}: none" : $"#{i}: {grid->NameString} ready={grid->IsReady}");
         }
         return string.Join(", ", parts);
     }
 
-    private static AtkUnitBase* GridFromEntry(AtkUnitBase* window, int offset, string expectedName) {
-        var entry = *(nint*)((byte*)window + offset);
-        if (entry == 0) return null;
-        var grid = *(AtkUnitBase**)(entry + 8);
+    private static AtkUnitBase* GridFromEntry(ChildAddonInfo* entry, string expectedName) {
+        var grid = entry == null ? null : entry->AtkUnitBase;
         if (grid == null || grid->NameString != expectedName || !grid->IsReady) return null;
         return grid;
     }
 
     private static List<nint>? NormalGrids(AtkUnitBase* window) {
-        var grid = GridFromEntry(window, NormalGridEntryOffset, "RetainerGrid");
+        var grid = GridFromEntry(AsRetainerWindow(window)->NormalItemGrid, "RetainerGrid");
         return grid == null ? null : [(nint)grid];
     }
 
     private static List<nint>? LargeGrids(AtkUnitBase* window) {
         var list = new List<nint>();
         for (var i = 0; i < LargeGridCount; i++) {
-            var grid = GridFromEntry(window, LargeGridEntriesOffset + 8 * i, $"RetainerGrid{i}");
+            var grid = GridFromEntry(GridEntry(window, i), $"RetainerGrid{i}");
             if (grid == null) return null;
             list.Add((nint)grid);
         }
         return list;
     }
 
-    private static AtkComponentDragDrop* NativeSlot(AtkUnitBase* grid, int index)
-        => ((AtkComponentDragDrop**)((byte*)grid + GridSlotsOffset))[index];
+    private static RetainerWindow* AsRetainerWindow(AtkUnitBase* window) => (RetainerWindow*)window;
+    private static RetainerGrid* AsRetainerGrid(AtkUnitBase* grid) => (RetainerGrid*)grid;
 
-    private static ref int GridPage(AtkUnitBase* grid) => ref *(int*)((byte*)grid + GridPageOffset);
+    private static AtkComponentDragDrop* NativeSlot(AtkUnitBase* grid, int index) => AsRetainerGrid(grid)->Slots[index];
 
-    private static AtkAddonControl.ChildAddonInfo* GridEntry(AtkUnitBase* window, int index)
-        => *(AtkAddonControl.ChildAddonInfo**)((byte*)window + LargeGridEntriesOffset + 8 * index);
+    private static ChildAddonInfo* GridEntry(AtkUnitBase* window, int index) => AsRetainerWindow(window)->LargeGrids[index];
 
-    private bool Patch(AtkUnitBase* window, WindowKind windowKind, List<nint> found) {
+    private bool Patch(AtkUnitBase* window, WindowKind windowKind, List<nint> foundGrids) {
         lastPatchError = "";
-        kind = windowKind;
+        patchedWindowKind = windowKind;
 
         slotsPerPage = Math.Clamp(Config.SlotsPerInventory, NativeSlotsPerPage, TotalSlots);
         columns = Math.Clamp(Config.Columns, NativeColumns, MaxColumns);
@@ -437,7 +437,7 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
         rows = RowsFor(slotsPerPage, columns);
         lastRows = RowsFor(TotalSlots - (pageCount - 1) * slotsPerPage, columns);
 
-        var measureGrid = (AtkUnitBase*)found[0];
+        var measureGrid = (AtkUnitBase*)foundGrids[0];
         var first = NativeSlot(measureGrid, 0);
         var second = NativeSlot(measureGrid, 1);
         var nextRow = NativeSlot(measureGrid, NativeColumns);
@@ -467,19 +467,19 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
         var lastRowTopScreenY = firstNode->ScreenY + (NativeRows - 1) * rowPitch * measureGrid->Scale;
 
         if (windowKind == WindowKind.Large) {
-            for (var g = 0; g < LargeGridCount; g++) {
-                var gridEntry = GridEntry(window, g);
-                gridPositions[g] = gridEntry == null ? default : (gridEntry->PositionX, gridEntry->PositionY);
+            for (var gridIndex = 0; gridIndex < LargeGridCount; gridIndex++) {
+                var gridEntry = GridEntry(window, gridIndex);
+                gridPositions[gridIndex] = gridEntry == null ? default : (gridEntry->PositionX, gridEntry->PositionY);
             }
         }
-        var gridsRight = GridsRight(window, windowKind, found);
+        var gridsRight = GridsRight(window, windowKind, foundGrids);
 
         ClearCache();
 
         var itemGrids = windowKind == WindowKind.Normal ? 1 : Math.Min(pageCount, LargeGridCount);
-        for (var g = 0; g < itemGrids; g++) {
-            var grid = (AtkUnitBase*)found[g];
-            var patched = new PatchedGrid { Grid = (nint)grid, Index = g };
+        for (var gridIndex = 0; gridIndex < itemGrids; gridIndex++) {
+            var grid = (AtkUnitBase*)foundGrids[gridIndex];
+            var patched = new PatchedGrid { Grid = (nint)grid, Index = gridIndex };
             grids.Add(patched);
             if (!LayOutSlots(grid, patched)) return false;
 
@@ -497,14 +497,14 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
             recordingBottom = false;
         }
 
-        var tabs = (AtkComponentRadioButton**)((byte*)window + TabButtonsOffset);
+        var tabs = AsRetainerWindow(window)->Tabs;
         if (windowKind == WindowKind.Normal) {
             if (pageCount < NativePages && tabs[pageCount] != null && tabs[NormalCrystalTab] != null && tabs[pageCount]->OwnerNode != null && tabs[NormalCrystalTab]->OwnerNode != null) {
                 var firstHidden = (AtkResNode*)tabs[pageCount]->OwnerNode;
                 var (hiddenX, hiddenY) = (firstHidden->X, firstHidden->Y);
-                for (var t = pageCount; t < NativePages; t++) {
-                    if (tabs[t] == null || tabs[t]->OwnerNode == null) continue;
-                    var tab = (AtkResNode*)tabs[t]->OwnerNode;
+                for (var tabIndex = pageCount; tabIndex < NativePages; tabIndex++) {
+                    if (tabs[tabIndex] == null || tabs[tabIndex]->OwnerNode == null) continue;
+                    var tab = (AtkResNode*)tabs[tabIndex]->OwnerNode;
                     SaveNode(tab);
                     tab->ToggleVisibility(false);
                 }
@@ -512,7 +512,7 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
             }
         }
         else {
-            PatchLargeTabs(window, found, tabs);
+            PatchLargeTabs(window, foundGrids, tabs);
         }
 
         // The expanded window can also shrink, when no tab has a right-hand inventory.
@@ -537,22 +537,23 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
             AddExpandButton(window);
         }
 
-        Refresh();
+        RefreshPatchedGrids();
+        LayoutGeneration++;
         Svc.Log.Information($"[{Name}] Patched {window->NameString}: {pageCount} inventories of {slotsPerPage} in {columns} columns, {grids.Count} grid(s), pitch {columnPitch}x{rowPitch}, {(extraWidth >= 0 ? "+" : "")}{extraWidth}x{(extraHeight >= 0 ? "+" : "")}{extraHeight}px per grid.");
         return true;
     }
 
-    private void PatchLargeTabs(AtkUnitBase* window, List<nint> found, AtkComponentRadioButton** tabs) {
+    private void PatchLargeTabs(AtkUnitBase* window, List<nint> foundGrids, AtkComponentRadioButton** tabs) {
         itemTabs = (Math.Min(pageCount, LargeGridCount) + LargeGridsPerTab - 1) / LargeGridsPerTab;
-        tabSpace = 0;
+        freedTabHeight = 0;
 
-        for (var g = pageCount; g < LargeGridCount; g++) {
-            var grid = (AtkUnitBase*)found[g];
+        for (var gridIndex = pageCount; gridIndex < LargeGridCount; gridIndex++) {
+            var grid = (AtkUnitBase*)foundGrids[gridIndex];
             hiddenGrids.Add((nint)grid);
             if (grid->RootNode != null) grid->RootNode->ToggleVisibility(false);
         }
 
-        var entry = *(AtkAddonControl.ChildAddonInfo**)((byte*)window + LargeCrystalEntryOffset);
+        var entry = AsRetainerWindow(window)->LargeCrystalGrid;
         var crystalGrid = entry == null ? null : entry->AtkUnitBase;
         if (crystalGrid == null || crystalGrid->RootNode == null) {
             Svc.Log.Warning($"[{Name}] The expanded window's crystal grid wasn't found; leaving the crystals on their own tab.");
@@ -561,13 +562,13 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
         }
 
         // A lone tab switches nothing, so hide it as well.
-        for (var t = itemTabs == 1 ? 0 : itemTabs; t < LargeTabCount; t++) {
-            if (tabs[t] == null || tabs[t]->OwnerNode == null) continue;
-            var tab = (AtkResNode*)tabs[t]->OwnerNode;
+        for (var tabIndex = itemTabs == 1 ? 0 : itemTabs; tabIndex < LargeTabCount; tabIndex++) {
+            if (tabs[tabIndex] == null || tabs[tabIndex]->OwnerNode == null) continue;
+            var tab = (AtkResNode*)tabs[tabIndex]->OwnerNode;
             SaveNode(tab);
             tab->ToggleVisibility(false);
         }
-        if (itemTabs == 1) CloseTabSpace(window, (AtkUnitBase*)found[0], tabs[0]);
+        if (itemTabs == 1) CloseTabSpace(window, (AtkUnitBase*)foundGrids[0], tabs[0]);
 
         crystalEntry = entry;
         crystalSavedPosition = (entry->PositionX, entry->PositionY);
@@ -577,10 +578,10 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
         crystalContentLeft = left;
         crystalContentBottom = bottom;
         crystalContentRight = right;
-        anchor = Math.Clamp(Config.CrystalInventory, 1, Math.Min(pageCount, LargeGridCount)) - 1;
-        side = Config.CrystalPosition;
+        crystalAnchorGrid = Math.Clamp(Config.CrystalInventory, 1, Math.Min(pageCount, LargeGridCount)) - 1;
+        crystalSide = Config.CrystalPosition;
 
-        var freeRows = rows - (anchor == pageCount - 1 ? lastRows : rows);
+        var freeRows = rows - (crystalAnchorGrid == pageCount - 1 ? lastRows : rows);
         crystalHeight = (ushort)Math.Max(0, MathF.Round(CrystalGap + bottom - top - freeRows * slotRowPitch));
         crystalWidth = (ushort)Math.Max(0, MathF.Round(CrystalGap + right - left));
         // Few rows shrink the window, so crystals at the side can overhang the grids.
@@ -588,12 +589,12 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
         crystalSideHeight = (ushort)Math.Max(0, MathF.Round(bottom - top - gridSlotsHeight));
 
         var tabRight = CrystalX() + crystalContentRight;
-        var anchorTab = anchor / LargeGridsPerTab;
-        for (var g = anchorTab * LargeGridsPerTab; g < (anchorTab + 1) * LargeGridsPerTab && g < pageCount; g++)
-            tabRight = Math.Max(tabRight, SlotsRight(g) + CrystalShiftX(g));
+        var anchorTab = crystalAnchorGrid / LargeGridsPerTab;
+        for (var gridIndex = anchorTab * LargeGridsPerTab; gridIndex < (anchorTab + 1) * LargeGridsPerTab && gridIndex < pageCount; gridIndex++)
+            tabRight = Math.Max(tabRight, SlotsRight(gridIndex) + CrystalShiftX(gridIndex));
         crystalExtraWidth = (ushort)Math.Max(0, MathF.Round(tabRight - LargeSlotsRight()));
 
-        Svc.Log.Debug($"[{Name}] Crystal grid: window {crystalGrid->RootNode->Width}x{crystalGrid->RootNode->Height}, contents X {left:0.#}-{right:0.#} Y {top:0.#}-{bottom:0.#}; {side} of inventory {anchor + 1}, extra {crystalExtraWidth}x{CrystalExtraHeight}");
+        Svc.Log.Debug($"[{Name}] Crystal grid: window {crystalGrid->RootNode->Width}x{crystalGrid->RootNode->Height}, contents X {left:0.#}-{right:0.#} Y {top:0.#}-{bottom:0.#}; {crystalSide} of inventory {crystalAnchorGrid + 1}, extra {crystalExtraWidth}x{CrystalExtraHeight}");
     }
 
     // Moves the slots up to where the tab's top was, taking along what sits between, and shortens the window.
@@ -604,62 +605,62 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
         var tabNode = (AtkResNode*)tab->OwnerNode;
         var tabTop = LocalY(tabNode, root);
         var slotsTop = gridPositions[0].Y + LocalY((AtkResNode*)first->OwnerNode, grid->RootNode);
-        tabSpace = (int)MathF.Round(slotsTop - tabTop);
-        if (tabSpace <= 0) {
-            tabSpace = 0;
+        freedTabHeight = (int)MathF.Round(slotsTop - tabTop);
+        if (freedTabHeight <= 0) {
+            freedTabHeight = 0;
             return;
         }
 
-        foreach (var ptr in Children(root)) {
-            var child = (AtkResNode*)ptr;
+        foreach (var childAddress in Children(root)) {
+            var child = (AtkResNode*)childAddress;
             if (child == (AtkResNode*)window->WindowNode || child == (AtkResNode*)window->WindowCollisionNode) continue;
             if (child->Y < tabTop - 1 || child->Y >= slotsTop) continue;
             var stretched = bottomOps.Contains(((nint)child, true));
-            MoveNode(child, child->X, child->Y - tabSpace);
-            // ShiftBottom below shortens it, but its bottom should only move by tabSpace.
-            if (stretched) GrowNode(child, tabSpace);
+            MoveNode(child, child->X, child->Y - freedTabHeight);
+            // ShiftBottom below shortens it, but its bottom should only move by freedTabHeight.
+            if (stretched) GrowNode(child, freedTabHeight);
         }
-        ShiftBottom(-tabSpace);
+        ShiftBottom(-freedTabHeight);
     }
 
     // Expanded window; excludes any shift aside for the crystals.
-    private float SlotsRight(int g)
-        => gridPositions[g].X + g % LargeGridsPerTab * extraWidth + slotOffsetX + (columns - 1) * slotColumnPitch + slotWidth;
+    private float SlotsRight(int gridIndex)
+        => gridPositions[gridIndex].X + gridIndex % LargeGridsPerTab * extraWidth + slotOffsetX + (columns - 1) * slotColumnPitch + slotWidth;
 
-    private float SlotsLeft(int g) => gridPositions[g].X + g % LargeGridsPerTab * extraWidth + slotOffsetX;
+    private float SlotsLeft(int gridIndex) => gridPositions[gridIndex].X + gridIndex % LargeGridsPerTab * extraWidth + slotOffsetX;
 
     private float LargeSlotsRight() {
         var right = 0f;
-        for (var g = 0; g < Math.Min(pageCount, LargeGridCount); g++)
-            right = Math.Max(right, SlotsRight(g));
+        for (var gridIndex = 0; gridIndex < Math.Min(pageCount, LargeGridCount); gridIndex++)
+            right = Math.Max(right, SlotsRight(gridIndex));
         return right;
     }
 
-    private int CrystalShiftX(int g) {
-        if (g / LargeGridsPerTab != anchor / LargeGridsPerTab) return 0;
-        var column = g % LargeGridsPerTab;
-        var anchorColumn = anchor % LargeGridsPerTab;
-        return (side == CrystalSide.Left && column >= anchorColumn) || (side == CrystalSide.Right && column > anchorColumn) ? crystalWidth : 0;
+    private int CrystalShiftX(int gridIndex) {
+        if (gridIndex / LargeGridsPerTab != crystalAnchorGrid / LargeGridsPerTab) return 0;
+        var column = gridIndex % LargeGridsPerTab;
+        var anchorColumn = crystalAnchorGrid % LargeGridsPerTab;
+        return (crystalSide == CrystalSide.Left && column >= anchorColumn) || (crystalSide == CrystalSide.Right && column > anchorColumn) ? crystalWidth : 0;
     }
 
     private float CrystalX() {
-        var slotsLeft = SlotsLeft(anchor);
-        var slotsRight = SlotsRight(anchor);
-        return side switch {
+        var slotsLeft = SlotsLeft(crystalAnchorGrid);
+        var slotsRight = SlotsRight(crystalAnchorGrid);
+        return crystalSide switch {
             CrystalSide.Right => slotsRight + CrystalGap - crystalContentLeft,
             CrystalSide.Left => slotsLeft - crystalContentLeft,
             // Align with the window's nearer edge.
-            _ => anchor % LargeGridsPerTab == 0 ? slotsLeft - crystalContentLeft : slotsRight - crystalContentRight,
+            _ => crystalAnchorGrid % LargeGridsPerTab == 0 ? slotsLeft - crystalContentLeft : slotsRight - crystalContentRight,
         };
     }
 
-    private ushort CrystalExtraHeight => side is CrystalSide.Right or CrystalSide.Left ? crystalSideHeight : crystalHeight;
+    private ushort CrystalExtraHeight => crystalSide is CrystalSide.Right or CrystalSide.Left ? crystalSideHeight : crystalHeight;
 
-    private float GridsRight(AtkUnitBase* window, WindowKind windowKind, List<nint> found) {
+    private float GridsRight(AtkUnitBase* window, WindowKind windowKind, List<nint> foundGrids) {
         var entry = windowKind == WindowKind.Normal
-            ? *(AtkAddonControl.ChildAddonInfo**)((byte*)window + NormalGridEntryOffset)
+            ? AsRetainerWindow(window)->NormalItemGrid
             : GridEntry(window, LargeGridsPerTab - 1);
-        var grid = windowKind == WindowKind.Normal ? (AtkUnitBase*)found[0] : (AtkUnitBase*)found[LargeGridsPerTab - 1];
+        var grid = windowKind == WindowKind.Normal ? (AtkUnitBase*)foundGrids[0] : (AtkUnitBase*)foundGrids[LargeGridsPerTab - 1];
         var first = grid == null ? null : NativeSlot(grid, 0);
         if (entry == null || grid == null || grid->RootNode == null || first == null || first->OwnerNode == null)
             return window->RootNode == null ? 0 : window->RootNode->Width - 20;
@@ -734,8 +735,8 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
         var scale = window->Scale;
         var threshold = nativeBottomScreenY - 1;
 
-        foreach (var ptr in Children(root)) {
-            var child = (AtkResNode*)ptr;
+        foreach (var childAddress in Children(root)) {
+            var child = (AtkResNode*)childAddress;
             if (child == (AtkResNode*)window->WindowNode || child == (AtkResNode*)window->WindowCollisionNode) continue;
             var bottom = child->ScreenY + child->Height * scale;
             // Must start above the last row, or the slot count label gets stretched.
@@ -770,7 +771,7 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
 
     // Normal window: next to the footer button.
     private void AddExpandButton(AtkUnitBase* window) {
-        var footerButton = *(AtkComponentBase**)((byte*)window + FooterNodeOffsets[2]);
+        var footerButton = AsRetainerWindow(window)->FooterButton;
         if (footerButton == null || footerButton->OwnerNode == null || footerButton->OwnerNode->AtkResNode.ParentNode == null) return;
         var anchorNode = (AtkResNode*)footerButton->OwnerNode;
 
@@ -790,7 +791,7 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
     private void SwitchToExpanded() {
         var window = patchedWindow;
         var agent = AgentModule.Instance()->GetAgentByInternalId(AgentId.Retainer);
-        if (window == null || kind != WindowKind.Normal || agent == null || agent->AddonId != window->Id) return;
+        if (window == null || patchedWindowKind != WindowKind.Normal || agent == null || agent->AddonId != window->Id) return;
 
         Svc.GameConfig.Set(Dalamud.Game.Config.UiConfigOption.ItemInventryRetainerWindowSizeType, 1u);
         window->Close(false);
@@ -810,16 +811,16 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
             if (window != null && restoreLayout) window->UldManager.UpdateDrawNodeList();
         }
 
-        if (kind == WindowKind.Large && window != null && restoreLayout) {
+        if (patchedWindowKind == WindowKind.Large && window != null && restoreLayout) {
             if (crystalEntry != null) {
                 crystalEntry->PositionX = crystalSavedPosition.X;
                 crystalEntry->PositionY = crystalSavedPosition.Y;
             }
-            for (var g = 0; g < LargeGridCount; g++) {
-                var gridEntry = GridEntry(window, g);
+            for (var gridIndex = 0; gridIndex < LargeGridCount; gridIndex++) {
+                var gridEntry = GridEntry(window, gridIndex);
                 if (gridEntry == null) continue;
-                gridEntry->PositionX = gridPositions[g].X;
-                gridEntry->PositionY = gridPositions[g].Y;
+                gridEntry->PositionX = gridPositions[gridIndex].X;
+                gridEntry->PositionY = gridPositions[gridIndex].Y;
             }
         }
 
@@ -853,14 +854,15 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
         var redraw = new List<nint>();
         foreach (var patched in grids) redraw.Add(patched.Grid);
         var wasHidden = new List<nint>(hiddenGrids);
-        var wasLarge = kind == WindowKind.Large;
+        var wasLarge = patchedWindowKind == WindowKind.Large;
         grids.Clear();
         hiddenGrids.Clear();
         crystalEntry = null;
-        tabSpace = 0;
+        freedTabHeight = 0;
         crystalShown = false;
         bottomOps.Clear();
         rightOps.Clear();
+        reservedBottomSpace = 0;
         patchedWindow = null;
 
         if (!restoreLayout || window == null) return;
@@ -871,12 +873,12 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
             var tab = large->TabIndex;
             large->TabIndex = -1;
             setTabLargeHook!.Original(large, tab);
-            foreach (var ptr in wasHidden) {
-                var grid = (AtkUnitBase*)ptr;
-                for (var g = 0; g < LargeGridCount; g++) {
-                    var gridEntry = GridEntry(window, g);
+            foreach (var gridAddress in wasHidden) {
+                var grid = (AtkUnitBase*)gridAddress;
+                for (var gridIndex = 0; gridIndex < LargeGridCount; gridIndex++) {
+                    var gridEntry = GridEntry(window, gridIndex);
                     if (gridEntry != null && gridEntry->AtkUnitBase == grid && grid->RootNode != null)
-                        grid->RootNode->ToggleVisibility(g / LargeGridsPerTab == tab);
+                        grid->RootNode->ToggleVisibility(gridIndex / LargeGridsPerTab == tab);
                 }
             }
         }
@@ -897,11 +899,11 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
         if (addon == lastFailedWindow) lastFailedWindow = 0;
         if (!Active) return;
 
-        var ours = addon == (nint)patchedWindow || hiddenGrids.Contains(addon);
+        var isPatchedAddon = addon == (nint)patchedWindow || hiddenGrids.Contains(addon);
         foreach (var patched in grids)
-            ours |= addon == patched.Grid;
+            isPatchedAddon |= addon == patched.Grid;
 
-        if (ours) {
+        if (isPatchedAddon) {
             // The game frees these nodes next; nothing to restore.
             savedNodes.Clear();
             Unpatch(restoreLayout: false);
@@ -935,8 +937,8 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
 
     private void ShiftBottom(int amount) {
         if (amount == 0) return;
-        foreach (var (ptr, stretch) in bottomOps) {
-            var node = (AtkResNode*)ptr;
+        foreach (var (nodeAddress, stretch) in bottomOps) {
+            var node = (AtkResNode*)nodeAddress;
             if (stretch) node->SetHeight((ushort)Math.Max(0, node->Height + amount));
             else node->SetPositionFloat(node->X, node->Y + amount);
         }
@@ -950,8 +952,8 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
         var oldWidth = root->Width;
         if (gridsRight <= 0) gridsRight = oldWidth - 20;
 
-        foreach (var ptr in Children(root)) {
-            var child = (AtkResNode*)ptr;
+        foreach (var childAddress in Children(root)) {
+            var child = (AtkResNode*)childAddress;
             if (child == (AtkResNode*)window->WindowNode || child == (AtkResNode*)window->WindowCollisionNode) continue;
             if (child->Width == 0) continue;
             var left = child->X;
@@ -977,61 +979,59 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
     }
 
     private void PlanRight(AtkResNode* node, bool stretch) {
-        foreach (var (ptr, _) in rightOps)
-            if (ptr == (nint)node) return;
+        foreach (var (nodeAddress, _) in rightOps)
+            if (nodeAddress == (nint)node) return;
         SaveNode(node);
         rightOps.Add(((nint)node, stretch));
     }
 
     private void ShiftRight(int amount) {
         if (amount == 0) return;
-        foreach (var (ptr, stretch) in rightOps) {
-            var node = (AtkResNode*)ptr;
+        foreach (var (nodeAddress, stretch) in rightOps) {
+            var node = (AtkResNode*)nodeAddress;
             if (stretch) node->SetWidth((ushort)Math.Max(0, node->Width + amount));
             else node->SetPositionFloat(node->X + amount, node->Y);
         }
     }
 
     private void ApplyLargeTabLayout() {
-        if (!Active || kind != WindowKind.Large) return;
+        if (!Active || patchedWindowKind != WindowKind.Large) return;
         var window = patchedWindow;
         var tab = ((AddonInventoryRetainerLarge*)window)->TabIndex;
-        var show = crystalEntry != null && tab == anchor / LargeGridsPerTab;
-        for (var g = 0; g < LargeGridCount; g++) {
-            var gridEntry = GridEntry(window, g);
+        var show = crystalEntry != null && tab == crystalAnchorGrid / LargeGridsPerTab;
+        for (var gridIndex = 0; gridIndex < LargeGridCount; gridIndex++) {
+            var gridEntry = GridEntry(window, gridIndex);
             if (gridEntry == null) continue;
-            gridEntry->PositionX = (short)(gridPositions[g].X + g % LargeGridsPerTab * extraWidth);
-            gridEntry->PositionY = (short)(gridPositions[g].Y - tabSpace);
+            gridEntry->PositionX = (short)(gridPositions[gridIndex].X + gridIndex % LargeGridsPerTab * extraWidth);
+            gridEntry->PositionY = (short)(gridPositions[gridIndex].Y - freedTabHeight);
             if (!show) continue;
-            gridEntry->PositionX += (short)CrystalShiftX(g);
-            if (side == CrystalSide.Above && g == anchor)
+            gridEntry->PositionX += (short)CrystalShiftX(gridIndex);
+            if (crystalSide == CrystalSide.Above && gridIndex == crystalAnchorGrid)
                 gridEntry->PositionY += (short)CrystalFullHeight;
         }
 
         if (crystalEntry == null) return;
-        var control = (AtkAddonControl*)((byte*)window + LargeAddonControlOffset);
+        var control = &((AddonInventoryRetainerLarge*)window)->AddonControl;
 
         if (show) {
-            var entry = GridEntry(window, anchor);
+            var entry = GridEntry(window, crystalAnchorGrid);
             var grid = entry == null ? null : entry->AtkUnitBase;
             var first = grid == null ? null : NativeSlot(grid, 0);
             if (grid != null && grid->RootNode != null && first != null && first->OwnerNode != null) {
                 var firstSlot = (AtkResNode*)first->OwnerNode;
-                var anchorRows = anchor == pageCount - 1 ? lastRows : rows;
-                var slotsTop = gridPositions[anchor].Y - tabSpace + LocalY(firstSlot, grid->RootNode);
+                var anchorRows = crystalAnchorGrid == pageCount - 1 ? lastRows : rows;
+                var slotsTop = gridPositions[crystalAnchorGrid].Y - freedTabHeight + LocalY(firstSlot, grid->RootNode);
                 var slotsBottom = slotsTop + (anchorRows - 1) * slotRowPitch + firstSlot->Height;
-                var y = side == CrystalSide.Below ? slotsBottom + CrystalGap - crystalContentTop : slotsTop - crystalContentTop;
+                var y = crystalSide == CrystalSide.Below ? slotsBottom + CrystalGap - crystalContentTop : slotsTop - crystalContentTop;
                 crystalEntry->PositionX = (short)MathF.Round(CrystalX());
                 crystalEntry->PositionY = (short)MathF.Round(y);
             }
-            showChild(control, *(int*)((byte*)crystalEntry + ChildAddonIdOffset), 0, 0);
+            ShowChild(control, crystalEntry, hideOthers: false);
             RedrawCrystals();
         }
         else if (tab == LargeNativeCrystalTab) {
             // With 5 inventories the crystals' tab is back; show only inventory 5 there.
-            var fifth = GridEntry(window, LargeGridCount - 1);
-            if (fifth != null)
-                showChild(control, *(int*)((byte*)fifth + ChildAddonIdOffset), 1, 0);
+            ShowChild(control, GridEntry(window, LargeGridCount - 1), hideOthers: true);
         }
 
         if (show != crystalShown) {
@@ -1113,15 +1113,17 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
         }
     }
 
-    private static readonly int[] FooterNodeOffsets = [0x240, 0x248, 0x250];
-
     // Labels level with the last row, which GrowWindow's rule misses.
     private void MoveFooter(AtkUnitBase* window, float lastRowTopScreenY, int extraHeight) {
         var scale = window->Scale;
-        foreach (var offset in FooterNodeOffsets) {
-            var pointer = *(nint*)((byte*)window + offset);
-            if (pointer == 0) continue;
-            var node = offset == 0x250 ? ((AtkComponentBase*)pointer)->OwnerNode == null ? null : (AtkResNode*)((AtkComponentBase*)pointer)->OwnerNode : (AtkResNode*)pointer;
+        var retainerWindow = AsRetainerWindow(window);
+        var footerButton = retainerWindow->FooterButton;
+        var footerNodes = new[] {
+            (AtkResNode*)retainerWindow->UsedSlotsText,
+            (AtkResNode*)retainerWindow->GilText,
+            footerButton == null || footerButton->OwnerNode == null ? null : (AtkResNode*)footerButton->OwnerNode,
+        };
+        foreach (var node in footerNodes) {
             if (node == null) continue;
 
             var bottom = node->ScreenY + node->Height * scale;
@@ -1156,7 +1158,7 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
         return children;
     }
 
-    private void Refresh() {
+    private void RefreshPatchedGrids() {
         var list = new List<nint>();
         foreach (var patched in grids) list.Add(patched.Grid);
         RefreshGrids(list);
@@ -1170,22 +1172,85 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
 
         FillItemArraysDetour(agent, numbers[NumberArrayInventoryRetainer], strings[StringArrayInventoryRetainer]);
         foreach (var grid in gridList)
-            GridUpdateDetour((AtkUnitBase*)grid, numbers, strings);
+            GridRequestedUpdateDetour((AtkUnitBase*)grid, numbers, strings);
+    }
+
+    #endregion
+
+    #region For other features
+
+    // Set while enabled; other features use it to fit in with this one's layout.
+    internal static RetainerLargerPages? Instance { get; private set; }
+
+    internal delegate void SlotVisitor(AtkResNode* slotNode, int sorterIndex);
+
+    private int reservedBottomSpace;
+
+    /// <summary>Changes whenever a window is laid out again, which undoes anything reserved in it.</summary>
+    internal int LayoutGeneration { get; private set; }
+
+    /// <summary>False once laying out the window has failed, so it's left as the game made it.</summary>
+    internal bool WillLayOut(AtkUnitBase* window) => (nint)window != lastFailedWindow;
+
+    internal bool HasLaidOut(AtkUnitBase* window) => Active && patchedWindow == window;
+
+    internal int SlotsPerPage => slotsPerPage;
+
+    internal int PageCount => pageCount;
+
+    /// <summary>The slot count text, which leads the footer when it moves.</summary>
+    internal AtkResNode* FooterAnchor => Active ? (AtkResNode*)AsRetainerWindow(patchedWindow)->UsedSlotsText : null;
+
+    /// <summary>The bottom of the crystals in the window's coordinates, when they're shown with the inventories.</summary>
+    internal bool TryGetCrystalsBottom(out float bottom) {
+        bottom = Active && crystalShown && crystalEntry != null ? crystalEntry->PositionY + crystalContentBottom : 0;
+        return Active && crystalShown && crystalEntry != null;
+    }
+
+    internal void ForEachSlot(SlotVisitor visit) {
+        if (!Active) return;
+
+        foreach (var patched in grids) {
+            var grid = (AtkUnitBase*)patched.Grid;
+            var page = PageOf(patched);
+            if (page < 0 || !grid->IsVisible || grid->RootNode == null || !grid->RootNode->IsVisible()) continue;
+
+            for (var slotIndex = 0; slotIndex < slotsPerPage; slotIndex++) {
+                var slot = slotIndex < NativeSlotsPerPage
+                    ? NativeSlot(grid, slotIndex)
+                    : slotIndex - NativeSlotsPerPage < patched.Nodes.Count ? patched.Nodes[slotIndex - NativeSlotsPerPage].Component : null;
+                if (slot == null || slot->OwnerNode == null) continue;
+
+                var node = (AtkResNode*)slot->OwnerNode;
+                if (node->IsVisible()) visit(node, page * slotsPerPage + slotIndex);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Keeps <paramref name="height"/> free between the inventories and the footer. It moves with the footer as
+    /// tabs change, and is given back when the window is laid out again.
+    /// </summary>
+    internal void ReserveBottomSpace(int height) {
+        if (!Active || height == reservedBottomSpace) return;
+
+        ShiftBottom(height - reservedBottomSpace);
+        reservedBottomSpace = height;
     }
 
     #endregion
 
     #region Hooks
 
-    private PatchedGrid? Find(AtkUnitBase* grid) {
+    private PatchedGrid? FindPatchedGrid(AtkUnitBase* grid) {
         foreach (var patched in grids)
             if (patched.Grid == (nint)grid) return patched;
         return null;
     }
 
     private int PageOf(PatchedGrid patched) {
-        if (kind == WindowKind.Normal) {
-            var page = GridPage((AtkUnitBase*)patched.Grid);
+        if (patchedWindowKind == WindowKind.Normal) {
+            var page = AsRetainerGrid((AtkUnitBase*)patched.Grid)->Page;
             return page >= 0 && page < pageCount ? page : -1;
         }
         return patched.Index;
@@ -1203,7 +1268,7 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
         var sorter = RetainerSorter();
         if (sorter == null) return 0;
 
-        *inventoryType = 9999;
+        *inventoryType = (int)GameInventoryType.Invalid;
         if (page < 0 || page >= pageCount || pageSlot < 0 || pageSlot >= slotsPerPage) return 0;
 
         var index = page * slotsPerPage + pageSlot;
@@ -1222,7 +1287,7 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
     private void FillItemArraysDetour(nint agent, NumberArrayData* numbers, StringArrayData* strings) {
         var sorter = Active ? RetainerSorter() : null;
         if (sorter == null || slotCache == null || numbers == null || strings == null
-            || sorter->Items.LongCount != TotalSlots || numbers->AtkArrayData.Size < 1 + EntryInts * ArrayWindow) {
+            || sorter->Items.LongCount != TotalSlots || numbers->AtkArrayData.Size < ItemArrayIntCount) {
             fillHook!.Original(agent, numbers, strings);
             return;
         }
@@ -1241,15 +1306,20 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
         cachedFills++;
     }
 
+    private static InventoryRetainerNumberArray* AsItemArray(NumberArrayData* numbers) => (InventoryRetainerNumberArray*)numbers->IntArray;
+
+    private static RetainerItemEntry* ItemEntries(NumberArrayData* numbers)
+        => (RetainerItemEntry*)Unsafe.AsPointer(ref AsItemArray(numbers)->Items[0]);
+
     private void CacheFill(NumberArrayData* numbers, StringArrayData* strings, int rotation) {
-        var ints = numbers->IntArray;
-        var start = ((ints[0] >> 8) & 0xFFFF) * NativeSlotsPerPage;
-        for (var e = 0; e < ArrayWindow && start + e < TotalSlots; e++) {
-            var index = (rotation + start + e) % TotalSlots;
-            new ReadOnlySpan<int>(ints + 1 + EntryInts * e, EntryInts).CopyTo(new Span<int>(slotCache + EntryInts * index, EntryInts));
+        var entries = ItemEntries(numbers);
+        var start = AsItemArray(numbers)->FirstTabIndex * NativeSlotsPerPage;
+        for (var entryIndex = 0; entryIndex < ArrayWindow && start + entryIndex < TotalSlots; entryIndex++) {
+            var index = (rotation + start + entryIndex) % TotalSlots;
+            slotCache[index] = entries[entryIndex];
 
             var target = (byte*)nameCache[index];
-            var source = e < strings->AtkArrayData.Size ? strings->StringArray[e].Value : null;
+            var source = entryIndex < strings->AtkArrayData.Size ? strings->StringArray[entryIndex].Value : null;
             var length = 0;
             if (source != null)
                 while (length < NameBufferSize - 1 && source[length] != 0) length++;
@@ -1279,33 +1349,33 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
             tab = window->TabIndex == NormalCrystalTab ? pageCount - 1 : NormalCrystalTab;
 
         setTabHook!.Original(window, tab);
-        Refresh();
+        RefreshPatchedGrids();
     }
 
     private void SetTabLargeDetour(AddonInventoryRetainerLarge* window, int tab) {
-        var ours = Active && (AtkUnitBase*)window == patchedWindow;
+        var isPatchedWindow = Active && (AtkUnitBase*)window == patchedWindow;
 
-        if (ours && tab >= itemTabs)
+        if (isPatchedWindow && tab >= itemTabs)
             tab = window->TabIndex == itemTabs - 1 ? 0 : itemTabs - 1;
 
         setTabLargeHook!.Original(window, tab);
-        if (!ours) return;
+        if (!isPatchedWindow) return;
 
-        foreach (var ptr in hiddenGrids) {
-            var grid = (AtkUnitBase*)ptr;
+        foreach (var gridAddress in hiddenGrids) {
+            var grid = (AtkUnitBase*)gridAddress;
             if (grid->RootNode != null) grid->RootNode->ToggleVisibility(false);
         }
         ApplyLargeTabLayout();
-        Refresh();
+        RefreshPatchedGrids();
     }
 
-    private void GridUpdateDetour(AtkUnitBase* grid, NumberArrayData** numbers, StringArrayData** strings) {
+    private void GridRequestedUpdateDetour(AtkUnitBase* grid, NumberArrayData** numbers, StringArrayData** strings) {
         if (!Active) {
             gridUpdateHook!.Original(grid, numbers, strings);
             return;
         }
 
-        var patched = Find(grid);
+        var patched = FindPatchedGrid(grid);
         if (patched == null) {
             if (!hiddenGrids.Contains((nint)grid)) gridUpdateHook!.Original(grid, numbers, strings);
             return;
@@ -1313,7 +1383,7 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
 
         var page = PageOf(patched);
         if (page < 0 || slotCache == null) return;
-        var mode = *(int*)((byte*)grid + GridModeOffset);
+        var dimsGlamourItems = AsRetainerGrid(grid)->Mode == GridModeDimsGlamourItems;
 
         var draggedSlot = -1;
         var dragging = AtkStage.Instance()->DragDropManager.DragDropS;
@@ -1340,62 +1410,56 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
             else if (slot->OwnerNode != null) ((AtkResNode*)slot->OwnerNode)->ToggleVisibility(exists);
             if (!exists) continue;
 
-            DrawSlot(grid, slot, extra, page, i, slotCache + EntryInts * index, mode, i == draggedSlot, (byte*)nameCache[index]);
+            DrawSlot(grid, slot, extra, page, i, &slotCache[index], dimsGlamourItems, i == draggedSlot, (byte*)nameCache[index]);
         }
     }
 
     // The game's texture loader must not touch KamiToolKit nodes, or disposing them releases its texture.
-    private void DrawSlot(AtkUnitBase* grid, AtkComponentDragDrop* slot, DragDropNode? extra, int page, int index, int* entry, int mode, bool beingDragged, byte* name) {
-        var iconId = entry[0];
-        var quantity = entry[2];
-        var flags = entry[3];
-        var dimmed = ((flags >> 8) & 0xFF) != 0;
-
-        setSlotDimmed(slot, (byte)(dimmed ? 1 : 0));
-        slot->Flags = dimmed ? slot->Flags | DragDropFlag.Locked : slot->Flags & ~DragDropFlag.Locked;
-        if (mode == 1 && ((flags >> 24) & 0xFF) != 0)
+    private void DrawSlot(AtkUnitBase* grid, AtkComponentDragDrop* slot, DragDropNode? extra, int page, int index, RetainerItemEntry* entry, bool dimsGlamourItems, bool beingDragged, byte* name) {
+        setSlotDimmed(slot, (byte)(entry->IsDimmed ? 1 : 0));
+        slot->Flags = entry->IsDimmed ? slot->Flags | DragDropFlag.Locked : slot->Flags & ~DragDropFlag.Locked;
+        if (dimsGlamourItems && entry->MirageFlag != 0)
             setSlotDimmed(slot, 1);
 
         slot->AtkDragDropInterface.DragDropReferenceIndex = (short)(page * slotsPerPage + index);
 
-        var iface = &slot->AtkDragDropInterface;
-        var vtable = *(nint**)iface;
+        var dragDropInterface = &slot->AtkDragDropInterface;
         var icon = slot->AtkComponentIcon;
         var iconNode = icon == null ? null : (AtkResNode*)icon->OwnerNode;
 
-        if (iconId > 0) {
-            ((delegate* unmanaged<AtkDragDropInterface*, void>)vtable[12])(iface);
-            ((delegate* unmanaged<AtkDragDropInterface*, void>)vtable[3])(iface);
-            iface->DragDropType = (DragDropType)5;
+        if (entry->IconId > 0) {
+            // Same calls as the game's grid update.
+            dragDropInterface->GetPayloadContainer();
+            dragDropInterface->GetComponentNode();
+            dragDropInterface->DragDropType = DragDropType.Item;
             if (extra != null) {
-                extra.IconId = (uint)iconId;
+                extra.IconId = (uint)entry->IconId;
                 extra.IconNode.IsVisible = !beingDragged;
             }
             else {
-                slot->LoadIcon((uint)iconId);
+                slot->LoadIcon((uint)entry->IconId);
                 if (iconNode != null) iconNode->ToggleVisibility(!beingDragged);
             }
             slot->Flags &= ~DragDropFlag.Locked;
 
-            var args = new AtkTooltipManager.AtkTooltipArgs();
-            args.Ctor();
-            *(nint*)&args = name == null || *name == 0 ? EmptyString : (nint)name;
-            args.ItemArgs.Kind = FFXIVClientStructs.FFXIV.Client.Enums.DetailKind.InventoryItem;
-            args.ItemArgs.InventoryType = (FFXIVClientStructs.FFXIV.Client.Game.InventoryType)(FirstRetainerUiContainer + page);
-            args.ItemArgs.Slot = (short)index;
-            slot->AttachTooltip((AtkTooltipType)3, grid->Id, &args);
+            var tooltipArgs = new AtkTooltipManager.AtkTooltipArgs();
+            tooltipArgs.Ctor();
+            tooltipArgs.TextArgs.Text = name == null || *name == 0 ? (byte*)EmptyString : name;
+            tooltipArgs.ItemArgs.Kind = FFXIVClientStructs.FFXIV.Client.Enums.DetailKind.InventoryItem;
+            tooltipArgs.ItemArgs.InventoryType = (GameInventoryType)(FirstRetainerUiContainer + page);
+            tooltipArgs.ItemArgs.Slot = (short)index;
+            slot->AttachTooltip(AtkTooltipType.Text | AtkTooltipType.Item, grid->Id, &tooltipArgs);
 
             if (extra != null) {
-                var count = (quantity >> 16) & 0xFFFF;
-                extra.QuantityString = count > 1 ? count.ToString() : string.Empty;
+                extra.QuantityString = entry->Quantity > 1 ? entry->Quantity.ToString() : string.Empty;
             }
             else if (icon != null) {
-                setQuantityText((uint)((quantity >> 16) & 0xFFFF), (byte)flags, *(AtkTextNode**)((byte*)icon + 0x100));
-                setIconDyes(icon, (uint)entry[4], (uint)entry[5]);
+                setQuantityText(entry->Quantity, entry->ItemType, icon->QuantityText);
+                setIconDyes(icon, entry->Dye1, entry->Dye2);
             }
         }
         else {
-            ((delegate* unmanaged<AtkDragDropInterface*, void>)vtable[14])(iface);
+            dragDropInterface->Cancel();
             if (extra != null) {
                 extra.IconId = 0;
                 extra.QuantityString = string.Empty;
@@ -1409,8 +1473,8 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
         }
     }
 
-    private void GridEventDetour(AtkUnitBase* grid, AtkEventType type, int param, AtkEvent* atkEvent, AtkEventData* data) {
-        var patched = Active ? Find(grid) : null;
+    private void GridReceiveEventDetour(AtkUnitBase* grid, AtkEventType type, int param, AtkEvent* atkEvent, AtkEventData* data) {
+        var patched = Active ? FindPatchedGrid(grid) : null;
         if (patched == null) {
             gridEventHook!.Original(grid, type, param, atkEvent, data);
             return;
@@ -1437,25 +1501,27 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
     // slot's dyes, then fix the payloads.
     private void BeginDrag(AtkUnitBase* grid, int page, int param, AtkEventType type, AtkEvent* atkEvent, AtkEventData* data) {
         var numbers = AtkStage.Instance()->GetNumberArrayData()[NumberArrayInventoryRetainer];
-        var ints = numbers == null ? null : numbers->IntArray;
+        var entries = numbers == null ? null : ItemEntries(numbers);
+        var retainerGrid = AsRetainerGrid(grid);
         var index = page * slotsPerPage + param;
-        var savedPage = GridPage(grid);
-        int savedDye1 = 0, savedDye2 = 0;
-        if (ints != null && slotCache != null && index < TotalSlots) {
-            savedDye1 = ints[5];
-            savedDye2 = ints[6];
-            ints[5] = slotCache[EntryInts * index + 4];
-            ints[6] = slotCache[EntryInts * index + 5];
-            GridPage(grid) = (ints[0] >> 8) & 0xFFFF;
+        var savedPage = retainerGrid->Page;
+        uint savedDye1 = 0, savedDye2 = 0;
+        var swapsFirstEntryDyes = entries != null && slotCache != null && index < TotalSlots;
+        if (swapsFirstEntryDyes) {
+            savedDye1 = entries[0].Dye1;
+            savedDye2 = entries[0].Dye2;
+            entries[0].Dye1 = slotCache[index].Dye1;
+            entries[0].Dye2 = slotCache[index].Dye2;
+            retainerGrid->Page = AsItemArray(numbers)->FirstTabIndex;
         }
         try {
-            gridEventHook!.Original(grid, type, ints == null ? param : 0, atkEvent, data);
+            gridEventHook!.Original(grid, type, entries == null ? param : 0, atkEvent, data);
         }
         finally {
-            GridPage(grid) = savedPage;
-            if (ints != null && slotCache != null && index < TotalSlots) {
-                ints[5] = savedDye1;
-                ints[6] = savedDye2;
+            retainerGrid->Page = savedPage;
+            if (swapsFirstEntryDyes) {
+                entries[0].Dye1 = savedDye1;
+                entries[0].Dye2 = savedDye2;
             }
         }
 
@@ -1477,41 +1543,42 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
     private static void HandleSlotClick(AtkUnitBase* grid, int page, int slot, AtkEventData* data) {
         var dragDropInterface = data->DragDropData.DragDropInterface;
         if (dragDropInterface != null) {
-            var component = (AtkComponentDragDrop*)((byte*)dragDropInterface - 0xC0);
+            var component = (AtkComponentDragDrop*)dragDropInterface->GetComponent();
             if ((component->Flags & DragDropFlag.Locked) != 0) return;
         }
 
         var container = (uint)(FirstRetainerUiContainer + page);
 
-        if (data->DragDropData.MouseButtonId == 5) {
-            var values = stackalloc AtkValue[4];
-            for (var i = 0; i < 4; i++) values[i] = default;
-            values[0].Type = AtkValueType.Int;
-            values[0].Int = 3;
-            values[1].Type = AtkValueType.UInt;
-            values[1].UInt = grid->Id;
-            values[2].Type = AtkValueType.UInt;
-            values[2].UInt = container;
-            values[3].Type = AtkValueType.UInt;
-            values[3].UInt = (uint)slot;
-            grid->FireCallback(4, values, true);
+        if (data->DragDropData.MouseButtonId == GridCallbackMouseButton) {
+            const int callbackValueCount = 4;
+            var callbackValues = stackalloc AtkValue[callbackValueCount];
+            for (var i = 0; i < callbackValueCount; i++) callbackValues[i] = default;
+            callbackValues[0].Type = AtkValueType.Int;
+            callbackValues[0].Int = GridSlotClickCallback;
+            callbackValues[1].Type = AtkValueType.UInt;
+            callbackValues[1].UInt = grid->Id;
+            callbackValues[2].Type = AtkValueType.UInt;
+            callbackValues[2].UInt = container;
+            callbackValues[3].Type = AtkValueType.UInt;
+            callbackValues[3].UInt = (uint)slot;
+            grid->FireCallback(callbackValueCount, callbackValues, true);
             return;
         }
 
-        var parentId = *(ushort*)((byte*)grid + AddonParentIdOffset);
-        var args = stackalloc AtkValue[5];
-        for (var i = 0; i < 5; i++) args[i] = default;
-        args[0].Type = AtkValueType.UInt;
-        args[0].UInt = container;
-        args[1].Type = AtkValueType.UInt;
-        args[1].UInt = (uint)slot;
-        args[2].Type = AtkValueType.UInt;
-        args[2].UInt = (uint)((byte)data->DragDropData.MouseModifier & 1);
-        args[3].Type = AtkValueType.UInt;
-        args[3].UInt = parentId != 0 ? parentId : grid->Id;
+        const int handlerArgCount = 5;
+        var handlerArgs = stackalloc AtkValue[handlerArgCount];
+        for (var i = 0; i < handlerArgCount; i++) handlerArgs[i] = default;
+        handlerArgs[0].Type = AtkValueType.UInt;
+        handlerArgs[0].UInt = container;
+        handlerArgs[1].Type = AtkValueType.UInt;
+        handlerArgs[1].UInt = (uint)slot;
+        handlerArgs[2].Type = AtkValueType.UInt;
+        handlerArgs[2].UInt = (uint)((byte)data->DragDropData.MouseModifier & 1);
+        handlerArgs[3].Type = AtkValueType.UInt;
+        handlerArgs[3].UInt = grid->HostId != 0 ? grid->HostId : grid->Id;
 
         AtkValue result;
-        AtkStage.Instance()->AtkExternalInterface->CallHandler(&result, 30, 5, args);
+        AtkStage.Instance()->AtkExternalInterface->CallHandler(&result, ItemClickHandler, handlerArgCount, handlerArgs);
         result.Dtor();
     }
 
@@ -1530,4 +1597,43 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
         DebugTools.Addon("InventoryRetainer");
         DebugTools.Addon("InventoryRetainerLarge");
     }
+}
+
+// InventoryRetainer and InventoryRetainerLarge share the fields up to the tabs.
+[StructLayout(LayoutKind.Explicit)]
+public unsafe struct RetainerWindow {
+    [FieldOffset(0x240)] public AtkTextNode* UsedSlotsText;
+    [FieldOffset(0x248)] public AtkTextNode* GilText;
+    [FieldOffset(0x250)] public AtkComponentButton* FooterButton;
+    [FieldOffset(0x258)] private nint firstTab; // 6 normal, 3 expanded
+
+    [FieldOffset(0x2E8)] public ChildAddonInfo* NormalItemGrid;
+    [FieldOffset(0x2D0)] private nint firstLargeGrid; // 5
+    [FieldOffset(0x2F8)] public ChildAddonInfo* LargeCrystalGrid;
+
+    public AtkComponentRadioButton** Tabs => (AtkComponentRadioButton**)Unsafe.AsPointer(ref firstTab);
+    public ChildAddonInfo** LargeGrids => (ChildAddonInfo**)Unsafe.AsPointer(ref firstLargeGrid);
+}
+
+[StructLayout(LayoutKind.Explicit)]
+public unsafe struct RetainerGrid {
+    [FieldOffset(0x238)] private nint firstSlot; // 35
+    [FieldOffset(0x350)] public int Page;
+    [FieldOffset(0x354)] public int Mode; // from the window's setup values
+
+    public AtkComponentDragDrop** Slots => (AtkComponentDragDrop**)Unsafe.AsPointer(ref firstSlot);
+}
+
+// One item in InventoryRetainerNumberArray; ClientStructs' InventoryItemNumberArray lacks the dimmed byte.
+[StructLayout(LayoutKind.Explicit, Size = 0x18)]
+public struct RetainerItemEntry {
+    [FieldOffset(0x00)] public int IconId;
+    [FieldOffset(0x0A)] public ushort Quantity;
+    [FieldOffset(0x0C)] public byte ItemType;
+    [FieldOffset(0x0D)] private byte dimmed;
+    [FieldOffset(0x0F)] public byte MirageFlag;
+    [FieldOffset(0x10)] public uint Dye1;
+    [FieldOffset(0x14)] public uint Dye2;
+
+    public readonly bool IsDimmed => dimmed != 0;
 }

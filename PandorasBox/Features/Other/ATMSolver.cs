@@ -1,8 +1,10 @@
-using ECommons.Automation;
 using ECommons.DalamudServices;
+using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using PandorasBox.FeaturesSetup;
 using System;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using static ECommons.GenericHelpers;
 
 namespace PandorasBox.Features.Other;
@@ -12,75 +14,85 @@ internal class ATMSolver : Feature {
     public override string Description { get; } = "Automatically hits a button or mashes for you when the ATM is on screen.";
 
     public override FeatureType FeatureType => FeatureType.Other;
-    private long Throttler { get; set; } = Environment.TickCount64;
+    private static readonly string[] KeepAddonNames = ["_QTEKeep", "_QTEKeepTime"];
+    private long NextPressAt { get; set; } = Environment.TickCount64;
     private readonly Random random = new();
     public override void Enable() {
         Svc.Framework.Update += RunFeature;
         base.Enable();
     }
 
-    bool hasDirectChat = false;
-
     private unsafe void RunFeature(IFramework framework) {
-        var addon2 = (AtkUnitBase*)Svc.GameGui.GetAddonByName("QTE", 2).Address; //This is currently only used in certain events like the FF16 crossover, do not remove.
-        if (TryGetAddonByName<AtkUnitBase>("QTE", out var addon) && addon->IsVisible || addon2 != null && addon2->IsVisible) {
-            DisableDirectChatIfNeeded();
-
-            if (Environment.TickCount64 >= Throttler) {
-                if (ChatLogIsFocused())
-                    WindowsKeypress.SendKeypress(ECommons.Interop.LimitedKeys.Escape);
-
-                WindowsKeypress.SendKeypress(ECommons.Interop.LimitedKeys.A); //Mashes to try and resolve the QTE
-                Throttler = Environment.TickCount64 + random.Next(25, 50);
-            }
-        }
-        else {
-            EnableDirectChatIfNeeded();
+        var secondQte = (AtkUnitBase*)Svc.GameGui.GetAddonByName("QTE", 2).Address; //This is currently only used in certain events like the FF16 crossover, do not remove.
+        var isQteVisible = TryGetAddonByName<AtkUnitBase>("QTE", out var qte) && qte->IsVisible || secondQte != null && secondQte->IsVisible;
+        if (isQteVisible && Environment.TickCount64 >= NextPressAt) {
+            PressMashButton();
+            PressKeepButton();
+            NextPressAt = Environment.TickCount64 + random.Next(75, 100);
         }
     }
 
-    private unsafe bool ChatLogIsFocused() {
-        var stage = AtkStage.Instance();
-        var unitManagers = &stage->RaptureAtkUnitManager->AtkUnitManager.FocusedUnitsList;
+    // Same steps as the game's own mash press handler.
+    private static unsafe void PressMashButton() {
+        if (!TryGetAddonByName<AddonQTEMash>("_QTEMash", out var mash) || (QteState)mash->State != QteState.AcceptingInput)
+            return;
 
-        foreach (var i in unitManagers->Entries) {
-            if (i.Value != null) {
-                var addonName = i.Value->NameString;
-                if (addonName == "ChatLog")
-                    return true;
-            }
-        }
-
-        return false;
+        mash->FillProgress++;
+        var gaugeValue = mash->ProgressBar->MaxValue * mash->FillProgress / mash->FillMax;
+        mash->ProgressBar->SetGaugeValue(gaugeValue, 0, false);
+        if (mash->FillProgress >= mash->FillMax)
+            mash->Complete();
     }
 
-    private void EnableDirectChatIfNeeded() {
-        if (hasDirectChat) {
-            Svc.GameConfig.UiControl.Set("DirectChat", true);
-            hasDirectChat = false;
-        }
-    }
-
-    private void DisableDirectChatIfNeeded() {
-        if (Svc.GameConfig.UiControl.GetBool("DirectChat")) {
-            Svc.GameConfig.UiControl.Set("DirectChat", false);
-            hasDirectChat = true;
+    private static unsafe void PressKeepButton() {
+        foreach (var name in KeepAddonNames) {
+            if (TryGetAddonByName<QteKeep>(name, out var keep) && keep->State == QteState.AcceptingInput)
+                keep->PressButton();
         }
     }
 
     public override unsafe void DrawDebug() {
         DebugTools.Addon("QTE");
         DebugTools.Addon("QTE", 2);
-        DebugTools.Check("Chat log has focus (Escape is pressed first)", ChatLogIsFocused());
-        DebugTools.Value("Direct chat setting", Svc.GameConfig.UiControl.GetBool("DirectChat"));
-        DebugTools.Value("Turned off direct chat (will restore it)", hasDirectChat);
-        DebugTools.Value("Next key press in", $"{Math.Max(0, Throttler - Environment.TickCount64)}ms");
-        if (DebugTools.Button("Restore direct chat now", hasDirectChat))
-            EnableDirectChatIfNeeded();
+        var mash = (AddonQTEMash*)DebugTools.Addon("_QTEMash");
+        if (mash != null) {
+            DebugTools.Value("Mash state", (QteState)mash->State);
+            DebugTools.Value("Mash fill", $"{mash->FillProgress}/{mash->FillMax}");
+            if (mash->ProgressBar != null)
+                DebugTools.Value("Mash gauge", $"{mash->ProgressBar->Values[0].ValueInt}/{mash->ProgressBar->MaxValue}");
+        }
+        foreach (var name in KeepAddonNames) {
+            var keep = (AddonQTEKeep*)DebugTools.Addon(name);
+            if (keep != null) {
+                DebugTools.Value($"{name} state", (QteState)keep->State);
+                DebugTools.Value($"{name} progress", keep->Progress);
+            }
+        }
+        DebugTools.Value("Next press in", $"{Math.Max(0, NextPressAt - Environment.TickCount64)}ms");
     }
 
     public override void Disable() {
         Svc.Framework.Update -= RunFeature;
         base.Disable();
     }
+}
+
+public enum QteState : uint {
+    Inactive = 0,
+    AcceptingInput = 1,
+    Ending = 2,
+    AwaitingResult = 3, // Keep only
+}
+
+[StructLayout(LayoutKind.Explicit)]
+public unsafe struct QteKeep {
+    [FieldOffset(0x00)] public KeepVirtualTable* VirtualTable;
+    [FieldOffset(0x238)] public QteState State;
+
+    public void PressButton() => VirtualTable->PressButton((QteKeep*)Unsafe.AsPointer(ref this));
+}
+
+[StructLayout(LayoutKind.Explicit)]
+public struct KeepVirtualTable {
+    [FieldOffset(0x288)] public delegate* unmanaged<QteKeep*, void> PressButton; // vf81
 }

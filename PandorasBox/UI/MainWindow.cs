@@ -252,6 +252,7 @@ internal class MainWindow : Window {
     }
 
     private string searchString = string.Empty;
+    private static readonly string[] StatusLabels = ["Unavailable", "Enabled", "Disabled"];
     private static FontAwesomeIcon IconFor(OpenWindow tab) => tab switch {
         OpenWindow.Actions => FontAwesomeIcon.Bolt,
         OpenWindow.UI => FontAwesomeIcon.WindowMaximize,
@@ -622,21 +623,29 @@ internal class MainWindow : Window {
             var showCategory = searching;
             var showChevron = feature.Enabled && feature.HasConfigUI && !disabled;
 
-            var badgesWidth = Widgets.BadgeWidth(status.Item1)
-                + (showCategory ? Widgets.BadgeWidth(feature.FeatureType.ToString()) + gap : 0f)
-                + (showChevron ? ImGui.GetFrameHeight() + gap : 0f);
+            // Search results mix categories, so the badges get fixed-width slots and the chevron's
+            // space is always kept, keeping them in columns from card to card.
+            var statusWidth = searching ? StatusLabels.Max(Widgets.BadgeWidth) : Widgets.BadgeWidth(status.Item1);
+            var categoryWidth = showCategory ? Enum.GetNames<FeatureType>().Max(Widgets.BadgeWidth) : 0f;
+            var reserveChevron = showChevron || searching;
+            var badgesWidth = statusWidth
+                + (showCategory ? categoryWidth + gap : 0f)
+                + (reserveChevron ? ImGui.GetFrameHeight() + gap : 0f);
             ImGui.SameLine(MathF.Max(ImGui.GetCursorPosX(), rowRight - badgesWidth));
-            ImGui.SetCursorPosY(ImGui.GetCursorPosY() + (ImGui.GetFrameHeight() - ImGui.GetTextLineHeight() - Theme.Px(4f)) / 2f);
+            // SameLine puts the cursor back on the row's top, not on a Y set after it, so each item sets its own.
+            var badgeY = rowY + (ImGui.GetFrameHeight() - ImGui.GetTextLineHeight() - Theme.Px(4f)) / 2f;
+            ImGui.SetCursorPosY(badgeY);
             if (showCategory) {
-                Widgets.Badge(feature.FeatureType.ToString(), Theme.Info);
+                Widgets.Badge(feature.FeatureType.ToString(), Theme.Info, categoryWidth);
                 ImGui.SameLine(0, gap);
+                ImGui.SetCursorPosY(badgeY);
             }
-            Widgets.Badge(status.Item1, status.Item2);
+            Widgets.Badge(status.Item1, status.Item2, statusWidth);
 
             var open = !collapsedCards.Contains(feature.Key);
             if (showChevron) {
                 ImGui.SameLine(0, gap);
-                ImGui.SetCursorPosY(ImGui.GetCursorPosY() - (ImGui.GetFrameHeight() - ImGui.GetTextLineHeight() - Theme.Px(4f)) / 2f);
+                ImGui.SetCursorPosY(rowY);
                 if (Widgets.ChevronButton($"###chev{feature.Key}", ref open)) {
                     if (open) collapsedCards.Remove(feature.Key); else collapsedCards.Add(feature.Key);
                 }
