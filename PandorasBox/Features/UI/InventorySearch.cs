@@ -33,26 +33,32 @@ public unsafe class InventorySearch : Feature<InventorySearch.Configs> {
     // How each window's slots line up with the items in them. The grids show slots in the player's sort order,
     // which ItemOrderModule maps back to where the items are stored.
     private static readonly InventoryWindow[] Windows = [
-        new("Inventory", addon => VisitGrid("InventoryGrid", Sorters->InventorySorter, ((AddonInventory*)addon)->TabIndex),
-            Tabs: addon => PageTabs(addon, FirstInventoryTabNodeId, Sorters->InventorySorter, tabCount: 4, slotsPerTab: SlotsPerPage)),
+        new("Inventory", addon => {
+            if (!VisitLayout(addon, InventoryLayout, Sorters->InventorySorter))
+                VisitGrid("InventoryGrid", Sorters->InventorySorter, ((AddonInventory*)addon)->TabIndex);
+        }, Layout: () => InventoryLayout,
+            Tabs: addon => InventoryTabs(addon, FirstInventoryTabNodeId, pagesPerTab: 1, tabCount: 4)),
         new("InventoryLarge", addon => {
+            if (VisitLayout(addon, InventoryLayout, Sorters->InventorySorter)) return;
             var firstPage = ((AddonInventoryLarge*)addon)->TabIndex * 2;
             VisitGrid("InventoryGrid0", Sorters->InventorySorter, firstPage);
             VisitGrid("InventoryGrid1", Sorters->InventorySorter, firstPage + 1);
-        }, Tabs: addon => PageTabs(addon, FirstLargeInventoryTabNodeId, Sorters->InventorySorter, tabCount: 2, slotsPerTab: 2 * SlotsPerPage)),
-        new("InventoryExpansion", _ => {
+        }, Layout: () => InventoryLayout,
+            Tabs: addon => InventoryTabs(addon, FirstLargeInventoryTabNodeId, pagesPerTab: 2, tabCount: 2)),
+        new("InventoryExpansion", addon => {
+            if (VisitLayout(addon, InventoryLayout, Sorters->InventorySorter)) return;
             for (var page = 0; page < 4; page++)
                 VisitGrid($"InventoryGrid{page}E", Sorters->InventorySorter, page);
-        }),
+        }, Layout: () => InventoryLayout),
         new("InventoryRetainer", addon => {
-            if (!VisitRetainerLayout(addon))
+            if (!VisitLayout(addon, RetainerLayout, Sorters->GetActiveRetainerSorter()))
                 VisitGrid("RetainerGrid", Sorters->GetActiveRetainerSorter(), ((AddonInventoryRetainer*)addon)->TabIndex);
-        }, IsRetainerWindow: true, Tabs: addon => RetainerTabs(addon, pagesPerTab: 1, tabCount: 5)),
+        }, Layout: () => RetainerLayout, Tabs: addon => RetainerTabs(addon, pagesPerTab: 1, tabCount: 5)),
         new("InventoryRetainerLarge", addon => {
-            if (VisitRetainerLayout(addon)) return;
+            if (VisitLayout(addon, RetainerLayout, Sorters->GetActiveRetainerSorter())) return;
             for (var page = 0; page < 5; page++)
                 VisitGrid($"RetainerGrid{page}", Sorters->GetActiveRetainerSorter(), page);
-        }, IsRetainerWindow: true, Tabs: addon => RetainerTabs(addon, pagesPerTab: 2, tabCount: 3)),
+        }, Layout: () => RetainerLayout, Tabs: addon => RetainerTabs(addon, pagesPerTab: 2, tabCount: 3)),
         new("InventoryBuddy", addon => {
             var saddlebag = (AddonInventoryBuddy*)addon;
             var sorter = saddlebag->TabIndex == 0 ? Sorters->SaddleBagSorter : Sorters->PremiumSaddleBagSorter;
@@ -80,7 +86,7 @@ public unsafe class InventorySearch : Feature<InventorySearch.Configs> {
         }),
     ];
 
-    // The bag tabs; the small window's fifth tab is key items.
+    // The bag tabs; the small window's fifth tab is crystals.
     private const uint FirstInventoryTabNodeId = 8;
     private const uint FirstLargeInventoryTabNodeId = 7;
     // In the order of ItemOrderModule's armoury sorters, main hand first.
@@ -92,31 +98,40 @@ public unsafe class InventorySearch : Feature<InventorySearch.Configs> {
     private static TabContents TabOf(AtkComponentRadioButton* tab, ItemOrderModuleSorter* sorter, int firstIndex, int count)
         => new(tab == null ? 0 : (nint)tab->OwnerNode, (nint)sorter, firstIndex, count);
 
-    private static List<TabContents> PageTabs(nint addon, uint firstTabNodeId, ItemOrderModuleSorter* sorter, int tabCount, int slotsPerTab) {
-        var tabs = new List<TabContents>();
-        for (var i = 0; i < tabCount; i++)
-            tabs.Add(new TabContents((nint)((AtkUnitBase*)addon)->GetNodeById(firstTabNodeId + (uint)i), (nint)sorter, i * slotsPerTab, slotsPerTab));
-        return tabs;
+    // Bag tabs only. Larger Inventory View changes the page size.
+    private static List<TabContents> InventoryTabs(nint addon, uint firstTabNodeId, int pagesPerTab, int tabCount) {
+        var window = (AtkUnitBase*)addon;
+        return PageTabs(InventoryLayout, window, InventoryPages, pagesPerTab, tabCount, Sorters->InventorySorter,
+            tab => (nint)window->GetNodeById(firstTabNodeId + (uint)tab));
     }
 
     // Item tabs only; the normal window's sixth tab is crystals. Larger Retainer Inventory View changes the page size.
     private static List<TabContents> RetainerTabs(nint addon, int pagesPerTab, int tabCount) {
-        var (slotsPerPage, pageCount) = RetainerLargerPages.Instance is { } layout && layout.HasLaidOut((AtkUnitBase*)addon)
-            ? (layout.SlotsPerPage, layout.PageCount)
-            : (SlotsPerPage, RetainerPages);
-
-        var sorter = Sorters->GetActiveRetainerSorter();
         var windowTabs = ((RetainerWindow*)addon)->Tabs;
+        return PageTabs(RetainerLayout, (AtkUnitBase*)addon, RetainerPages, pagesPerTab, tabCount, Sorters->GetActiveRetainerSorter(),
+            tab => windowTabs[tab] == null ? 0 : (nint)windowTabs[tab]->OwnerNode);
+    }
+
+    private static List<TabContents> PageTabs(IInventoryLayout? layout, AtkUnitBase* window, int nativePages, int pagesPerTab, int tabCount,
+        ItemOrderModuleSorter* sorter, Func<int, nint> tabNode) {
+        var (slotsPerPage, pageCount) = layout is not null && layout.HasLaidOut(window)
+            ? (layout.SlotsPerPage, layout.PageCount)
+            : (SlotsPerPage, nativePages);
+
         var tabs = new List<TabContents>();
         for (var tab = 0; tab < tabCount && tab * pagesPerTab < pageCount; tab++) {
             var pages = Math.Min(pagesPerTab, pageCount - tab * pagesPerTab);
-            tabs.Add(TabOf(windowTabs[tab], sorter, tab * pagesPerTab * slotsPerPage, pages * slotsPerPage));
+            tabs.Add(new TabContents(tabNode(tab), (nint)sorter, tab * pagesPerTab * slotsPerPage, pages * slotsPerPage));
         }
         return tabs;
     }
 
     private const int SlotsPerPage = 35;
+    private const int InventoryPages = 4;
     private const int RetainerPages = 5;
+
+    private static IInventoryLayout? InventoryLayout => InventoryLargerPages.Instance;
+    private static IInventoryLayout? RetainerLayout => RetainerLargerPages.Instance;
 
     private static ItemOrderModule* Sorters => ItemOrderModule.Instance();
 
@@ -143,6 +158,20 @@ public unsafe class InventorySearch : Feature<InventorySearch.Configs> {
         base.Enable();
     }
 
+    public override void DrawDebug() {
+        var stage = AtkStage.Instance();
+        var focus = stage->GetFocus();
+        DebugTools.Value("Focused node", focus == null ? "none" : DescribeNode(focus));
+        var collisions = stage->AtkCollisionManager;
+        var hoveredAddon = collisions == null ? null : collisions->IntersectingAddon;
+        var hoveredNode = collisions == null ? null : (AtkResNode*)collisions->IntersectingCollisionNode;
+        DebugTools.Value("Under the mouse", hoveredAddon == null ? "no window" : $"{hoveredAddon->NameString}, {(hoveredNode == null ? "no collision node" : DescribeNode(hoveredNode))}");
+        foreach (var searchBar in searchBars) searchBar.DrawDebug();
+    }
+
+    private static string DescribeNode(AtkResNode* node)
+        => $"node {node->NodeId} ({node->Type}) at {node->ScreenX:0},{node->ScreenY:0} {node->Width}x{node->Height}{(node->IsVisible() ? "" : ", hidden")}";
+
     public override void Disable() {
         foreach (var searchBar in searchBars) searchBar.Dispose();
         searchBars.Clear();
@@ -156,11 +185,10 @@ public unsafe class InventorySearch : Feature<InventorySearch.Configs> {
             VisitSlot(grid->Slots[i], sorter, page * SlotsPerPage + i);
     }
 
-    // Larger Retainer Inventory View lays the retainer windows out with its own page size and extra slots.
-    private static bool VisitRetainerLayout(nint addon) {
-        if (RetainerLargerPages.Instance is not { } layout || !layout.HasLaidOut((AtkUnitBase*)addon)) return false;
+    // Larger Inventory View and Larger Retainer Inventory View lay windows out with their own page size and extra slots.
+    private static bool VisitLayout(nint addon, IInventoryLayout? layout, ItemOrderModuleSorter* sorter) {
+        if (layout is null || !layout.HasLaidOut((AtkUnitBase*)addon)) return false;
 
-        var sorter = Sorters->GetActiveRetainerSorter();
         layout.ForEachSlot((slotNode, sorterIndex) => currentVisitor?.Invoke(slotNode, GetItemShownAt(sorter, sorterIndex)));
         return true;
     }
@@ -183,7 +211,7 @@ public unsafe class InventorySearch : Feature<InventorySearch.Configs> {
         return container == null ? null : container->GetInventorySlot(storedAt->Slot);
     }
 
-    private sealed record InventoryWindow(string AddonName, Action<nint> VisitSlots, bool IsRetainerWindow = false, Func<nint, List<TabContents>>? Tabs = null) {
+    private sealed record InventoryWindow(string AddonName, Action<nint> VisitSlots, Func<IInventoryLayout?>? Layout = null, Func<nint, List<TabContents>>? Tabs = null) {
         public void ForEachSlot(AtkUnitBase* addon, SlotVisitor visitor) {
             if (Sorters == null) return;
 
@@ -213,9 +241,11 @@ public unsafe class InventorySearch : Feature<InventorySearch.Configs> {
         private readonly AddonController controller;
 
         private SearchBarNodes? searchBar;
-        // Set when Larger Retainer Inventory View laid the window out; it then makes the room and moves the footer.
-        private RetainerLargerPages? retainerLayout;
-        private int retainerLayoutGeneration;
+        private bool needsPlacing;
+        private uint lastUpdatedFrame;
+        // Set when another feature laid the window out; it then makes the room and moves the footer.
+        private IInventoryLayout? layout;
+        private int layoutGeneration;
         private float rowOffsetFromFooter;
         private nint enlargedAddon;
         private int rowShift;
@@ -234,6 +264,11 @@ public unsafe class InventorySearch : Feature<InventorySearch.Configs> {
         private readonly record struct NodeOwner(nint Addon, string AddonName);
         private readonly record struct TintedNode(NodeOwner Owner, short AddRed, short AddGreen, short AddBlue);
 
+        public void DrawDebug() {
+            if (searchBar is null) return;
+            DebugTools.Value(window.AddonName, $"box {DescribeNode(searchBar.BoxCollisionNode)}, {(layout is null ? "own layout" : $"layout generation {layoutGeneration}")}{(needsPlacing ? ", waiting to be placed" : "")}");
+        }
+
         public InventorySearchBar(InventoryWindow window, Func<Configs> getConfig) {
             this.window = window;
             this.getConfig = getConfig;
@@ -251,20 +286,37 @@ public unsafe class InventorySearch : Feature<InventorySearch.Configs> {
         }
 
         private void Update(AtkUnitBase* addon) {
-            // Laying the window out again gives back the room it kept for the row, so the row is added again.
-            if (retainerLayout is not null && (!retainerLayout.HasLaidOut(addon) || retainerLayout.LayoutGeneration != retainerLayoutGeneration))
-                DetachFromRetainerLayout();
+            // Closing the window often only hides it, so the row is made again each time it's shown. If the window
+            // isn't updated while hidden, a skipped frame shows it was, and the game has already put its size back.
+            var frame = FFXIVClientStructs.FFXIV.Client.System.Framework.Framework.Instance()->FrameCounter;
+            var wasHidden = frame - lastUpdatedFrame > 1;
+            lastUpdatedFrame = frame;
+            if (!addon->IsVisible) {
+                if (searchBar is not null) Remove(addon);
+                return;
+            }
+            if (wasHidden && searchBar is not null) Forget(addon, restoreWindow: false);
+
+            // Laying the window out again gives back the room it kept for the row, so the row is placed again; the
+            // same row is kept, so what's typed and the box's focus stay.
+            if (layout is not null && (!layout.HasLaidOut(addon) || layout.LayoutGeneration != layoutGeneration)) {
+                layout = null;
+                needsPlacing = searchBar is not null;
+            }
 
             // The grids are separate windows that open after this one, so this waits until their slots are laid out.
-            if (searchBar is null && !TryAttach(addon)) return;
+            if ((searchBar is null || needsPlacing) && !TryAttach(addon)) return;
 
-            if (retainerLayout is not null) FollowFooter(addon);
+            if (layout is not null) FollowFooter(addon);
             UpdateTints(addon);
         }
 
         private bool TryAttach(AtkUnitBase* addon) {
-            if (window.IsRetainerWindow && RetainerLargerPages.Instance is { } layout && layout.WillLayOut(addon))
-                return layout.HasLaidOut(addon) && TryAttachToRetainerLayout(addon, layout);
+            if (window.Layout?.Invoke() is { } windowLayout && windowLayout.WillLayOut(addon))
+                return windowLayout.HasLaidOut(addon) && TryAttachToLayout(addon, windowLayout);
+
+            // The layout was turned off; the row is added the window's own way instead.
+            DetachFromLayout();
 
             if (!TryGetSlotArea(addon, out var slots)) return false;
 
@@ -287,24 +339,35 @@ public unsafe class InventorySearch : Feature<InventorySearch.Configs> {
             return true;
         }
 
-        private bool TryAttachToRetainerLayout(AtkUnitBase* addon, RetainerLargerPages layout) {
-            var footer = layout.FooterAnchor;
-            if (footer == null || !TryGetSlotArea(addon, out var slots)) return false;
+        private bool TryAttachToLayout(AtkUnitBase* addon, IInventoryLayout windowLayout) {
+            var footer = windowLayout.FooterAnchor;
+            if (footer == null) return false;
 
-            var contentBottom = layout.TryGetCrystalsBottom(out var crystalsBottom) ? MathF.Max(slots.Bottom, crystalsBottom) : slots.Bottom;
+            // Right after a tab change the game hasn't shown the tab's slots yet, so the layout's own edges come first.
+            SlotArea slots;
+            if (windowLayout.TryGetSlotArea(out var left, out var right, out var bottom)) slots = new SlotArea(left, right, bottom);
+            else if (!TryGetSlotArea(addon, out slots)) return false;
+
+            var contentBottom = windowLayout.TryGetExtraContentBottom(out var extraBottom) ? MathF.Max(slots.Bottom, extraBottom) : slots.Bottom;
             var rowY = contentBottom + RowPadding;
-            layout.ReserveBottomSpace((int)MathF.Ceiling(MathF.Max(RowHeight, rowY + RowHeight - YInWindow(addon, footer))));
+            windowLayout.ReserveBottomSpace((int)MathF.Ceiling(MathF.Max(RowHeight, rowY + RowHeight - YInWindow(addon, footer))));
 
-            retainerLayout = layout;
-            retainerLayoutGeneration = layout.LayoutGeneration;
+            layout = windowLayout;
+            layoutGeneration = windowLayout.LayoutGeneration;
             rowOffsetFromFooter = rowY - YInWindow(addon, footer);
+            needsPlacing = false;
+            if (searchBar is not null) {
+                searchBar.Place(new Vector2(slots.Left, rowY), slots.Right - slots.Left);
+                return true;
+            }
             searchBar = new SearchBarNodes(addon, new Vector2(slots.Left, rowY), slots.Right - slots.Left, (AtkTextNode*)footer, ApplySearch);
+            if (text.Length > 0) searchBar.Text = text;
             return true;
         }
 
         // The layout moves the footer when the crystals are shown or hidden; the row stays just above it.
         private void FollowFooter(AtkUnitBase* addon) {
-            var footer = retainerLayout!.FooterAnchor;
+            var footer = layout!.FooterAnchor;
             if (footer == null || searchBar is null) return;
 
             var rowY = YInWindow(addon, footer) + rowOffsetFromFooter;
@@ -312,10 +375,11 @@ public unsafe class InventorySearch : Feature<InventorySearch.Configs> {
         }
 
         // The layout has already undone the room it kept, so only the row itself goes.
-        private void DetachFromRetainerLayout() {
+        private void DetachFromLayout() {
             searchBar?.Dispose();
             searchBar = null;
-            retainerLayout = null;
+            layout = null;
+            needsPlacing = false;
         }
 
         private readonly record struct SlotArea(float Left, float Right, float Bottom);
@@ -529,7 +593,9 @@ public unsafe class InventorySearch : Feature<InventorySearch.Configs> {
             return null;
         }
 
-        private void Remove(AtkUnitBase* addon) {
+        private void Remove(AtkUnitBase* addon) => Forget(addon, restoreWindow: true);
+
+        private void Forget(AtkUnitBase* addon, bool restoreWindow) {
             foreach (var (node, tinted) in tintedNodes)
                 RestoreColour((AtkResNode*)node, tinted);
             tintedNodes.Clear();
@@ -543,11 +609,11 @@ public unsafe class InventorySearch : Feature<InventorySearch.Configs> {
             text = string.Empty;
             search = null;
 
-            if (retainerLayout is not null && addon != null && retainerLayout.HasLaidOut(addon) && retainerLayout.LayoutGeneration == retainerLayoutGeneration)
-                retainerLayout.ReserveBottomSpace(0);
-            retainerLayout = null;
+            if (layout is not null && addon != null && layout.HasLaidOut(addon) && layout.LayoutGeneration == layoutGeneration)
+                layout.ReserveBottomSpace(0);
+            layout = null;
 
-            if (addon != null && (nint)addon == enlargedAddon) {
+            if (restoreWindow && addon != null && (nint)addon == enlargedAddon) {
                 foreach (var node in movedNodes) ((AtkResNode*)node)->SetYFloat(((AtkResNode*)node)->Y - rowShift);
                 foreach (var node in heightenedNodes) Heighten((AtkResNode*)node, -rowShift);
                 Heighten(addon->RootNode, -rowShift);

@@ -12,6 +12,7 @@ using FFXIVClientStructs.FFXIV.Component.GUI;
 using KamiToolKit.Core.Enums;
 using KamiToolKit.UI.Nodes.Components;
 using PandorasBox.FeaturesSetup;
+using PandorasBox.Helpers;
 using PandorasBox.UI;
 using System;
 using System.Collections.Generic;
@@ -27,7 +28,7 @@ namespace PandorasBox.Features.UI;
 // The (container 52+page, slot) -> sorter index translator is hooked for the new size. The fill only
 // writes a 140-slot window, so it runs twice (sorter rotated by 140) into a 175-slot cache. Extra slots
 // are KamiToolKit drag-drop nodes wired to the grid like the native ones.
-public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
+public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs>, IInventoryLayout {
     // Saved as numbers; don't renumber.
     public enum CrystalSide { Below = 0, Right = 1, Above = 2, Left = 3 }
 
@@ -1182,32 +1183,33 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
     // Set while enabled; other features use it to fit in with this one's layout.
     internal static RetainerLargerPages? Instance { get; private set; }
 
-    internal delegate void SlotVisitor(AtkResNode* slotNode, int sorterIndex);
-
     private int reservedBottomSpace;
 
-    /// <summary>Changes whenever a window is laid out again, which undoes anything reserved in it.</summary>
-    internal int LayoutGeneration { get; private set; }
+    public int LayoutGeneration { get; private set; }
 
-    /// <summary>False once laying out the window has failed, so it's left as the game made it.</summary>
-    internal bool WillLayOut(AtkUnitBase* window) => (nint)window != lastFailedWindow;
+    public bool WillLayOut(AtkUnitBase* window) => (nint)window != lastFailedWindow;
 
-    internal bool HasLaidOut(AtkUnitBase* window) => Active && patchedWindow == window;
+    public bool HasLaidOut(AtkUnitBase* window) => Active && patchedWindow == window;
 
-    internal int SlotsPerPage => slotsPerPage;
+    public int SlotsPerPage => slotsPerPage;
 
-    internal int PageCount => pageCount;
+    public int PageCount => pageCount;
 
-    /// <summary>The slot count text, which leads the footer when it moves.</summary>
-    internal AtkResNode* FooterAnchor => Active ? (AtkResNode*)AsRetainerWindow(patchedWindow)->UsedSlotsText : null;
+    // The slot count text.
+    public AtkResNode* FooterAnchor => Active ? (AtkResNode*)AsRetainerWindow(patchedWindow)->UsedSlotsText : null;
 
-    /// <summary>The bottom of the crystals in the window's coordinates, when they're shown with the inventories.</summary>
-    internal bool TryGetCrystalsBottom(out float bottom) {
+    public bool TryGetSlotArea(out float left, out float right, out float bottom) {
+        (left, right, bottom) = (0, 0, 0);
+        return false;
+    }
+
+    // The crystals, when they're shown with the inventories.
+    public bool TryGetExtraContentBottom(out float bottom) {
         bottom = Active && crystalShown && crystalEntry != null ? crystalEntry->PositionY + crystalContentBottom : 0;
         return Active && crystalShown && crystalEntry != null;
     }
 
-    internal void ForEachSlot(SlotVisitor visit) {
+    public void ForEachSlot(InventoryLayoutSlotVisitor visit) {
         if (!Active) return;
 
         foreach (var patched in grids) {
@@ -1227,11 +1229,7 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs> {
         }
     }
 
-    /// <summary>
-    /// Keeps <paramref name="height"/> free between the inventories and the footer. It moves with the footer as
-    /// tabs change, and is given back when the window is laid out again.
-    /// </summary>
-    internal void ReserveBottomSpace(int height) {
+    public void ReserveBottomSpace(int height) {
         if (!Active || height == reservedBottomSpace) return;
 
         ShiftBottom(height - reservedBottomSpace);

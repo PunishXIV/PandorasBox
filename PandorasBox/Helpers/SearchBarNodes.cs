@@ -19,6 +19,7 @@ internal sealed unsafe class SearchBarNodes : IDisposable {
     private const float CheckboxGap = 10f;
     private const TextFlags CopiedTextFlags = TextFlags.Bold | TextFlags.Italic | TextFlags.Edge | TextFlags.Glare | TextFlags.Emboss;
 
+    private readonly AtkUnitBase* addon;
     private readonly TextNode label;
     private readonly SearchInputNode box;
     private readonly CheckboxNode? checkbox;
@@ -28,6 +29,7 @@ internal sealed unsafe class SearchBarNodes : IDisposable {
     /// <param name="labelColourSource">A text node of the window's whose colours the label copies, so it fits in.</param>
     public SearchBarNodes(AtkUnitBase* addon, Vector2 position, float width, AtkTextNode* labelColourSource, Action<string> onTextChanged,
         Checkbox? checkboxOptions = null) {
+        this.addon = addon;
         label = new TextNode {
             String = LabelText,
             AlignmentType = AlignmentType.Left,
@@ -39,10 +41,8 @@ internal sealed unsafe class SearchBarNodes : IDisposable {
         labelText->SetFont(LabelFont);
         labelText->FontSize = LabelFontSize;
         // Measured after attaching, once the font is set.
-        var labelWidth = label.GetTextDrawSize().X;
-        label.Size = new Vector2(labelWidth, BoxHeight);
+        label.Size = new Vector2(label.GetTextDrawSize().X, BoxHeight);
 
-        var right = position.X + width;
         if (checkboxOptions is not null) {
             checkbox = new CheckboxNode {
                 String = checkboxOptions.Label,
@@ -50,20 +50,30 @@ internal sealed unsafe class SearchBarNodes : IDisposable {
                 OnChecked = checkboxOptions.OnChanged,
             };
             checkbox.AttachNode(addon->RootNode, NodePosition.AsLastChild);
-            var checkboxWidth = CheckboxHeight + checkbox.Label.GetTextDrawSize().X + 4f;
-            checkbox.Size = new Vector2(checkboxWidth, CheckboxHeight);
-            checkbox.Position = new Vector2(right - checkboxWidth, CheckboxY(position.Y));
-            right -= checkboxWidth + CheckboxGap;
+            checkbox.Size = new Vector2(CheckboxHeight + checkbox.Label.GetTextDrawSize().X + 4f, CheckboxHeight);
         }
 
-        var boxX = position.X + labelWidth + LabelGap;
         box = new SearchInputNode {
-            Size = new Vector2(right - boxX, BoxHeight),
-            Position = new Vector2(boxX, position.Y),
             AutoSelectAll = false,
             OnInputReceived = text => onTextChanged(text.ExtractText()),
         };
         box.AttachNode(addon->RootNode, NodePosition.AsLastChild);
+        Place(position, width);
+    }
+
+    /// <summary>Moves the row, keeping what's typed and the box's focus.</summary>
+    public void Place(Vector2 position, float width) {
+        label.Position = position;
+
+        var right = position.X + width;
+        if (checkbox is not null) {
+            checkbox.Position = new Vector2(right - checkbox.Size.X, CheckboxY(position.Y));
+            right -= checkbox.Size.X + CheckboxGap;
+        }
+
+        var boxX = position.X + label.Size.X + LabelGap;
+        box.Size = new Vector2(right - boxX, BoxHeight);
+        box.Position = new Vector2(boxX, position.Y);
     }
 
     public bool IsVisible {
@@ -89,12 +99,43 @@ internal sealed unsafe class SearchBarNodes : IDisposable {
     // Doesn't call the text-changed callback.
     public string Text { set => box.SetValueSilent(value); }
 
+    public AtkResNode* BoxCollisionNode => box.CollisionNode;
+
     public void Focus(AtkUnitBase* addon) => addon->SetFocusNode(box.CollisionNode, true);
 
     public void Dispose() {
+        ForgetFocus();
         label.Dispose();
         box.Dispose();
         checkbox?.Dispose();
+    }
+
+    // The game remembers the focused text box in several places; left pointing at a removed one, no text box in the
+    // window can take focus again, e.g. once it's closed while typing and opened again.
+    private void ForgetFocus() {
+        var collision = (AtkResNode*)box.CollisionNode;
+        var boxNode = (AtkResNode*)box;
+        bool IsBox(AtkResNode* node) => node != null && (node == collision || node == boxNode);
+
+        var stage = AtkStage.Instance();
+        if (IsBox(stage->GetFocus())) stage->ClearFocus();
+
+        if (IsBox(addon->FocusNode)) addon->FocusNode = null;
+        if (IsBox(addon->ComponentFocusNode)) addon->ComponentFocusNode = null;
+
+        var input = stage->AtkInputManager;
+        foreach (ref var entry in input->FocusList) {
+            if (!IsBox((AtkResNode*)entry.AtkEventTarget)) continue;
+            entry.AtkEventTarget = null;
+            entry.FocusParam = 0;
+        }
+
+        var textBox = (nint)box.Component;
+        var target = (nint)input->TextInput->TargetTextInputEventInterface;
+        if (target >= textBox && target < textBox + sizeof(AtkComponentTextInput)) {
+            input->TextInput->TargetTextInputEventInterface = null;
+            input->IsTextInputActive = false;
+        }
     }
 
     private static void CopyTextColours(AtkTextNode* from, AtkTextNode* to) {
