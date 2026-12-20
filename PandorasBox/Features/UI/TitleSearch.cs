@@ -89,6 +89,8 @@ public unsafe class TitleSearch : Feature {
     private static AgentCharacterTitle* GetAgent()
         => (AgentCharacterTitle*)AgentModule.Instance()->GetAgentByInternalId(AgentId.CharacterTitle);
 
+    private static bool IsOpen(AgentCharacterTitle* agent) => ((AgentInterface*)agent)->IsAgentActive();
+
     private void ClearListDetour(AgentCharacterTitle* agent) {
         RestoreFullList(agent);
         clearListHook!.Original(agent);
@@ -126,7 +128,7 @@ public unsafe class TitleSearch : Feature {
         if (searchText.Length > 0) {
             searchText = string.Empty;
             var agent = GetAgent();
-            if (agent != null && RestoreFullList(agent) && addon != null) sendList(agent);
+            if (agent != null && RestoreFullList(agent) && IsOpen(agent)) sendList(agent);
         }
 
         if (addon != null && (nint)addon == enlargedAddon) {
@@ -156,9 +158,11 @@ public unsafe class TitleSearch : Feature {
 
     private void ApplyFilter() {
         var agent = GetAgent();
-        if (agent == null || !agent->HasLoadedTitles || agent->ListBegin == null) return;
+        if (agent == null || !IsOpen(agent) || !agent->HasLoadedTitles || agent->ListBegin == null) return;
 
+        // Closing the window empties the list a frame before the window goes.
         var count = agent->ListEnd - agent->ListBegin;
+        if (count <= 1) return;
         // The first row is "None", which is always listed.
         var kept = Math.Min(count, 1);
         for (var i = kept; i < count; i++) {
@@ -183,7 +187,8 @@ public unsafe class TitleSearch : Feature {
         var filtered = agent->ListBegin == filteredListBegin;
         if (filtered) {
             agent->ListEnd = fullListEnd;
-            sortList(agent, agent->SortMode);
+            // Sorting leaves out "None", so it can't be given a list without it.
+            if (agent->ListEnd - agent->ListBegin > 1) sortList(agent, agent->SortMode);
         }
         filteredListBegin = null;
         fullListEnd = null;
