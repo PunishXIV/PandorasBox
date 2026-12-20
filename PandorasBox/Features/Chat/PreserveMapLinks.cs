@@ -1,3 +1,4 @@
+using PandorasBox.Helpers;
 using Dalamud.Game.Chat;
 using Dalamud.Game.Text.SeStringHandling;
 using Dalamud.Game.Text.SeStringHandling.Payloads;
@@ -169,7 +170,7 @@ public unsafe partial class CoordsToMapLink : Feature {
     }
 
     public override void Enable() {
-        parseMessageHook ??= Svc.Hook.HookFromSignature<ParseMessageDelegate>("E8 ?? ?? ?? ?? 48 8B D0 48 8D 4C 24 ?? E8 ?? ?? ?? ?? 48 8B 44 24 ?? 48 8B CE", new(HandleParseMessageDetour));
+        parseMessageHook ??= GameHooks.FromSignature<ParseMessageDelegate>("E8 ?? ?? ?? ?? 48 8B D0 48 8D 4C 24 ?? E8 ?? ?? ?? ?? 48 8B 44 24 ?? 48 8B CE", new(HandleParseMessageDetour));
         parseMessageHook?.Enable();
 
         foreach (var territoryType in Svc.Data.GetExcelSheet<TerritoryType>()) {

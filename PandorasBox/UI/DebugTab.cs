@@ -13,6 +13,7 @@ using PandorasBox.Helpers;
 using PandorasBox.IPC;
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -229,6 +230,20 @@ internal static class DebugTab {
             if (DebugTools.Button("Stop auto-move")) AutoMove.Set(false);
         }
 
+        using (Widgets.Card("debugPandoraIpc")) {
+            Widgets.SectionHeader(FontAwesomeIcon.ExchangeAlt, "Pandora's IPC");
+            DebugTools.Hint("Whether each endpoint other plugins call is registered. Open a feature to call them on it.");
+            foreach (var suffix in new[] { "", "Internal" }) {
+                DebugTools.Check($"GetFeatureEnabled{suffix}", Svc.PluginInterface.GetIpcSubscriber<string, bool?>($"PandorasBox.GetFeatureEnabled{suffix}").HasFunction);
+                DebugTools.Check($"SetFeatureEnabled{suffix}", Svc.PluginInterface.GetIpcSubscriber<string, bool, object>($"PandorasBox.SetFeatureEnabled{suffix}").HasAction);
+                DebugTools.Check($"GetConfigEnabled{suffix}", Svc.PluginInterface.GetIpcSubscriber<string, string, bool?>($"PandorasBox.GetConfigEnabled{suffix}").HasFunction);
+                DebugTools.Check($"SetConfigEnabled{suffix}", Svc.PluginInterface.GetIpcSubscriber<string, string, bool, object>($"PandorasBox.SetConfigEnabled{suffix}").HasAction);
+                DebugTools.Check($"PauseFeature{suffix}", Svc.PluginInterface.GetIpcSubscriber<string, int, object>($"PandorasBox.PauseFeature{suffix}").HasAction);
+                DebugTools.Check($"GetFeatures{suffix}", Svc.PluginInterface.GetIpcSubscriber<List<string>>($"PandorasBox.GetFeatures{suffix}").HasFunction);
+                DebugTools.Check($"GetConfigs{suffix}", Svc.PluginInterface.GetIpcSubscriber<string, List<string>?>($"PandorasBox.GetConfigs{suffix}").HasFunction);
+            }
+        }
+
         using (Widgets.Card("debugAddon")) {
             Widgets.SectionHeader(FontAwesomeIcon.WindowRestore, "Window inspector");
             DebugTools.Hint("Type a game window's name (for example SelectYesno) to see its state and values.");
@@ -272,6 +287,7 @@ internal static class DebugTab {
         DrawTasks(feature);
         DrawHooks(feature);
         DrawConfig(feature);
+        DrawIpc(feature);
 
         using (Widgets.Card($"debugTools{feature.Key}")) {
             Widgets.SectionHeader(FontAwesomeIcon.Tools, "Feature tools");
@@ -438,6 +454,84 @@ internal static class DebugTab {
             Process.Start(new ProcessStartInfo { FileName = Path.GetDirectoryName(path)!, UseShellExecute = true });
         DebugTools.Value("File", File.Exists(path) ? path : $"{path} (not written yet)");
     }
+
+    private static bool ipcByInternalName;
+    private static int ipcPauseMs = 5000;
+
+    /// <summary>Calls Pandora's IPC on this feature through the same gates another plugin would use.</summary>
+    private static void DrawIpc(BaseFeature feature) {
+        if (feature.FeatureType == FeatureType.Commands) return;
+
+        using var card = Widgets.Card($"debugIpc{feature.Key}");
+        Widgets.SectionHeader(FontAwesomeIcon.ExchangeAlt, "IPC");
+        DebugTools.Hint("Calls go through Pandora's IPC as another plugin's would. Nothing changed here is saved.");
+
+        DebugTools.Toggle("Use the Internal endpoints", ref ipcByInternalName);
+        var suffix = ipcByInternalName ? "Internal" : "";
+        var featureArg = ipcByInternalName ? feature.GetType().Name : feature.Name;
+        DebugTools.Value("Feature argument", featureArg);
+        var gates = Svc.PluginInterface;
+        DebugTools.Value($"Listed by GetFeatures{suffix}", TryIpc(() => gates.GetIpcSubscriber<List<string>>($"PandorasBox.GetFeatures{suffix}").InvokeFunc().Contains(featureArg)));
+        DebugTools.Value($"GetConfigs{suffix}", TryIpc(() => gates.GetIpcSubscriber<string, List<string>?>($"PandorasBox.GetConfigs{suffix}").InvokeFunc(featureArg)));
+
+        DebugTools.Group("Feature");
+        DebugTools.Value($"GetFeatureEnabled{suffix}", TryIpc(() => gates.GetIpcSubscriber<string, bool?>($"PandorasBox.GetFeatureEnabled{suffix}").InvokeFunc(featureArg)));
+        if (DebugTools.Button("Enable"))
+            TryIpc(() => gates.GetIpcSubscriber<string, bool, object>($"PandorasBox.SetFeatureEnabled{suffix}").InvokeAction(featureArg, true));
+        DebugTools.SameLine();
+        if (DebugTools.Button("Disable"))
+            TryIpc(() => gates.GetIpcSubscriber<string, bool, object>($"PandorasBox.SetFeatureEnabled{suffix}").InvokeAction(featureArg, false));
+        DebugTools.InputInt("Pause for (ms)", ref ipcPauseMs);
+        DebugTools.SameLine();
+        if (DebugTools.Button("Pause", feature.Enabled && ipcPauseMs > 0, "Only pauses a feature that is on."))
+            TryIpc(() => gates.GetIpcSubscriber<string, int, object>($"PandorasBox.PauseFeature{suffix}").InvokeAction(featureArg, ipcPauseMs));
+
+        var config = feature.DebugConfig;
+        if (config == null) return;
+
+        DebugTools.Group("Settings (on/off only)");
+        var toggles = config.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public).Where(f => f.FieldType == typeof(bool)).ToList();
+        if (toggles.Count == 0) {
+            DebugTools.Hint("This feature has no on/off settings for IPC to change.");
+            return;
+        }
+
+        var ipcChanges = PandoraIPC.DebugIpcChanges(config).ToDictionary(x => x.Name);
+        using (var table = DebugTools.Table("###ipcConfig", toggles.Count, "Setting", $"GetConfigEnabled{suffix}", "Will be saved as", "Set over IPC")) {
+            if (table) {
+                foreach (var field in toggles) {
+                    DebugTools.BeginRow();
+                    DebugTools.Cell(field.Name);
+                    DebugTools.Cell(TryIpc(() => gates.GetIpcSubscriber<string, string, bool?>($"PandorasBox.GetConfigEnabled{suffix}").InvokeFunc(featureArg, field.Name)));
+                    DebugTools.Cell(ipcChanges.TryGetValue(field.Name, out var change) ? $"{DebugTools.Format(change.SavedValue)} (IPC set {DebugTools.Format(change.IpcValue)})" : field.GetValue(config));
+                    DebugTools.Cell();
+                    if (DebugTools.SmallButton("On", field.Name))
+                        TryIpc(() => gates.GetIpcSubscriber<string, string, bool, object>($"PandorasBox.SetConfigEnabled{suffix}").InvokeAction(featureArg, field.Name, true));
+                    ImGui.SameLine(0, Theme.Px(Theme.Space.Xs));
+                    if (DebugTools.SmallButton("Off", field.Name))
+                        TryIpc(() => gates.GetIpcSubscriber<string, string, bool, object>($"PandorasBox.SetConfigEnabled{suffix}").InvokeAction(featureArg, field.Name, false));
+                }
+            }
+        }
+
+        if (DebugTools.Button("Undo IPC changes", ipcChanges.Count > 0, "Puts the settings IPC changed back to the saved values."))
+            PandoraIPC.DebugRevertIpcChanges(config);
+        DebugTools.SameLine();
+        if (DebugTools.Button("Save now", tooltip: "Saves as the settings UI would. IPC changes should not reach the file."))
+            feature.DebugSaveConfig();
+    }
+
+    private static object? TryIpc(Func<object?> call) {
+        try {
+            return call();
+        }
+        catch (Exception ex) {
+            Svc.Log.Error(ex, "[Debug] IPC call failed");
+            return $"failed: {ex.Message}";
+        }
+    }
+
+    private static void TryIpc(System.Action call) => TryIpc(() => { call(); return null; });
 
     /// <summary>One settings field, editable when it is a simple value. True when it was changed.</summary>
     private static bool DrawField(object config, FieldInfo field) {

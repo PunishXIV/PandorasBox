@@ -22,25 +22,30 @@ using static ECommons.GenericHelpers;
 
 namespace PandorasBox.Features.UI;
 
-public unsafe class ShopSearch : Feature<ShopSearch.Configs> {
+public unsafe partial class ShopSearch : Feature<ShopSearch.Configs> {
     public override string Name => "Shop Search Bar";
 
-    public override string Description => "Adds a search box to gil shop, currency exchange, item exchange and Grand Company exchange windows. Filters by item name, with optional regex and category or job matching, and can hide items already registered.";
+    public override string Description => "Adds a search box to gil shop, currency exchange, item exchange and Grand Company exchange windows. Filters by item name, with optional regex and category or job matching, and can hide items already registered. " +
+        "In the Sundry Splendors and scrip Item Exchange window it can also hide items you own or can't afford, filter by item level (type e.g. \"il 130\", \"il 120-140\" or \"il 130+\"), jump to the next page with matches, and go back to your job's category.";
 
     public override FeatureType FeatureType => FeatureType.UI;
 
     public class Configs : FeatureConfig {
-        [FeatureConfigOption("Use regular expressions")]
+        // Now set in Settings for every search box; kept to carry over what was set here.
         public bool UseRegex = false;
-
-        [FeatureConfigOption("Also search categories and jobs")]
         public bool SearchCategories = false;
+        public bool CopiedSearchOptionsToSettings = false;
 
         [FeatureConfigOption("Show \"Hide registered\" checkbox")]
         public bool ShowHideRegisteredCheckbox = false;
 
-        // Set from the checkbox in the shop windows.
+        [FeatureConfigOption("\"Hide owned\" also counts your retainers, via MogVault if installed")]
+        public bool UseMogVaultForOwned = true;
+
+        // Set from the checkboxes in the shop windows.
         public bool HideRegistered = false;
+        public bool HideOwned = false;
+        public bool AffordableOnly = false;
     }
 
     public override bool UseAutoConfig => true;
@@ -96,10 +101,19 @@ public unsafe class ShopSearch : Feature<ShopSearch.Configs> {
     private GrandCompanyTabBadges? grandCompanyTabBadges;
 
     public override void Enable() {
+        // These options moved to Settings; one turned on here before then stays on there.
+        if (!Config.CopiedSearchOptionsToSettings) {
+            PandorasBox.Config.SearchUseRegex |= Config.UseRegex;
+            PandorasBox.Config.SearchCategoriesAndJobs |= Config.SearchCategories;
+            PandorasBox.Config.Save();
+            Config.CopiedSearchOptionsToSettings = true;
+            SaveConfig();
+        }
+
         try {
-            openOrRefreshShopHook ??= Svc.Hook.HookFromSignature<OpenOrRefreshShopDelegate>(OpenOrRefreshShopSig, OpenOrRefreshShopDetour);
-            sendGrandCompanyItemsHook ??= Svc.Hook.HookFromSignature<SendGrandCompanyItemsDelegate>(SendGrandCompanyItemsSig, SendGrandCompanyItemsDetour);
-            buildExchangeItemValuesHook ??= Svc.Hook.HookFromSignature<BuildExchangeItemValuesDelegate>(BuildExchangeItemValuesSig, BuildExchangeItemValuesDetour);
+            openOrRefreshShopHook ??= GameHooks.FromSignature<OpenOrRefreshShopDelegate>(OpenOrRefreshShopSig, OpenOrRefreshShopDetour);
+            sendGrandCompanyItemsHook ??= GameHooks.FromSignature<SendGrandCompanyItemsDelegate>(SendGrandCompanyItemsSig, SendGrandCompanyItemsDetour);
+            buildExchangeItemValuesHook ??= GameHooks.FromSignature<BuildExchangeItemValuesDelegate>(BuildExchangeItemValuesSig, BuildExchangeItemValuesDetour);
         }
         catch (Exception ex) {
             Svc.Log.Error(ex, $"[{Name}] Couldn't find the game functions this needs; it may need updating for this patch.");
@@ -123,6 +137,12 @@ public unsafe class ShopSearch : Feature<ShopSearch.Configs> {
         itemExchangeSearch = new SearchRow(ItemExchangeLayout, hideWhenListHidden: false, hideRegistered, () => RefreshExchangeList(ItemExchangeLayout));
         grandCompanyExchangeSearch = new SearchRow(GrandCompanyExchangeLayout, hideWhenListHidden: false, hideRegistered, RefreshGrandCompanyExchange);
         grandCompanyTabBadges = new GrandCompanyTabBadges(() => CreateFilter(grandCompanyExchangeSearch));
+        try {
+            EnableInclusionShop();
+        }
+        catch (Exception ex) {
+            Svc.Log.Error(ex, $"[{Name}] Couldn't find the Item Exchange window's game function; its search is off for this patch.");
+        }
         base.Enable();
     }
 
@@ -137,6 +157,7 @@ public unsafe class ShopSearch : Feature<ShopSearch.Configs> {
         grandCompanyExchangeSearch = null;
         grandCompanyTabBadges?.Dispose();
         grandCompanyTabBadges = null;
+        DisableInclusionShop();
         Svc.AddonLifecycle.UnregisterListener(AddonEvent.PreRefresh, ExchangeAddonNames, FilterExchangeList);
 
         // Open windows would otherwise stay filtered.
@@ -154,6 +175,7 @@ public unsafe class ShopSearch : Feature<ShopSearch.Configs> {
         openOrRefreshShopHook?.Dispose();
         sendGrandCompanyItemsHook?.Dispose();
         buildExchangeItemValuesHook?.Dispose();
+        buildInclusionShopItemsHook?.Dispose();
         base.Dispose();
     }
 
@@ -167,7 +189,7 @@ public unsafe class ShopSearch : Feature<ShopSearch.Configs> {
         var hideRegistered = Config.ShowHideRegisteredCheckbox && Config.HideRegistered;
         if (row.Text.Length == 0) return hideRegistered ? new ShopFilter(null, HideRegistered: true) : null;
 
-        var settings = (row.Text, Config.UseRegex, Config.SearchCategories);
+        var settings = (row.Text, PandorasBox.Config.SearchUseRegex, PandorasBox.Config.SearchCategoriesAndJobs);
         if (lastSearch?.Settings != settings) lastSearch = new ItemSearch(settings);
         return new ShopFilter(lastSearch, hideRegistered);
     }
@@ -550,6 +572,8 @@ public unsafe class ShopSearch : Feature<ShopSearch.Configs> {
         private readonly bool hideWhenListHidden;
         private readonly HideRegisteredSetting hideRegistered;
         private readonly Func<bool> refreshList;
+        private readonly Func<SearchBarNodes.Checkbox[]>? extraCheckboxes;
+        private readonly Func<string>? helpText;
         private readonly AddonController controller;
 
         private SearchBarNodes? searchBar;
@@ -560,11 +584,16 @@ public unsafe class ShopSearch : Feature<ShopSearch.Configs> {
 
         public string Text { get; private set; } = string.Empty;
 
-        public SearchRow(ShopLayout layout, bool hideWhenListHidden, HideRegisteredSetting hideRegistered, Func<bool> refreshList) {
+        /// <param name="extraCheckboxes">Builds any more checkboxes for the row, placed left of "Hide registered".</param>
+        /// <param name="helpText">Builds the text shown on hovering the "(?)" after the search label; no "(?)" without it.</param>
+        public SearchRow(ShopLayout layout, bool hideWhenListHidden, HideRegisteredSetting hideRegistered, Func<bool> refreshList,
+            Func<SearchBarNodes.Checkbox[]>? extraCheckboxes = null, Func<string>? helpText = null) {
             this.layout = layout;
             this.hideWhenListHidden = hideWhenListHidden;
             this.hideRegistered = hideRegistered;
             this.refreshList = refreshList;
+            this.extraCheckboxes = extraCheckboxes;
+            this.helpText = helpText;
 
             controller = new AddonController {
                 AddonName = layout.AddonName,
@@ -603,7 +632,8 @@ public unsafe class ShopSearch : Feature<ShopSearch.Configs> {
             var rowY = rowAnchor->Y + rowAnchor->Height + RowPadding;
             // The label takes the colours of the window's column headers.
             searchBar = new SearchBarNodes(addon, new Vector2(list->X, rowY), list->Width, addon->GetTextNodeById(layout.HeaderTextNodeId), ApplySearch,
-                searchBarHasCheckbox ? new SearchBarNodes.Checkbox("Hide registered", hideRegistered.Get(), ApplyHideRegistered) : null);
+                searchBarHasCheckbox ? new SearchBarNodes.Checkbox("Hide registered", hideRegistered.Get(), ApplyHideRegistered) : null,
+                extraCheckboxes?.Invoke(), helpText?.Invoke());
             if (!string.IsNullOrEmpty(Text)) searchBar.Text = Text;
         }
 
@@ -652,8 +682,10 @@ public unsafe class ShopSearch : Feature<ShopSearch.Configs> {
 
         private void ApplyHideRegistered(bool hide) {
             hideRegistered.Set(hide);
-            refreshPending = !refreshList();
+            RequestRefresh();
         }
+
+        public void RequestRefresh() => refreshPending = !refreshList();
 
         // Rebuilding the list moves the window's focus onto it, which would end typing after one key.
         private void RefocusAfterRefresh(AtkUnitBase* addon) {

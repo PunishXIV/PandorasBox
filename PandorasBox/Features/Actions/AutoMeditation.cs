@@ -2,7 +2,6 @@ using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Game.ClientState.JobGauge.Types;
 using ECommons.DalamudServices;
 using ECommons.ExcelServices;
-using ECommons.EzHookManager;
 using ECommons.GameHelpers;
 using ECommons.Throttlers;
 using FFXIVClientStructs.FFXIV.Client.Game;
@@ -20,8 +19,6 @@ internal class AutoMeditation : Feature {
     public override void Enable() {
         Svc.Framework.Update += RunFeature;
         Events.OnJobChanged += DelayStart;
-        if (SendActionHook is null) EzSignatureHelper.Initialize(this);
-        else SendActionHook?.Enable();
         base.Enable();
     }
 
@@ -62,7 +59,6 @@ internal class AutoMeditation : Feature {
     public override void Disable() {
         Svc.Framework.Update -= RunFeature;
         Events.OnJobChanged -= DelayStart;
-        SendActionHook?.Disable();
         base.Disable();
     }
 }

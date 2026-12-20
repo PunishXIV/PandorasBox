@@ -50,6 +50,7 @@ internal sealed unsafe class AddonButton : IDisposable {
     private readonly AnchorSelector? leftEdge;
     private readonly bool hideAnchor;
     private readonly Func<bool>? pressThroughWhen;
+    private readonly float minWidth;
 
     private TextButtonNode? button;
     private string? currentLabel;
@@ -92,7 +93,8 @@ internal sealed unsafe class AddonButton : IDisposable {
     /// Meant for aborting a running task; it ignores other game windows drawn over the button, so don't use it for anything destructive.
     /// </param>
     /// <param name="focusOnOpen">Whether the controller cursor starts on the button when the window opens.</param>
-    public AddonButton(string addonName, AnchorSelector anchor, Placement placement, Func<string> label, Action onClick, Func<bool>? enabled = null, AddonHandler? onUpdate = null, Vector2? cornerMargin = null, AnchorSelector? leftEdge = null, bool keepAnchorVisible = false, Func<bool>? pressThroughWhen = null, bool focusOnOpen = false) {
+    /// <param name="minWidth">The narrowest the button gets, e.g. to line it up with another; it still grows to fit a longer label.</param>
+    public AddonButton(string addonName, AnchorSelector anchor, Placement placement, Func<string> label, Action onClick, Func<bool>? enabled = null, AddonHandler? onUpdate = null, Vector2? cornerMargin = null, AnchorSelector? leftEdge = null, bool keepAnchorVisible = false, Func<bool>? pressThroughWhen = null, bool focusOnOpen = false, float minWidth = 0f) {
         this.addonName = addonName;
         this.anchor = anchor;
         this.placement = placement;
@@ -104,6 +106,7 @@ internal sealed unsafe class AddonButton : IDisposable {
         this.leftEdge = leftEdge;
         this.pressThroughWhen = pressThroughWhen;
         this.focusOnOpen = focusOnOpen;
+        this.minWidth = minWidth;
         hideAnchor = placement is Placement.ReplaceAnchor && !keepAnchorVisible;
 
         controller = new AddonController {
@@ -447,7 +450,7 @@ internal sealed unsafe class AddonButton : IDisposable {
 
     private void Layout(AtkUnitBase* addon, AtkResNode* target) {
         var anchorSize = new Vector2(target->Width * target->ScaleX, target->Height * target->ScaleY);
-        var textWidth = labelWidth;
+        var textWidth = MathF.Max(labelWidth, minWidth);
 
         switch (placement) {
             case Placement.ReplaceAnchor:

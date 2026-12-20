@@ -1,3 +1,5 @@
+using Dalamud.Game.Addon.Lifecycle;
+using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using ECommons.DalamudServices;
 using ECommons.Throttlers;
 using FFXIVClientStructs.FFXIV.Component.GUI;
@@ -15,20 +17,90 @@ public unsafe class ReduceAll : Feature {
 
     public override FeatureType FeatureType => FeatureType.UI;
 
+    private const string SelectorAddon = "PurifyItemSelector";
+
+    // PurifyItemSelector's nodes. The button takes the place of the column header row.
+    private const uint HeaderRowNodeId = 2;
+    private const uint SeparatorNodeId = 5;
+    private const uint ListNodeId = 6;
+    private const uint NoItemsTextNodeId = 7;
+    private const uint WindowNodeId = 8;
+    // The window frame's pieces that stretch with its height.
+    private static readonly uint[] WindowFrameStretchedNodeIds = [9, 10, 11, 13];
+
+    // The header row is 16 tall; this brings the button up to the game's usual 28.
+    private const int ExtraButtonHeight = 12;
+
     private AddonButton? button;
+    private nint enlargedAddon;
 
     internal bool Reducing;
+
+    private GameProgressWindow? progressWindow;
+    private int reducedCount;
+    private int totalToReduce;
+
     public override void Enable() {
         button?.Dispose();
-        button = new AddonButton("PurifyItemSelector", addon => addon->GetNodeById(2), AddonButton.Placement.ReplaceAnchor,
-            label: () => IsMounted ? "Dismount to Reduce" : Reducing ? "Reducing.\nClick to abort." : "Reduce All",
+        button = new AddonButton(SelectorAddon, addon => addon->GetNodeById(HeaderRowNodeId), AddonButton.Placement.ReplaceAnchor,
+            label: () => IsMounted ? "Dismount to Reduce" : NeedsFallbackAbort ? "Reducing.\nClick to abort." : "Reduce All",
             onClick: ToggleReduce,
-            enabled: () => !IsMounted,
+            enabled: () => !IsMounted && (!Reducing || NeedsFallbackAbort),
             onUpdate: AbortIfHidden,
-            pressThroughWhen: () => Reducing);
+            pressThroughWhen: () => NeedsFallbackAbort);
         button.Enable();
+        progressWindow = new GameProgressWindow("Reduce All", "End Reduction", StopReducing);
+        Svc.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, SelectorAddon, OnSelectorSetup);
+        Svc.AddonLifecycle.RegisterListener(AddonEvent.PreFinalize, SelectorAddon, OnSelectorFinalize);
+        if (TryGetAddonByName<AtkUnitBase>(SelectorAddon, out var openAddon) && openAddon->IsReady)
+            MakeRoomForButton(openAddon);
         base.Enable();
     }
+
+    private void OnSelectorSetup(AddonEvent type, AddonArgs args) => MakeRoomForButton((AtkUnitBase*)args.Addon.Address);
+
+    private void OnSelectorFinalize(AddonEvent type, AddonArgs args) {
+        if (args.Addon.Address == enlargedAddon) enlargedAddon = 0;
+    }
+
+    private void MakeRoomForButton(AtkUnitBase* addon) {
+        if (enlargedAddon == (nint)addon) return;
+        Resize(addon, ExtraButtonHeight);
+        enlargedAddon = (nint)addon;
+    }
+
+    private void RestoreLayout() {
+        if (enlargedAddon == 0) return;
+        if (TryGetAddonByName<AtkUnitBase>(SelectorAddon, out var addon) && (nint)addon == enlargedAddon)
+            Resize(addon, -ExtraButtonHeight);
+        enlargedAddon = 0;
+    }
+
+    // Makes the header row taller by moving everything under it down and growing the window to match.
+    private static void Resize(AtkUnitBase* addon, int delta) {
+        Heighten(addon->GetNodeById(HeaderRowNodeId), delta);
+        foreach (var id in (uint[])[SeparatorNodeId, ListNodeId, NoItemsTextNodeId]) {
+            var node = addon->GetNodeById(id);
+            if (node != null) node->SetYFloat(node->Y + delta);
+        }
+
+        Heighten(addon->RootNode, delta);
+        var windowNode = addon->GetComponentNodeById(WindowNodeId);
+        if (windowNode == null) return;
+
+        Heighten(&windowNode->AtkResNode, delta);
+        if (windowNode->Component == null) return;
+
+        foreach (var id in WindowFrameStretchedNodeIds)
+            Heighten(windowNode->Component->UldManager.SearchNodeById(id), delta);
+    }
+
+    private static void Heighten(AtkResNode* node, int delta) {
+        if (node != null) node->SetHeight((ushort)(node->Height + delta));
+    }
+
+    // Stopping is normally done from the progress window's button; this one only takes over if that window isn't up.
+    private bool NeedsFallbackAbort => Reducing && progressWindow?.IsShown != true;
 
     private static bool IsMounted => Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.Mounted];
 
@@ -36,6 +108,7 @@ public unsafe class ReduceAll : Feature {
         if (addon->IsVisible)
             return;
 
+        if (Reducing) progressWindow?.ShowFinished(reducedCount, "Aetherial reduction stopped.");
         Reducing = false;
         TaskManager.Abort();
         TaskManager.Enqueue(YesAlready.Unlock);
@@ -50,16 +123,24 @@ public unsafe class ReduceAll : Feature {
                 return;
             }
 
+            reducedCount = 0;
+            totalToReduce = GetItemCount(addon);
+            progressWindow?.ShowProgress(0, totalToReduce, "Aetherial Reduction");
             Reducing = true;
             TaskManager.Enqueue(YesAlready.Lock);
             TaskManager.Enqueue(TryReduceAll);
             TaskManager.Enqueue(YesAlready.Unlock);
         }
         else {
-            Reducing = false;
-            TaskManager.Abort();
-            TaskManager.Enqueue(YesAlready.Unlock);
+            StopReducing();
         }
+    }
+
+    private void StopReducing() {
+        Reducing = false;
+        TaskManager.Abort();
+        TaskManager.Enqueue(YesAlready.Unlock);
+        progressWindow?.ShowFinished(reducedCount, "Aetherial reduction stopped.");
     }
 
     // How many items the window's list is offering.
@@ -78,7 +159,10 @@ public unsafe class ReduceAll : Feature {
             }
             // Enqueued, not inserted: an inserted task would run before the items above and clear the flag
             // while the reduction is still going, turning the abort click into a second start.
-            TaskManager.Enqueue(() => { Reducing = false; });
+            TaskManager.Enqueue(() => {
+                Reducing = false;
+                progressWindow?.ShowFinished(reducedCount, "Aetherial reduction complete.");
+            });
         }
     }
 
@@ -86,6 +170,9 @@ public unsafe class ReduceAll : Feature {
         if (Svc.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.Occupied39]) return false;
         if (TryGetAddonByName<AtkUnitBase>("PurifyResult", out var addon)) {
             addon->Close(true);
+            reducedCount++;
+            if (reducedCount < totalToReduce)
+                progressWindow?.ShowProgress(reducedCount, totalToReduce, "Aetherial Reduction");
             return true;
         }
 
@@ -127,8 +214,14 @@ public unsafe class ReduceAll : Feature {
     }
 
     public override void Disable() {
+        Svc.AddonLifecycle.UnregisterListener(AddonEvent.PostSetup, SelectorAddon, OnSelectorSetup);
+        Svc.AddonLifecycle.UnregisterListener(AddonEvent.PreFinalize, SelectorAddon, OnSelectorFinalize);
+        RestoreLayout();
         button?.Dispose();
         button = null;
+        if (Reducing) StopReducing();
+        progressWindow?.Dispose();
+        progressWindow = null;
         base.Disable();
     }
 }

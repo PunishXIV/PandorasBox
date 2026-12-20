@@ -13,5 +13,5 @@
     "punish",
     "plugin"
   ],
-  "ChangeLog": "- New features adding search bars to shops and inventories."
+  "ChangeLog": "- Updates to search, allowing inventories to be resized natively whilst features are enabled, accessibility and add feature for searching titles."
 }

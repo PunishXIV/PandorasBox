@@ -4,6 +4,7 @@ using Dalamud.Bindings.ImGui;
 using Dalamud.Game.Addon.Lifecycle;
 using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using Dalamud.Game.ClientState.Conditions;
+using Dalamud.Interface.Components;
 using Dalamud.Interface.Utility;
 using ECommons.DalamudServices;
 using FFXIVClientStructs.FFXIV.Client.Game;
@@ -42,6 +43,8 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
 
         public bool SkipGearsetItems = true;
 
+        public bool GuaranteeNqResults = false;
+
         // Item ids Desynth All never touches, whatever their quality.
         public HashSet<uint> BlockedItems = [];
     }
@@ -60,16 +63,20 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
     private ContextMenu? contextMenu;
     private bool blockWindowOpen;
 
+    private GameProgressWindow? progressWindow;
+    private int desynthedCount;
+
     public override void Enable() {
         button?.Dispose();
         button = new AddonButton(SelectorAddon, addon => addon->GetNodeById(6), AddonButton.Placement.RightOfAnchor,
-            label: () => IsMounted ? "Dismount to Desynth" : Desynthing ? "Desynthing.\nClick to Abort." : "Desynth All",
-            onClick: ToggleDesynth,
-            enabled: () => !IsMounted,
-            pressThroughWhen: () => Desynthing,
+            label: () => IsMounted ? "Dismount to Desynth" : NeedsFallbackAbort ? "Desynthing. Click to Abort." : "Desynth All",
+            onClick: OnButtonClick,
+            enabled: () => !IsMounted && (!Desynthing || NeedsFallbackAbort),
+            pressThroughWhen: () => NeedsFallbackAbort,
             onUpdate: UpdateColumn);
         button.Enable();
         contextMenu = new ContextMenu();
+        progressWindow = new GameProgressWindow("Desynth All", "End Desynthesis", AbortDesynth);
         Svc.PluginInterface.UiBuilder.Draw += DrawBlockWindow;
         Svc.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, SelectorAddon, OnSelectorSetup);
         Svc.AddonLifecycle.RegisterListener(AddonEvent.PreFinalize, SelectorAddon, OnSelectorFinalize);
@@ -107,39 +114,54 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
 
     private static bool IsMounted => Svc.Condition[ConditionFlag.Mounted];
 
-    private void ToggleDesynth() {
-        if (!Desynthing) {
-            failedSlots.Clear();
-            lastAttempt = null;
+    // Stopping is normally done from the progress window's button; this one only takes over if that window isn't up.
+    private bool NeedsFallbackAbort => Desynthing && progressWindow?.IsShown != true;
 
-            // Don't start a run that has nothing to do; say why instead.
-            if (!TryGetAddonByName<AddonSalvageItemSelector>(SelectorAddon, out var addon)) return;
-            if (!TryFindNextItem(addon, out _, out _)) {
-                PrintModuleMessage(addon->ItemCount == 0
-                    ? "There are no items in this list to desynthesise."
-                    : "Nothing to desynthesise: every item in this list is blocked, in a gearset or excluded by the quality option.");
-                return;
-            }
-
-            Desynthing = true;
-            TaskManager.Enqueue(YesAlready.Lock);
-            TaskManager.Enqueue(TryDesynthAll);
-        }
-        else {
-            Desynthing = false;
-            TaskManager.Abort();
-            TaskManager.Enqueue(YesAlready.Unlock);
-        }
+    private void OnButtonClick() {
+        if (NeedsFallbackAbort)
+            AbortDesynth();
+        else
+            StartDesynth();
     }
 
-    private void StopDesynth() {
+    private void StartDesynth() {
+        if (Desynthing) return;
+
+        failedSlots.Clear();
+        lastAttempt = null;
+        desynthedCount = 0;
+
+        // Don't start a run that has nothing to do; say why instead.
+        if (!TryGetAddonByName<AddonSalvageItemSelector>(SelectorAddon, out var addon)) return;
+        if (!TryFindNextItem(addon, out _, out _)) {
+            PrintModuleMessage(addon->ItemCount == 0
+                ? "There are no items in this list to desynthesise."
+                : "Nothing to desynthesise: every item in this list is blocked, in a gearset or excluded by the quality option.");
+            return;
+        }
+
+        Desynthing = true;
+        progressWindow?.ShowProgress(0, CountItemsLeft(addon), SelectedCategoryName(addon));
+        TaskManager.Enqueue(YesAlready.Lock);
+        TaskManager.Enqueue(TryDesynthAll);
+    }
+
+    private void AbortDesynth() {
+        Desynthing = false;
+        TaskManager.Abort();
+        TaskManager.Enqueue(YesAlready.Unlock);
+        progressWindow?.ShowFinished(desynthedCount, "Desynthesis stopped.");
+    }
+
+    private void StopDesynth(string status) {
         Desynthing = false;
         YesAlready.Unlock();
+        progressWindow?.ShowFinished(desynthedCount, status);
     }
 
     private void TryDesynthAll() {
         if (!TryGetAddonByName<AddonSalvageItemSelector>(SelectorAddon, out var addon)) {
-            StopDesynth();
+            StopDesynth("Desynthesis stopped.");
             return;
         }
 
@@ -148,17 +170,20 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
             var previous = GetSlot(last.Inventory, last.Slot);
             if (previous != null && previous->ItemId == last.ItemId && previous->Quantity == last.Quantity)
                 failedSlots.Add((last.Inventory, last.Slot));
+            else
+                desynthedCount++;
             lastAttempt = null;
         }
 
         if (!TryFindNextItem(addon, out var inventory, out var slot)) {
-            StopDesynth();
+            StopDesynth("Desynthesis complete.");
             return;
         }
 
         var item = GetSlot(inventory, slot);
         var itemId = item->ItemId;
         lastAttempt = (inventory, slot, itemId, item->Quantity);
+        progressWindow?.ShowProgress(desynthedCount, desynthedCount + CountItemsLeft(addon), SelectedCategoryName(addon));
 
         TaskManager.Enqueue(() => DesynthItem(inventory, slot, itemId), "Desynthing");
         TaskManager.EnqueueWithTimeout(ConfirmDesynth, 2000, "Confirm Desynth");
@@ -191,6 +216,39 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
         inventory = default;
         slot = 0;
         return false;
+    }
+
+    // The dropdown's own label, e.g. "Inventory: Equipment", as the game shows it.
+    private static string SelectedCategoryName(AddonSalvageItemSelector* addon) {
+        var nodes = addon->UldManager;
+        for (var i = 0; i < nodes.NodeListCount; i++) {
+            var node = nodes.NodeList[i];
+            if (node == null || (ushort)node->Type < 1000) continue;
+
+            var component = ((AtkComponentNode*)node)->Component;
+            if (component == null || component->GetComponentType() != ComponentType.DropDownList) continue;
+
+            var dropDown = (AtkComponentDropDownList*)component;
+            if (dropDown->Checkbox != null && dropDown->Checkbox->ButtonTextNode != null)
+                return dropDown->Checkbox->ButtonTextNode->NodeText.ToString();
+        }
+
+        return string.Empty;
+    }
+
+    // How many more desynths the run has to do: every unit of every stack still allowed.
+    private int CountItemsLeft(AddonSalvageItemSelector* addon) {
+        var count = 0;
+        for (var i = 0; i < addon->ItemCount; i++) {
+            var entry = addon->Items[i];
+            if (failedSlots.Contains((entry.Inventory, entry.Slot))) continue;
+
+            var item = GetSlot(entry.Inventory, entry.Slot);
+            if (item != null && item->ItemId != 0 && ShouldDesynth(item))
+                count += item->Quantity;
+        }
+
+        return count;
     }
 
     private bool ShouldDesynth(InventoryItem* item) {
@@ -247,10 +305,17 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
         return true;
     }
 
+    private const int DesynthesizeEvent = 0;
+    // The dialog's "Guarantee NQ item results." checkbox sends this with its state. The agent clears it after every
+    // desynth, so it has to be sent again each time.
+    private const int GuaranteeNqEvent = 15;
+
     private bool? ConfirmDesynth() {
         if (Svc.Condition[ConditionFlag.Occupied]) return false;
         if (!TryGetAddonByName<AtkUnitBase>("SalvageDialog", out var addon) || !addon->IsVisible) return false;
-        ECommons.Automation.Callback.Fire(addon, false, 0, false);
+        if (Config.GuaranteeNqResults)
+            ECommons.Automation.Callback.Fire(addon, false, GuaranteeNqEvent, true);
+        ECommons.Automation.Callback.Fire(addon, false, DesynthesizeEvent, false);
         return Svc.Condition[ConditionFlag.Occupied39];
     }
 
@@ -557,6 +622,8 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
         }
 
         hasChanged |= ImGui.Checkbox("Don't desynth items that are in a gearset", ref Config.SkipGearsetItems);
+        hasChanged |= ImGui.Checkbox("Guarantee NQ item results", ref Config.GuaranteeNqResults);
+        ImGuiComponents.HelpMarker("Ticks the game's own \"Guarantee NQ item results.\" option in the desynthesis dialog for every item, so nothing you get back is high quality.");
 
         if (ImGui.Button($"Open block list ({Config.BlockedItems.Count})"))
             blockWindowOpen = true;
@@ -575,6 +642,7 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
         DebugTools.Value("Last attempt", lastAttempt is { } a ? $"{DebugTools.ItemName(a.ItemId)} x{a.Quantity} in {a.Inventory} slot {a.Slot}" : "(none)");
         DebugTools.Value("Blocked items", Config.BlockedItems.Count == 0 ? "(none)" : string.Join(", ", Config.BlockedItems.Select(ItemName)));
         DebugTools.Value("Gearset pieces cached", gearsetItemIds.Count);
+        DebugTools.Value("Guaranteeing NQ results", Config.GuaranteeNqResults);
         DebugTools.Value("List rows marked", rowMarkers.Count);
         DebugTools.Condition(ConditionFlag.Mounted, false);
 
@@ -587,11 +655,12 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
         DebugTools.SameLine();
         if (DebugTools.Button("Stop", Desynthing || TaskManager.IsBusy)) {
             TaskManager.Abort();
-            StopDesynth();
+            StopDesynth("Desynthesis stopped.");
         }
 
         DebugTools.Addon("SalvageDialog");
         DebugTools.Addon("SalvageResult");
+        DebugTools.Addon("RepairAuto");
         DebugTools.Addon(SelectorAddon);
         if (!TryGetAddonByName<AddonSalvageItemSelector>(SelectorAddon, out var addon)) return;
         DebugTools.Value("Next item", TryFindNextItem(addon, out var nextInventory, out var nextSlot) ? $"{nextInventory} slot {nextSlot}" : "(nothing left)");
@@ -624,7 +693,9 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
         blockWindowOpen = false;
         button?.Dispose();
         button = null;
-        if (Desynthing) StopDesynth();
+        if (Desynthing) StopDesynth("Desynthesis stopped.");
+        progressWindow?.Dispose();
+        progressWindow = null;
         base.Disable();
     }
 }

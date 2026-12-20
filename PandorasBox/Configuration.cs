@@ -25,6 +25,22 @@ public class Configuration : IPluginConfiguration {
 
     public UI.UiSpacing UiSpacing = UI.UiSpacing.Comfortable;
 
+    // Moves the cursor into the search box of a game window that one of the features added it to.
+    public bool SearchBarShortcutEnabled = true;
+    public Helpers.KeyChord SearchBarShortcut = new();
+
+    // Shared by every feature's search box.
+    public bool SearchUseRegex = false;
+    public bool SearchCategoriesAndJobs = false;
+
+    // Stops every feature without changing which ones are turned on.
+    public bool AllFeaturesPaused = false;
+
+    // Accessibility
+    public bool HighContrast = false;
+    public float HighContrastIntensity = 1f;
+    public bool LargerControls = false;
+
     [NonSerialized]
     private IDalamudPluginInterface? pluginInterface;
 

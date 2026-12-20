@@ -268,7 +268,9 @@ internal static class Widgets {
     private const float FlashSweep = 0.35f, FlashFade = 0.55f;
 
     /// <summary>A feature was turned on: its card flashes the accent outline.</summary>
-    public static void FlashCard(string key) => ToggleFlashes[key] = ImGui.GetTime();
+    public static void FlashCard(string key) {
+        if (!Theme.ReduceMotion) ToggleFlashes[key] = ImGui.GetTime();
+    }
 
     /// <summary>
     ///     The accent outline sweeping across the current card (a child window) from left to

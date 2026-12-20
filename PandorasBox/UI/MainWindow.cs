@@ -167,7 +167,7 @@ internal class MainWindow : Window {
     ///     and the UI spacing button end the row.
     /// </summary>
     private static void DrawAccentSwatches() {
-        var size = Theme.Px(14f);
+        var size = Theme.Px(14f) * Theme.ControlScale;
         var gap = Theme.Px(Theme.Space.Xs);
         var modeGap = Theme.Px(Theme.Space.Sm);
         var total = Theme.AccentPresets.Length * size + (Theme.AccentPresets.Length - 1) * gap + (modeGap + size) * 2f;
@@ -260,6 +260,7 @@ internal class MainWindow : Window {
         OpenWindow.Chat => FontAwesomeIcon.Comments,
         OpenWindow.Other => FontAwesomeIcon.Cubes,
         OpenWindow.Commands => FontAwesomeIcon.Terminal,
+        OpenWindow.Settings => FontAwesomeIcon.Cog,
         OpenWindow.About => FontAwesomeIcon.InfoCircle,
         OpenWindow.Debug => FontAwesomeIcon.Bug,
         _ => FontAwesomeIcon.Circle,
@@ -362,6 +363,86 @@ internal class MainWindow : Window {
         ImGui.Spacing();
     }
 
+    /// <summary>A warning strip listing features other plugins have paused or turned on/off, and settings they've changed, over IPC.</summary>
+    private static void DrawIpcBanner() {
+        var paused = PandoraIPC.PausedFeatures;
+        var stateChanges = PandoraIPC.FeatureStateChanges;
+        var configChanges = PandoraIPC.ConfigChanges;
+        if (paused.Count == 0 && stateChanges.Count == 0 && configChanges.Count == 0) return;
+
+        // Run after drawing, as cancelling changes the lists being drawn.
+        System.Action? cancel = null;
+        var configChangesByFeature = configChanges.OrderBy(x => x.DisplayName).ToLookup(x => x.Feature);
+        var controlledFeatures = new HashSet<BaseFeature>();
+
+        // Under a feature's own row its name is already shown, so the setting rows are indented and leave it out.
+        void ConfigRows(IEnumerable<PandoraIPC.ConfigChange> changes, bool underFeature) {
+            if (underFeature) ImGui.Indent(Theme.Px(Theme.Space.Lg));
+            foreach (var change in changes) {
+                var what = $"\"{change.DisplayName}\" turned {(change.Enabled ? "on" : "off")} by {change.ChangedBy}";
+                if (BannerRow($"config{change.Feature.Key}{change.Setting}", FontAwesomeIcon.SlidersH,
+                        underFeature ? what : $"{change.Feature.Name}: {what}",
+                        $"Turns the setting back {(change.Enabled ? "off" : "on")}, as you have it saved."))
+                    cancel = () => PandoraIPC.UndoConfigChange(change.Config, change.Setting);
+            }
+            if (underFeature) ImGui.Unindent(Theme.Px(Theme.Space.Lg));
+        }
+
+        using (Widgets.Card("ipcBanner", Theme.Space.Sm, Theme.Warning with { W = 0.10f }, Theme.Warning with { W = 0.40f }, raised: false)) {
+            foreach (var (feature, pause) in paused.OrderBy(x => x.Value.Until)) {
+                if (BannerRow($"pause{feature.Key}", FontAwesomeIcon.Pause,
+                        $"{feature.Name}: paused by {pause.PausedBy} ({Math.Max(0, (pause.Until - DateTime.Now).TotalSeconds):0}s left)",
+                        "Ends the pause and turns the feature back on now."))
+                    cancel = () => PandoraIPC.CancelPause(feature);
+                controlledFeatures.Add(feature);
+                ConfigRows(configChangesByFeature[feature], underFeature: true);
+            }
+            foreach (var (feature, change) in stateChanges.Where(x => !paused.ContainsKey(x.Key)).OrderBy(x => x.Key.Name)) {
+                if (BannerRow($"state{feature.Key}", change.Enabled ? FontAwesomeIcon.ToggleOn : FontAwesomeIcon.ToggleOff,
+                        $"{feature.Name}: turned {(change.Enabled ? "on" : "off")} by {change.ChangedBy}",
+                        $"Turns the feature back {(change.Enabled ? "off" : "on")}, as you have it saved."))
+                    cancel = () => PandoraIPC.UndoStateChange(feature);
+                controlledFeatures.Add(feature);
+                ConfigRows(configChangesByFeature[feature], underFeature: true);
+            }
+            ConfigRows(configChanges.Where(x => !controlledFeatures.Contains(x.Feature)).OrderBy(x => x.Feature.Name).ThenBy(x => x.DisplayName), underFeature: false);
+        }
+        cancel?.Invoke();
+        ImGui.Spacing();
+    }
+
+    private static void DrawPausedBanner() {
+        if (!Config.AllFeaturesPaused) return;
+
+        var resume = false;
+        using (Widgets.Card("pausedBanner", Theme.Space.Sm, Theme.Warning with { W = 0.10f }, Theme.Warning with { W = 0.40f }, raised: false))
+            resume = BannerRow("allPaused", FontAwesomeIcon.Pause, "All features are paused (Settings).", "Starts every feature you have turned on again.");
+        if (resume) AllFeaturesPause.Set(false);
+        ImGui.Spacing();
+    }
+
+    /// <summary>One banner row: an icon, wrapped text and a Cancel button on the right. True when Cancel is clicked.</summary>
+    private static bool BannerRow(string id, FontAwesomeIcon icon, string text, string cancelTooltip) {
+        const string cancelLabel = "Cancel";
+        var buttonWidth = ImGui.CalcTextSize(cancelLabel).X + ImGui.GetStyle().FramePadding.X * 2f;
+        var rowEnd = ImGui.GetCursorPosX() + ImGui.GetContentRegionAvail().X;
+
+        using (ImRaii.PushColor(ImGuiCol.Text, Theme.Warning)) {
+            ImGui.AlignTextToFramePadding();
+            using (ImRaii.PushFont(UiBuilder.IconFont))
+                ImGui.TextUnformatted(icon.ToIconString());
+            ImGui.SameLine(0, Theme.Px(Theme.Space.Sm));
+            ImGui.PushTextWrapPos(rowEnd - buttonWidth - Theme.Px(Theme.Space.Sm));
+            ImGui.TextUnformatted(text);
+            ImGui.PopTextWrapPos();
+        }
+
+        ImGui.SameLine(rowEnd - buttonWidth);
+        var clicked = ImGui.Button($"{cancelLabel}###cancel{id}");
+        if (ImGui.IsItemHovered()) ImGui.SetTooltip(cancelTooltip);
+        return clicked;
+    }
+
     public override void Draw() {
         Theme.TitleBarAccent();
         using var content = Theme.WindowContent();
@@ -417,11 +498,13 @@ internal class MainWindow : Window {
                 ImGui.PopStyleVar();
                 ImGui.TableNextColumn();
                 if (ImGui.BeginChild($"###PandoraRight", Vector2.Zero, false, ImGuiWindowFlags.NoTitleBar | ImGuiWindowFlags.NoResize | ImGuiWindowFlags.NoCollapse)) {
-                    var hasFeatures = OpenWindow is not (OpenWindow.About or OpenWindow.Debug or OpenWindow.None);
+                    DrawPausedBanner();
+                    DrawIpcBanner();
+                    var hasFeatures = OpenWindow is not (OpenWindow.Settings or OpenWindow.About or OpenWindow.Debug or OpenWindow.None);
                     if (hasFeatures)
                         DrawTopBar(showEnabledChip: OpenWindow != OpenWindow.Commands);
 
-                    // About and Debug have no search box, so a search left over from another page doesn't apply to them
+                    // Settings, About and Debug have no search box, so a search left over from another page doesn't apply to them
                     var searching = hasFeatures && searchString.Length > 0 && OpenWindow != OpenWindow.Commands;
                     if (searching) {
                         DrawFeatures(Filter(P.Features.Where(x => x.FeatureType != FeatureType.Commands && Matches(x))));
@@ -445,6 +528,9 @@ internal class MainWindow : Window {
                                 break;
                             case OpenWindow.Commands:
                                 DrawCommands([.. P.Features.Where(x => x.FeatureType == FeatureType.Commands)]);
+                                break;
+                            case OpenWindow.Settings:
+                                DrawSettings();
                                 break;
                             case OpenWindow.About:
                                 Widgets.PageHeader(IconFor(OpenWindow.About), "About");
@@ -477,6 +563,177 @@ internal class MainWindow : Window {
 
         Widgets.ClearSearchFocusRequest();
         CommandPalette.Draw(this, ImGui.GetWindowPos(), ImGui.GetWindowSize());
+    }
+
+    private static void DrawSettings() {
+        Widgets.PageHeader(IconFor(OpenWindow.Settings), "Settings", "Options that apply to every feature.");
+
+        Widgets.GroupLabel("Search boxes");
+        using (Widgets.Card("settingsSearch")) {
+            var useRegex = Config.SearchUseRegex;
+            if (Widgets.ToggleSwitchLabeled("Use regular expressions", ref useRegex)) {
+                Config.SearchUseRegex = useRegex;
+                Config.Save();
+            }
+
+            var searchCategoriesAndJobs = Config.SearchCategoriesAndJobs;
+            if (Widgets.ToggleSwitchLabeled("Also search categories and jobs", ref searchCategoriesAndJobs)) {
+                Config.SearchCategoriesAndJobs = searchCategoriesAndJobs;
+                Config.Save();
+            }
+
+            DrawMutedText("For every search box a feature adds, such as in the inventory and shops. Categories and jobs means a slot like \"ring\" or a job like \"PLD\" also matches.");
+            ImGui.Spacing();
+
+            var isEnabled = Config.SearchBarShortcutEnabled;
+            if (Widgets.ToggleSwitchLabeled("Keybind to jump to the search box", ref isEnabled)) {
+                Config.SearchBarShortcutEnabled = isEnabled;
+                Config.Save();
+            }
+
+            using (ImRaii.Disabled(!Config.SearchBarShortcutEnabled))
+                DrawSearchBarShortcutPicker();
+
+            DrawMutedText("Picks the window under the mouse, or else the one in front. If the game also has the keybind bound, that still happens too.");
+        }
+
+        Widgets.GroupLabel("Appearance");
+        using (Widgets.Card("settingsAppearance"))
+            DrawAppearanceSettings();
+
+        Widgets.GroupLabel("Accessibility");
+        using (Widgets.Card("settingsAccessibility"))
+            DrawAccessibilitySettings();
+
+        Widgets.GroupLabel("Features");
+        using (Widgets.Card("settingsPause")) {
+            var isPaused = Config.AllFeaturesPaused;
+            if (Widgets.ToggleSwitchLabeled("Pause all features", ref isPaused))
+                AllFeaturesPause.Set(isPaused);
+            DrawMutedText("Stops every feature without changing which ones you have turned on. Turn it off to start them all again. Stays paused after a restart until you turn it off.");
+        }
+    }
+
+    private static void DrawAccessibilitySettings() {
+        var isHighContrast = Config.HighContrast;
+        if (Widgets.ToggleSwitchLabeled("High contrast", ref isHighContrast)) {
+            Config.HighContrast = isHighContrast;
+            Config.Save();
+        }
+        using (ImRaii.Disabled(!Config.HighContrast)) {
+            ImGui.SetNextItemWidth(Theme.Px(200f));
+            var intensity = Config.HighContrastIntensity * 100f;
+            if (ImGui.SliderFloat("Intensity###highContrastIntensity", ref intensity, 10f, 200f, "%.0f%%")) {
+                Config.HighContrastIntensity = intensity / 100f;
+                Config.Save();
+            }
+        }
+        DrawMutedText("Brighter grey text and stronger borders in Pandora's Box windows.");
+
+        var isLargerControls = Config.LargerControls;
+        if (Widgets.ToggleSwitchLabeled("Larger controls", ref isLargerControls)) {
+            Config.LargerControls = isLargerControls;
+            Config.Save();
+        }
+        DrawMutedText("Bigger toggles and colour swatches, so they're easier to click.");
+
+        DrawMutedText(Theme.ReduceMotion
+            ? "Animations are off because Dalamud's \"Reduce motions\" setting is on."
+            : "To turn off animations, turn on \"Reduce motions\" in Dalamud's settings.");
+    }
+
+    private static void DrawMutedLabel(string text, float width) {
+        ImGui.AlignTextToFramePadding();
+        var start = ImGui.GetCursorPosX();
+        using (ImRaii.PushColor(ImGuiCol.Text, Theme.TextMuted))
+            ImGui.TextUnformatted(text);
+        ImGui.SameLine(start + width);
+    }
+
+    private static void DrawMutedText(string text) {
+        using (ImRaii.PushColor(ImGuiCol.Text, Theme.TextMuted))
+            ImGui.TextWrapped(text);
+    }
+
+    private static void DrawAppearanceSettings() {
+        ImGui.TextUnformatted("Accent colour");
+        var labelWidth = Theme.Px(60f);
+        DrawMutedLabel("Presets", labelWidth);
+        var size = Theme.Px(18f) * Theme.ControlScale;
+        var gap = Theme.Px(Theme.Space.Sm);
+        var dl = ImGui.GetWindowDrawList();
+        for (var i = 0; i < Theme.AccentPresets.Length; i++) {
+            var colour = Theme.AccentPresets[i];
+            var pos = ImGui.GetCursorScreenPos();
+            if (ImGui.InvisibleButton($"###settingsAccent{i}", new Vector2(size, size))) {
+                Config.AccentColor = colour;
+                Config.Save();
+            }
+            var isHovered = ImGui.IsItemHovered();
+            if (isHovered) ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+            var centre = pos + new Vector2(size / 2f);
+            dl.AddCircleFilled(centre, size / 2f, Theme.U32(isHovered ? Vector4.Lerp(colour, Vector4.One, 0.17f) : colour));
+            if (Config.AccentColor == colour)
+                dl.AddCircle(centre, size / 2f + Theme.Px(2f), Theme.U32(Theme.Text), 0, Theme.Px(1.5f));
+            if (Widgets.HasNavFocus())
+                Widgets.FocusRing(pos, pos + new Vector2(size), size / 2f);
+            if (i < Theme.AccentPresets.Length - 1) ImGui.SameLine(0, gap);
+        }
+
+        DrawMutedLabel("Custom", labelWidth);
+        if (ImGui.ColorButton("###settingsAccentCustom", Config.AccentColor, ImGuiColorEditFlags.NoTooltip, new Vector2(size, size)))
+            ImGui.OpenPopup("###settingsAccentPicker");
+        if (ImGui.IsItemHovered()) ImGui.SetTooltip("Click to pick any colour");
+        if (ImGui.BeginPopup("###settingsAccentPicker")) {
+            var customColour = new Vector3(Config.AccentColor.X, Config.AccentColor.Y, Config.AccentColor.Z);
+            if (ImGui.ColorPicker3("###settingsAccentPickerWheel", ref customColour, ImGuiColorEditFlags.NoInputs | ImGuiColorEditFlags.NoSidePreview | ImGuiColorEditFlags.NoLabel)) {
+                Config.AccentColor = new Vector4(customColour, 1f);
+                Config.Save();
+            }
+            ImGui.EndPopup();
+        }
+        ImGui.Spacing();
+
+        var isLightMode = Config.LightMode;
+        if (Widgets.ToggleSwitchLabeled("Light theme", ref isLightMode)) {
+            Config.LightMode = isLightMode;
+            Config.Save();
+        }
+
+        ImGui.AlignTextToFramePadding();
+        ImGui.TextUnformatted("Spacing");
+        ImGui.SameLine(0, Theme.Px(Theme.Space.Md));
+        foreach (var spacing in Enum.GetValues<UiSpacing>()) {
+            if (Widgets.Chip($"###settingsSpacing{spacing}", $"{spacing}", Config.UiSpacing == spacing)) {
+                Config.UiSpacing = spacing;
+                Config.Save();
+            }
+            ImGui.SameLine(0, Theme.Px(Theme.Space.Xs));
+        }
+        ImGui.NewLine();
+        DrawMutedText("Compact and Dense shrink gaps, padding and rows to fit more on screen. These are also at the bottom of the sidebar.");
+    }
+
+    private static bool isRecordingSearchBarShortcut;
+
+    // Click, then press the new keybind; Escape cancels.
+    private static void DrawSearchBarShortcutPicker() {
+        var label = isRecordingSearchBarShortcut ? "Press a key..." : Config.SearchBarShortcut.ToString();
+        if (ImGui.Button($"{label}###searchBarShortcut", new Vector2(Theme.Px(160f), 0)))
+            isRecordingSearchBarShortcut = !isRecordingSearchBarShortcut;
+        if (ImGui.IsItemHovered())
+            ImGui.SetTooltip(isRecordingSearchBarShortcut ? "Press a letter, number or F key, with any of Ctrl, Alt and Shift. Escape cancels." : "Click to change the keybind.");
+
+        if (!isRecordingSearchBarShortcut) return;
+        if (KeyChord.IsEscapePressed()) {
+            isRecordingSearchBarShortcut = false;
+            return;
+        }
+        if (KeyChord.ReadPressed() is { } chord) {
+            Config.SearchBarShortcut = chord;
+            Config.Save();
+            isRecordingSearchBarShortcut = false;
+        }
     }
 
     private void DrawCommands(BaseFeature[] features) {
@@ -693,6 +950,7 @@ public enum OpenWindow {
     Chat,
     Other,
     Commands,
+    Settings,
     About,
     Debug,
 }

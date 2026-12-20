@@ -78,8 +78,9 @@ public class PandorasBox : IDalamudPlugin {
 
     public void Dispose() {
         Svc.Commands.RemoveHandler(CommandName);
-        foreach (var f in Features.Where(x => x is not null && x.Enabled)) {
-            f.Disable();
+        // Turning a feature off keeps its hooks, so every feature is disposed, not only those still on.
+        foreach (var f in Features.Where(x => x is not null)) {
+            if (f.Enabled) f.Disable();
             f.Dispose();
         }
 

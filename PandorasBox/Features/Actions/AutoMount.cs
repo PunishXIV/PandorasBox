@@ -371,7 +371,7 @@ public unsafe class AutoMount : Feature<AutoMount.Configs> {
             : string.Empty;
 
         if (ImGui.BeginCombo("Select Mount", preview)) {
-            if (ImGui.Selectable("", Config.SelectedMount == 0)) {
+            if (ImGui.Selectable("##noMount", Config.SelectedMount == 0)) {
                 Config.SelectedMount = 0;
                 hasChanged = true;
             }

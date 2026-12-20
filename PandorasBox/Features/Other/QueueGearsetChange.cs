@@ -1,3 +1,4 @@
+using PandorasBox.Helpers;
 using Dalamud.Game.ClientState.Conditions;
 using Dalamud.Hooking;
 using ECommons.DalamudServices;
@@ -87,7 +88,7 @@ internal unsafe class QueueGearsetChange : Feature<QueueGearsetChange.Configs> {
     private void OnTerritoryChanged(uint territoryId) => queuedGearset = null;
 
     public override void Enable() {
-        equipHook ??= Svc.Hook.HookFromAddress<RaptureGearsetModule.Delegates.EquipGearsetInternal>((nint)RaptureGearsetModule.MemberFunctionPointers.EquipGearsetInternal, EquipDetour);
+        equipHook ??= GameHooks.FromAddress<RaptureGearsetModule.Delegates.EquipGearsetInternal>((nint)RaptureGearsetModule.MemberFunctionPointers.EquipGearsetInternal, EquipDetour);
         equipHook.Enable();
         Svc.Framework.Update += OnUpdate;
         Svc.ClientState.TerritoryChanged += OnTerritoryChanged;

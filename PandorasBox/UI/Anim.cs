@@ -20,7 +20,7 @@ internal static class Anim {
     ///     target, so something already hovered or selected doesn't animate in.
     /// </summary>
     public static float Ease(uint key, float target, float rate = DefaultRate) {
-        if (!Values.TryGetValue(key, out var value)) {
+        if (!Values.TryGetValue(key, out var value) || Theme.ReduceMotion) {
             Values[key] = target;
             return target;
         }
@@ -44,5 +44,5 @@ internal static class Anim {
 
     /// <summary>The fraction of the remaining distance to cover this frame.</summary>
     public static float Step(float rate) =>
-        1f - MathF.Exp(-rate * Math.Min(ImGui.GetIO().DeltaTime, 0.1f));
+        Theme.ReduceMotion ? 1f : 1f - MathF.Exp(-rate * Math.Min(ImGui.GetIO().DeltaTime, 0.1f));
 }

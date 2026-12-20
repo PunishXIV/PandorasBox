@@ -1,4 +1,5 @@
 using Dalamud.Bindings.ImGui;
+using Dalamud.Game.Gui.ContextMenu;
 using Dalamud.Game.Addon.Lifecycle;
 using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using Dalamud.Hooking;
@@ -33,6 +34,8 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
         public int CrystalInventory = 4;
         public CrystalSide CrystalPosition = CrystalSide.Right;
         public bool CombineKeyItems;
+        public bool CrystalsWithKeyItems;
+        public bool LockSize;
     }
 
     public override string Name => "Larger Inventory View";
@@ -45,6 +48,7 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
 
     private sealed record WindowSpec(WindowKind Kind, string AddonName, int GridCount, uint[] BagTabNodeIds, uint[] OtherTabNodeIds, int CrystalOnlyTab) {
         public bool HasKeyItems => Kind != WindowKind.Normal;
+        public bool HasCrystalsOnKeyItemTab => Kind == WindowKind.Expanded;
     }
 
     // The normal window's fifth tab is crystals; the large window's third and fourth are key items and crystals; the
@@ -81,10 +85,24 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
     private static int PagesFor(int slotsPerPage) => (TotalSlots + slotsPerPage - 1) / slotsPerPage;
     private static int RowsFor(int slots, int columns) => (slots + columns - 1) / columns;
 
+    // A grid shows every gridCount-th inventory, so only one holding the short last inventory alone is smaller.
+    private static int RowsInGrid(int gridIndex, int gridCount, int slots, int columns)
+        => SlotsInGrid(gridIndex, gridCount, slots) is var most && most == 0 ? 0 : RowsFor(most, columns);
+
+    private static int ColumnsInGrid(int gridIndex, int gridCount, int slots, int columns)
+        => Math.Min(columns, SlotsInGrid(gridIndex, gridCount, slots));
+
+    private static int SlotsInGrid(int gridIndex, int gridCount, int slots) {
+        var most = 0;
+        for (var page = gridIndex; page < PagesFor(slots); page += gridCount)
+            most = Math.Max(most, Math.Min(slots, TotalSlots - page * slots));
+        return most;
+    }
+
+    private float SlotsWidth(int columnCount) => (columnCount - 1) * slotColumnPitch + slotSize.X;
+
     private (int Slots, int Columns) Clamped()
         => (Math.Clamp(Config.SlotsPerInventory, NativeSlotsPerPage, TotalSlots), Math.Clamp(Config.Columns, NativeColumns, MaxColumns));
-
-    private static bool IsNative((int Slots, int Columns) layout) => layout is (NativeSlotsPerPage, NativeColumns);
 
     protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) => {
         var (slots, columns) = Clamped();
@@ -98,8 +116,12 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
         ImGui.PopItemWidth();
 
         ImGui.TextUnformatted(DescribeLayout(slots, columns));
+        if (Widgets.ToggleSwitchLabeled("Keep the crystals beside the key items, on their tab (expanded window, key items not under the bags)", ref Config.CrystalsWithKeyItems, wrap: true))
+            hasChanged = true;
         DrawCrystalChoices(Config, PagesFor(slots), ref hasChanged);
-        if (Widgets.ToggleSwitchLabeled("Show key items under the bags, without their own tab (large and expanded windows)", ref Config.CombineKeyItems))
+        if (Widgets.ToggleSwitchLabeled("Show key items under the bags, without their own tab (large and expanded windows)", ref Config.CombineKeyItems, wrap: true))
+            hasChanged = true;
+        if (Widgets.ToggleSwitchLabeled("Lock the window size (no resizing by dragging its corner; also from right-clicking the window)", ref Config.LockSize, wrap: true))
             hasChanged = true;
     };
 
@@ -206,6 +228,8 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
     private readonly List<(nint Node, float X, float Y, ushort Width, ushort Height, bool Visible)> savedNodes = [];
     private readonly List<(nint Entry, short X, short Y)> savedEntries = [];
     private readonly HashSet<nint> hiddenByLayout = [];
+    // Grids the layout hid while another tab was open; shown again once their own tab is, as the game won't.
+    private readonly List<(nint Grid, int Index, nint Window, WindowSpec Spec)> gridsToShowOnTheirTab = [];
     private nint lastFailedWindow;
     private string lastPatchError = "";
     private int framesWithoutGrids;
@@ -268,10 +292,10 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
         try {
             setSlotDimmed = (delegate* unmanaged<AtkComponentDragDrop*, byte, void>)Svc.SigScanner.ScanText(SetSlotDimmedSig);
             showChild = (delegate* unmanaged<AtkAddonControl*, int, byte, byte, void>)Svc.SigScanner.ScanText(ShowChildSig);
-            gridUpdateHook ??= Svc.Hook.HookFromSignature<GridRequestedUpdateDelegate>(GridRequestedUpdateSig, GridRequestedUpdateDetour);
-            gridEventHook ??= Svc.Hook.HookFromSignature<GridReceiveEventDelegate>(GridReceiveEventSig, GridReceiveEventDetour);
-            setTabHook ??= Svc.Hook.HookFromAddress<AddonInventory.Delegates.SetTab>(AddonInventory.MemberFunctionPointers.SetTab, SetTabDetour);
-            setTabLargeHook ??= Svc.Hook.HookFromAddress<AddonInventoryLarge.Delegates.SetTab>(AddonInventoryLarge.MemberFunctionPointers.SetTab, SetTabLargeDetour);
+            gridUpdateHook ??= GameHooks.FromSignature<GridRequestedUpdateDelegate>(GridRequestedUpdateSig, GridRequestedUpdateDetour);
+            gridEventHook ??= GameHooks.FromSignature<GridReceiveEventDelegate>(GridReceiveEventSig, GridReceiveEventDetour);
+            setTabHook ??= GameHooks.FromAddress<AddonInventory.Delegates.SetTab>(AddonInventory.MemberFunctionPointers.SetTab, SetTabDetour);
+            setTabLargeHook ??= GameHooks.FromAddress<AddonInventoryLarge.Delegates.SetTab>(AddonInventoryLarge.MemberFunctionPointers.SetTab, SetTabLargeDetour);
         }
         catch (Exception ex) {
             Svc.Log.Error(ex, $"[{Name}] Couldn't find the game functions this needs; it may need updating for this patch.");
@@ -281,6 +305,7 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
         }
 
         Instance = this;
+        Svc.ContextMenu.OnMenuOpened += AddSizeLockToMenu;
         gridUpdateHook.Enable();
         gridEventHook.Enable();
         setTabHook.Enable();
@@ -294,6 +319,8 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
 
     public override void Disable() {
         if (Instance == this) Instance = null;
+        RemoveResizeCorner();
+        Svc.ContextMenu.OnMenuOpened -= AddSizeLockToMenu;
         Svc.Framework.Update -= OnUpdate;
         Svc.AddonLifecycle.UnregisterListener(AddonEvent.PreFinalize, WatchedAddons, OnPreFinalize);
         Svc.AddonLifecycle.UnregisterListener(AddonEvent.PostRequestedUpdate, WindowNames, OnWindowRequestedUpdate);
@@ -316,6 +343,15 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
     #region Finding and patching the window
 
     private void OnUpdate(IFramework framework) {
+        UpdateResizeCorner();
+        ShowGridsOnTheirTab();
+
+        // Laid out again in the same frame, so a resize doesn't flash the game's own layout.
+        if (relayoutRequested) {
+            relayoutRequested = false;
+            if (Active) Unpatch(restoreLayout: true, keepSlotNodes: true);
+        }
+
         // Closing the window often only hides it, and showing it again puts back the game's size and click area,
         // so it's laid out afresh each time it's shown.
         if (Active && !patchedWindow->IsVisible) {
@@ -324,18 +360,218 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
         }
 
         if (Active) {
+            KeepWindowOnScreen();
             HideUnusedGrids();
             LayOutKeyItemSlots();
             FollowTab();
             KeepCrystalsOnTheirTab();
             if (combinedKeyItems) ShowCombinedKeyItems();
+            ShowSlotCount(patchedWindow, patchedSpec);
             RelayOutIfFooterLineShows();
             return;
         }
 
         foreach (var spec in Windows)
             if (TryFindWindow(spec)) return;
+        DisposeSpareSlotNodes();
     }
+
+    #region Resizing by dragging the window's corner
+
+    private WindowResizeCorner? resizeCorner;
+    private nint resizeCornerWindow;
+    private (int Columns, int Slots) resizeStart;
+
+    // What the window was laid out from, so the size of another layout can be worked out without applying it.
+    private sealed record LayoutGeometry(
+        nint Window, WindowSpec Spec, List<(short X, short Y)> NativeGridPositions, List<short> AllX, List<short> AllY,
+        float GridsTop, (float Top, float Bottom, float Left, float Right)? CrystalBounds);
+
+    private LayoutGeometry? geometry;
+    private (float Top, float Bottom, float Left, float Right)? crystalBounds;
+    private const float NativeSlotPitch = 46f;
+
+    private void UpdateResizeCorner() {
+        AtkUnitBase* shown = null;
+        foreach (var spec in Windows) {
+            var window = (AtkUnitBase*)Svc.GameGui.GetAddonByName(spec.AddonName).Address;
+            if (window == null || !window->IsReady || !window->IsVisible || window->RootNode == null) continue;
+            shown = window;
+            break;
+        }
+
+        if ((nint)shown != resizeCornerWindow) {
+            RemoveResizeCorner();
+            if (shown == null) return;
+            resizeCornerWindow = (nint)shown;
+        }
+        if (shown == null) return;
+
+        if (Config.LockSize) {
+            resizeCorner?.Dispose();
+            resizeCorner = null;
+            return;
+        }
+        resizeCorner ??= new WindowResizeCorner(shown, BeginResize, Resize, EndResize);
+        resizeCorner.FollowWindowCorner(shown);
+    }
+
+    private void RemoveResizeCorner() {
+        resizeCorner?.Dispose();
+        resizeCorner = null;
+        resizeCornerWindow = 0;
+    }
+
+    #region Locking the size from the window's context menu
+
+    // The game's own window menu, from right-clicking the title bar, is told apart from item and other menus the
+    // way Simple Tweaks' window lock does it: no object target, and the window manager's handler behind it.
+    private const ulong NoTargetObjectId = 0xE0000000;
+
+    private void AddSizeLockToMenu(IMenuOpenedArgs args) {
+        if (args is not { MenuType: ContextMenuType.Default, Target: MenuTargetDefault { TargetObjectId: NoTargetObjectId } }) return;
+        if (!Windows.Any(spec => spec.AddonName == args.AddonName)) return;
+        var windowMenuHandler = (nint)(&RaptureAtkUnitManager.Instance()->WindowContextMenuHandler);
+        if (args.EventInterfaces.All(eventInterface => eventInterface != windowMenuHandler)) return;
+
+        var item = new MenuItem {
+            Prefix = Dalamud.Game.Text.SeIconChar.BoxedLetterP,
+            Name = Config.LockSize ? "Unlock Window Size" : "Lock Window Size",
+        };
+        item.OnClicked += _ => {
+            Config.LockSize = !Config.LockSize;
+            SaveConfig();
+        };
+        args.AddMenuItem(item);
+    }
+
+    #endregion
+
+    private void BeginResize() {
+        var (slots, columns) = Clamped();
+        resizeStart = (columns, slots);
+        var root = ((AtkUnitBase*)resizeCornerWindow)->RootNode;
+        resizeStartSize = root == null ? Vector2.Zero : new Vector2(root->Width, root->Height);
+    }
+
+    private Vector2 resizeStartSize;
+    private bool relayoutRequested;
+
+    // The layout whose window would end nearest the mouse is used, so the corner follows the mouse.
+    private void Resize(Vector2 mouseDelta) {
+        var window = (AtkUnitBase*)resizeCornerWindow;
+        if (window == null || window->RootNode == null) return;
+        var scale = window->Scale > 0 ? window->Scale : 1f;
+        var wantedSize = resizeStartSize + mouseDelta / scale;
+
+        // Sizes are worked out from where the drag began, not from the layout just applied, so they don't shift
+        // under the mouse. The current layout is listed first, so another of the same size doesn't replace it.
+        var current = Clamped();
+        var currentDistance = Vector2.Distance(resizeStartSize + PredictedGrowth(window, current.Slots, current.Columns), wantedSize);
+        var (bestSlots, bestColumns, bestDistance) = (current.Slots, current.Columns, currentDistance);
+        foreach (var (slots, columnCount) in ResizeChoices()) {
+            var distance = Vector2.Distance(resizeStartSize + PredictedGrowth(window, slots, columnCount), wantedSize);
+            if (distance < bestDistance - 0.5f) (bestSlots, bestColumns, bestDistance) = (slots, columnCount, distance);
+        }
+
+        // Layouts of nearly the same size can be arranged quite differently, so it only changes for a clearly closer one.
+        if (bestDistance > currentDistance - SwitchMargin) (bestSlots, bestColumns) = current;
+        resizeCorner?.ShowSizeLabel($"{bestColumns} columns, {bestSlots} slots each");
+        if ((bestSlots, bestColumns) == current) return;
+        Config.SlotsPerInventory = bestSlots;
+        Config.Columns = bestColumns;
+        relayoutRequested = true;
+        lastFailedWindow = 0;
+    }
+
+    // The current layout, and whole rows of each column count.
+    private IEnumerable<(int Slots, int Columns)> ResizeChoices() {
+        var current = Clamped();
+        var seen = new HashSet<(int, int)> { current };
+        yield return current;
+        for (var columnCount = NativeColumns; columnCount <= MaxColumns; columnCount++)
+            for (var rowCount = 1; rowCount <= RowsFor(TotalSlots, columnCount); rowCount++) {
+                var choice = (Math.Clamp(rowCount * columnCount, NativeSlotsPerPage, TotalSlots), columnCount);
+                if (seen.Add(choice)) yield return choice;
+            }
+    }
+
+    private float SwitchMargin => (slotColumnPitch > 0 ? slotColumnPitch : NativeSlotPitch) / 2f;
+
+    // In the window's own units, from the layout the drag began with.
+    private Vector2 PredictedGrowth(AtkUnitBase* window, int slots, int columnCount) {
+        if (geometry != null && geometry.Window == (nint)window)
+            return ContentExtent(window, slots, columnCount) - ContentExtent(window, resizeStart.Slots, resizeStart.Columns);
+        var columnPitch = slotColumnPitch > 0 ? slotColumnPitch : NativeSlotPitch;
+        var rowPitch = slotRowPitch > 0 ? slotRowPitch : NativeSlotPitch;
+        return new Vector2((columnCount - resizeStart.Columns) * columnPitch, (RowsFor(slots, columnCount) - RowsFor(resizeStart.Slots, resizeStart.Columns)) * rowPitch);
+    }
+
+    // The right and bottom edges of the slots and crystals a layout would have, worked out the way Patch and
+    // PlanCrystals place them; everything else in the window keeps its distance from these edges.
+    private Vector2 ContentExtent(AtkUnitBase* window, int slots, int columnCount) {
+        var (_, spec, nativePositions, allX, allY, gridsTop, crystalBounds) = geometry!;
+        var rowCount = RowsFor(slots, columnCount);
+        var pages = PagesFor(slots);
+        var used = Math.Min(spec.GridCount, pages);
+        var widening = slotColumnPitch * (columnCount - NativeColumns);
+        var heightening = slotRowPitch * (rowCount - NativeRows);
+        var gridStepX = allX.Count > 1 ? allX[1] - allX[0] : 0;
+        var gridStepY = allY.Count > 1 ? allY[1] - allY[0] : 0;
+        var cells = nativePositions.Take(used).Select((position, gridIndex) => {
+            var (column, row) = (allX.IndexOf(position.X), allY.IndexOf(position.Y));
+            var top = gridsTop + row * (gridStepY + heightening) + slotOffset.Y;
+            var left = allX[0] + column * (gridStepX + widening) + slotOffset.X;
+            return (Column: column, Row: row,
+                Left: left,
+                Right: left + SlotsWidth(ColumnsInGrid(gridIndex, spec.GridCount, slots, columnCount)),
+                Top: top,
+                Bottom: top + (RowsInGrid(gridIndex, spec.GridCount, slots, columnCount) - 1) * slotRowPitch + slotSize.Y);
+        }).ToList();
+        var right = cells.Max(cell => cell.Right);
+        var bottom = cells.Max(cell => cell.Bottom);
+
+        var anchorPage = Math.Clamp(Config.CrystalInventory, 1, pages) - 1;
+        var crystalTab = spec.Kind == WindowKind.Expanded ? 0 : anchorPage / spec.GridCount;
+        if (crystalBounds is not var (top, contentBottom, left, contentRight) || anchorPage % spec.GridCount >= cells.Count || crystalTab != CurrentTab(window))
+            return new Vector2(right, bottom);
+
+        var anchor = cells[anchorPage % spec.GridCount];
+        var crystalsWidth = CrystalGap + contentRight - left;
+        var crystalsHeight = contentBottom - top;
+        var anchorRows = RowsFor(Math.Min(slots, TotalSlots - anchorPage * slots), columnCount);
+        var anchorBottom = anchor.Top + (anchorRows - 1) * slotRowPitch + slotSize.Y;
+        var bottomOfColumn = cells.Where(cell => cell.Column == anchor.Column).Max(cell => cell.Bottom);
+        switch (Config.CrystalPosition) {
+            case CrystalSide.Right or CrystalSide.Left:
+                return new Vector2(right + crystalsWidth, MathF.Max(bottom, anchor.Top + crystalsHeight));
+            case CrystalSide.Above:
+                return new Vector2(right, MathF.Max(bottom, bottomOfColumn + CrystalGap + crystalsHeight));
+            default:
+                var crystalsBottom = anchorBottom + CrystalGap + crystalsHeight;
+                var below = cells.Where(cell => cell.Column == anchor.Column && cell.Row > anchor.Row).ToList();
+                var shift = below.Count == 0 ? 0 : MathF.Max(0, crystalsBottom + CrystalGap - below.Min(cell => cell.Top));
+                return new Vector2(right, MathF.Max(MathF.Max(bottom, crystalsBottom), bottomOfColumn + shift));
+        }
+    }
+
+    private void EndResize() {
+        if ((resizeStart.Slots, resizeStart.Columns) != Clamped()) SaveConfig();
+        framesUntilOnScreenCheck = 2;
+    }
+
+    // The game keeps a window on screen only when it's moved, so one that grew past the edge would jump on the next
+    // move; it's moved in once the new size has been drawn.
+    private int framesUntilOnScreenCheck;
+
+    // While the corner is dragged the window is laid out every few frames, so it's only checked once the drag ends.
+    private void KeepWindowOnScreen() {
+        if (resizeCorner is { IsDragging: true } || framesUntilOnScreenCheck <= 0 || --framesUntilOnScreenCheck > 0) return;
+        short noMoveX = 0, noMoveY = 0;
+        patchedWindow->MoveDelta(&noMoveX, &noMoveY);
+    }
+
+    #endregion
 
     // The game draws a grid when its tab changes, but only from its own 35-slot page.
     private void FollowTab() {
@@ -354,7 +590,7 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
     private bool TryFindWindow(WindowSpec spec) {
         var window = (AtkUnitBase*)Svc.GameGui.GetAddonByName(spec.AddonName).Address;
         if (window == null || !window->IsReady || !window->IsVisible) return false;
-        if ((nint)window == lastFailedWindow || IsNative(Clamped())) return true;
+        if ((nint)window == lastFailedWindow) return true;
 
         var entries = GridEntries(window, spec.Kind);
         if (entries == null) {
@@ -364,6 +600,8 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
         }
         framesWithoutGrids = 0;
 
+        LayingOut?.Invoke((nint)window);
+        Svc.Log.Debug($"[{Name}] {spec.AddonName} is {window->RootNode->Width}x{window->RootNode->Height} before it's laid out.");
         if (!Patch(window, spec, entries)) {
             Svc.Log.Warning($"[{Name}] Couldn't lay out {spec.AddonName}: {lastPatchError}");
             lastFailedWindow = (nint)window;
@@ -443,8 +681,8 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
         // Grids side by side or one above the other keep their spacing; ones holding no page are hidden.
         var allX = entries.Select(entry => ((ChildAddonInfo*)entry)->PositionX).Distinct().Order().ToList();
         var allY = entries.Select(entry => ((ChildAddonInfo*)entry)->PositionY).Distinct().Order().ToList();
+        var nativePositions = entries.Select(entry => (((ChildAddonInfo*)entry)->PositionX, ((ChildAddonInfo*)entry)->PositionY)).ToList();
         var usedX = entries.Take(gridsInUse).Select(entry => ((ChildAddonInfo*)entry)->PositionX).Distinct().Count();
-        var usedY = entries.Take(gridsInUse).Select(entry => ((ChildAddonInfo*)entry)->PositionY).Distinct().Count();
         var gridStepX = allX.Count > 1 ? allX[1] - allX[0] : 0;
         var gridStepY = allY.Count > 1 ? allY[1] - allY[0] : 0;
 
@@ -461,8 +699,12 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
         var nativeSlotsRight = allX[^1] + slotOffset.X + (NativeColumns - 1) * slotColumnPitch + slotSize.X;
         var nativeSlotsBottom = allY[^1] + slotOffset.Y + (NativeRows - 1) * slotRowPitch + slotSize.Y;
         var nativeLastRowTop = allY[^1] + slotOffset.Y + (NativeRows - 1) * slotRowPitch;
-        var slotsRight = allX[0] + (usedX - 1) * (gridStepX + extraWidth) + slotOffset.X + (columns - 1) * slotColumnPitch + slotSize.X;
-        var slotsBottom = gridsTop + (usedY - 1) * (gridStepY + extraHeight) + slotOffset.Y + (rows - 1) * slotRowPitch + slotSize.Y;
+        var slotsRight = entries.Take(gridsInUse).Select((entry, gridIndex) =>
+            allX[0] + allX.IndexOf(((ChildAddonInfo*)entry)->PositionX) * (gridStepX + extraWidth) + slotOffset.X
+            + SlotsWidth(ColumnsInGrid(gridIndex, spec.GridCount, slotsPerPage, columns))).Max();
+        var slotsBottom = entries.Take(gridsInUse).Select((entry, gridIndex) =>
+            gridsTop + allY.IndexOf(((ChildAddonInfo*)entry)->PositionY) * (gridStepY + extraHeight) + slotOffset.Y
+            + (RowsInGrid(gridIndex, spec.GridCount, slotsPerPage, columns) - 1) * slotRowPitch + slotSize.Y).Max();
         bagSlotArea = (allX[0] + slotOffset.X, slotsRight, slotsBottom);
         var windowExtraWidth = (int)MathF.Round(slotsRight - nativeSlotsRight);
         var windowExtraHeight = (int)MathF.Round(slotsBottom - nativeSlotsBottom);
@@ -498,12 +740,19 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
         finally {
             recordingBottom = false;
         }
+        ShowSlotCount(window, spec);
         CloseEmptyFooterLines(window);
 
-        crystalPlan = PlanCrystals(window, spec);
-        var gridColumnsX = Enumerable.Range(0, usedX).Select(column => (float)(allX[0] + column * (gridStepX + extraWidth))).ToList();
+        crystalBounds = null;
+        var crystalsWithKeyItems = Config.CrystalsWithKeyItems && spec.HasCrystalsOnKeyItemTab && !combinedKeyItems;
+        crystalPlan = crystalsWithKeyItems ? null : PlanCrystals(window, spec);
+        // Key items fill whole rows, so they only go in grid columns as wide as that.
+        var gridColumnsX = Enumerable.Range(0, usedX).Select(column => (float)(allX[0] + column * (gridStepX + extraWidth)))
+            .Where(x => x + slotOffset.X + SlotsWidth(columns) <= slotsRight + 0.5f).ToList();
         keyItemColumnsX = gridColumnsX;
-        PlaceKeyItemGrids(window, spec.Kind, entries, gridColumnsX, allY[0], slotsBottom - allY[0]);
+        var keyItemsRight = PlaceKeyItemGrids(window, spec, nativePositions, gridColumnsX, allY[0], slotsBottom - allY[0]);
+        if (crystalsWithKeyItems) crystalPlan = PlanCrystalsBesideKeyItems(window, spec, keyItemsRight, allY[0] + slotOffset.Y);
+        geometry = new LayoutGeometry((nint)window, spec, nativePositions, allX, allY, gridsTop, crystalBounds);
         LayOutTabs(window, spec);
         PlanWidening(window, nativeSlotsRight);
         ShiftRight(windowExtraWidth);
@@ -515,7 +764,8 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
         RefreshPatchedGrids();
         ApplyTabLayout();
         LayoutGeneration++;
-        Svc.Log.Information($"[{Name}] Laid out {spec.AddonName}: {pageCount} inventories of {slotsPerPage} in {columns} columns, {gridsInUse} of {entries.Count} grid(s), {(windowExtraWidth >= 0 ? "+" : "")}{windowExtraWidth}x{(windowExtraHeight >= 0 ? "+" : "")}{windowExtraHeight}px.");
+        framesUntilOnScreenCheck = 2;
+        Svc.Log.Information($"[{Name}] Laid out {spec.AddonName}: {pageCount} inventories of {slotsPerPage} in {columns} columns, {gridsInUse} of {entries.Count} grid(s), {(windowExtraWidth >= 0 ? "+" : "")}{windowExtraWidth}x{(windowExtraHeight >= 0 ? "+" : "")}{windowExtraHeight}px, now {window->RootNode->Width}x{window->RootNode->Height}; crystals {(crystalsShown ? $"shown, bottom {crystalEntry->PositionY + crystalPlan!.ContentBottom:0}" : "not shown")}, slots end at {bagSlotArea.Bottom:0}.");
         return true;
     }
 
@@ -541,15 +791,13 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
         }
 
         patched.Wired = true;
+        spareSlotNodes.TryGetValue(patched.Grid, out var spares);
         for (var slotIndex = NativeSlotsPerPage; slotIndex < slotsPerPage; slotIndex++) {
-            var node = new DragDropNode {
-                Size = new Vector2(firstNode->Width, firstNode->Height),
-                Position = SlotPosition(slotIndex),
-                NodeId = (uint)(1000 + slotIndex),
-            };
-            node.AttachNode(firstNode->ParentNode, NodePosition.AsLastChild);
-            foreach (var type in KamiSlotEvents)
-                node.RemoveEvent(type);
+            var node = TakeSpareSlotNode(spares) ?? CreateSlotNode(firstNode);
+            node.Size = new Vector2(firstNode->Width, firstNode->Height);
+            node.Position = SlotPosition(slotIndex);
+            node.NodeId = (uint)(1000 + slotIndex);
+            node.IsVisible = true;
 
             var component = node.Component;
             component->AcceptedType = first->AcceptedType;
@@ -573,6 +821,36 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
         // Hit-testing only covers nodes in the node lists.
         grid->UldManager.UpdateDrawNodeList();
         return true;
+    }
+
+    private static DragDropNode CreateSlotNode(AtkResNode* firstNode) {
+        var node = new DragDropNode();
+        node.AttachNode(firstNode->ParentNode, NodePosition.AsLastChild);
+        foreach (var type in KamiSlotEvents)
+            node.RemoveEvent(type);
+        return node;
+    }
+
+    private static DragDropNode? TakeSpareSlotNode(List<DragDropNode>? spares) {
+        if (spares is not { Count: > 0 }) return null;
+        var node = spares[^1];
+        spares.RemoveAt(spares.Count - 1);
+        return node;
+    }
+
+    // Kept hidden through a resize's relayouts, since making a page's worth of slot nodes takes tens of milliseconds.
+    private readonly Dictionary<nint, List<DragDropNode>> spareSlotNodes = [];
+
+    private static void DisposeSlotNode(DragDropNode node) {
+        ReleaseIcon(node.Component->AtkComponentIcon);
+        AtkInputReferences.Forget((AtkResNode*)node.Component->OwnerNode);
+        node.Dispose();
+    }
+
+    private void DisposeSpareSlotNodes() {
+        foreach (var spares in spareSlotNodes.Values)
+            foreach (var node in spares) DisposeSlotNode(node);
+        spareSlotNodes.Clear();
     }
 
     // Nodes from the last native row down move with the footer; ones starting higher that reach the slots' bottom stretch.
@@ -642,6 +920,15 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
         footerShownTop = ShownFooterTop(root);
     }
 
+    // The expanded window only shows its slot count after a tab change, and not on the key items tab; it's always wanted.
+    private static void ShowSlotCount(AtkUnitBase* window, WindowSpec? spec) {
+        if (spec is not { Kind: WindowKind.Expanded }) return;
+
+        var slotCount = ((AddonInventoryExpansion*)window)->SlotCountText;
+        if (slotCount == null || slotCount->NodeText.IsEmpty || slotCount->AtkResNode.IsVisible()) return;
+        slotCount->AtkResNode.ToggleVisibility(true);
+    }
+
     private float ShownFooterTop(AtkResNode* root) {
         var top = float.MaxValue;
         foreach (var node in footerContent)
@@ -708,12 +995,13 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
 
         // Grid windows are much taller than their contents.
         var (top, bottom, left, right) = ContentBounds(crystals);
+        crystalBounds = (top, bottom, left, right);
         var width = CrystalGap + right - left;
         var height = CrystalGap + bottom - top;
-        var slotsWidth = (columns - 1) * slotColumnPitch + slotSize.X;
+        float GridWidth(int gridIndex) => SlotsWidth(ColumnsInGrid(gridIndex, spec.GridCount, slotsPerPage, columns));
         var anchorLeft = anchor.X + slotOffset.X;
         var anchorTop = anchor.Y + slotOffset.Y;
-        var anchorRight = anchorLeft + slotsWidth;
+        var anchorRight = anchorLeft + GridWidth(anchorGrid);
         var anchorBottom = anchorTop + (RowsOnPage(anchorPage) - 1) * slotRowPitch + slotSize.Y;
         // Above or below, line up with the window's nearer edge.
         var alignedX = anchor.Column == 0 ? anchorLeft - left : anchorRight - right;
@@ -724,16 +1012,17 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
                 if (moves(gridCells[i])) shifts[i] = shift;
         }
 
-        // Grids beside the crystals make way for them in every row, as the crystals can be taller than a row.
+        // Beside an inventory, the crystals go at the window's edge in its row, so they don't split the inventories.
+        var gridsLeft = gridCells.Min(cell => cell.X) + slotOffset.X;
+        var gridsRight = gridCells.Select((cell, gridIndex) => cell.X + slotOffset.X + GridWidth(gridIndex)).Max();
         Vector2 position;
         switch (settings.CrystalPosition) {
             case CrystalSide.Right:
-                position = new Vector2(anchorRight + CrystalGap - left, anchorTop - top);
-                ShiftGrids(cell => cell.Column > anchor.Column, new Vector2(width, 0));
+                position = new Vector2(gridsRight + CrystalGap - left, anchorTop - top);
                 break;
             case CrystalSide.Left:
-                position = new Vector2(anchorLeft - left, anchorTop - top);
-                ShiftGrids(cell => cell.Column >= anchor.Column, new Vector2(width, 0));
+                position = new Vector2(gridsLeft - left, anchorTop - top);
+                ShiftGrids(_ => true, new Vector2(width, 0));
                 break;
             case CrystalSide.Above:
                 position = new Vector2(alignedX, anchorTop - top);
@@ -750,14 +1039,14 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
                 break;
         }
 
-        var slotsHeight = (rows - 1) * slotRowPitch + slotSize.Y;
         var areaLeft = position.X + left;
         var areaRight = position.X + right;
         var areaBottom = position.Y + bottom;
         for (var i = 0; i < gridCells.Count; i++) {
             var cellLeft = gridCells[i].X + slotOffset.X + shifts[i].X;
             areaLeft = MathF.Min(areaLeft, cellLeft);
-            areaRight = MathF.Max(areaRight, cellLeft + slotsWidth);
+            areaRight = MathF.Max(areaRight, cellLeft + GridWidth(i));
+            var slotsHeight = (RowsInGrid(i, spec.GridCount, slotsPerPage, columns) - 1) * slotRowPitch + slotSize.Y;
             areaBottom = MathF.Max(areaBottom, gridCells[i].Y + slotOffset.Y + shifts[i].Y + slotsHeight);
         }
 
@@ -909,13 +1198,16 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
         return entries.Where(entry => entry != 0).ToList();
     }
 
-    // Key item grids that sit where bag grids do flow down the laid-out grid columns, so they fit the same window.
+    // Key item grids that sit where bag grids did flow down the laid-out grid columns, so they fit the same window.
     // Any other, like the one on the large window's crystal tab, keeps its place.
-    private void PlaceKeyItemGrids(AtkUnitBase* window, WindowKind kind, List<nint> bagEntries, List<float> gridColumnsX, float top, float areaHeight) {
-        var bagPositions = bagEntries.Select(entry => (((ChildAddonInfo*)entry)->PositionX, ((ChildAddonInfo*)entry)->PositionY)).ToHashSet();
-        var keyItemEntries = KeyItemEntries(window, kind);
+    /// <returns>The right edge of the slots of the grids moved, or the bags' left edge if none were.</returns>
+    private float PlaceKeyItemGrids(AtkUnitBase* window, WindowSpec spec, List<(short X, short Y)> nativeBagPositions, List<float> gridColumnsX, float top, float areaHeight) {
+        var bagPositions = nativeBagPositions.ToHashSet();
+        var keyItemEntries = KeyItemEntries(window, spec.Kind);
         var gridHeight = RowsFor(NativeSlotsPerPage, columns) * slotRowPitch;
+        var slotsWidth = (columns - 1) * slotColumnPitch + slotSize.X;
         var (column, y) = (0, 0f);
+        var slotsRight = bagSlotArea.Left;
 
         foreach (var address in keyItemEntries.OrderBy(entry => ((ChildAddonInfo*)entry)->PositionY).ThenBy(entry => ((ChildAddonInfo*)entry)->PositionX)) {
             var entry = (ChildAddonInfo*)address;
@@ -931,7 +1223,29 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
             entry->PositionX = (short)MathF.Round(gridColumnsX[column]);
             entry->PositionY = (short)MathF.Round(top + y);
             y += gridHeight;
+            slotsRight = MathF.Max(slotsRight, entry->PositionX + slotOffset.X + slotsWidth);
         }
+        return slotsRight;
+    }
+
+    // On the key item tab, at the right of the key items and level with their top.
+    private CrystalPlan? PlanCrystalsBesideKeyItems(AtkUnitBase* window, WindowSpec spec, float keyItemsRight, float keyItemsTop) {
+        var entry = CrystalEntry(window, spec.Kind);
+        var crystals = entry == null ? null : entry->AtkUnitBase;
+        if (crystals == null || crystals->RootNode == null) return null;
+
+        var (top, bottom, left, right) = ContentBounds(crystals);
+        crystalBounds = (top, bottom, left, right);
+        var position = new Vector2(keyItemsRight + CrystalGap - left, keyItemsTop - top);
+        var areaRight = MathF.Max(bagSlotArea.Right, position.X + right);
+        var areaBottom = MathF.Max(bagSlotArea.Bottom, position.Y + bottom);
+
+        crystalEntry = entry;
+        savedEntries.Add(((nint)entry, entry->PositionX, entry->PositionY));
+        var keyItemTab = spec.BagTabNodeIds.Length;
+        var extraWidth = (int)MathF.Max(0, MathF.Round(areaRight - bagSlotArea.Right));
+        var extraHeight = (int)MathF.Max(0, MathF.Round(areaBottom - bagSlotArea.Bottom));
+        return new CrystalPlan(keyItemTab, position, new Vector2[gridCells.Count], extraWidth, extraHeight, bottom, (bagSlotArea.Left, areaRight, areaBottom));
     }
 
     // The key item grids are set up when their tab is first shown, and their slots are put in the chosen columns
@@ -1198,34 +1512,45 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
         }
     }
 
-    private void Unpatch(bool restoreLayout) {
+    private void Unpatch(bool restoreLayout, bool keepSlotNodes = false) {
         var window = patchedWindow;
         var spec = patchedSpec;
+        if (!keepSlotNodes) DisposeSpareSlotNodes();
 
         foreach (var patched in grids) {
             var grid = (AtkUnitBase*)patched.Grid;
+            // Ones past the last item were hidden, and the game never shows them again.
+            foreach (var slot in patched.NativeSlots) {
+                var owner = slot == 0 ? null : (AtkResNode*)((AtkComponentDragDrop*)slot)->OwnerNode;
+                if (owner != null && !owner->IsVisible()) owner->ToggleVisibility(true);
+            }
             for (var i = 0; i < patched.Nodes.Count; i++) {
                 var node = patched.Nodes[i];
                 var owner = (AtkResNode*)node.Component->OwnerNode;
                 node.Component->DetachTooltip();
-                ReleaseIcon(node.Component->AtkComponentIcon);
                 if (patched.Wired && owner != null) {
                     foreach (var type in SlotEvents)
                         owner->RemoveEvent(type, (uint)(NativeSlotsPerPage + i), (AtkEventListener*)grid, false);
                 }
-                node.Dispose();
+                if (keepSlotNodes) {
+                    node.IsVisible = false;
+                    if (!spareSlotNodes.TryGetValue(patched.Grid, out var spares)) spareSlotNodes[patched.Grid] = spares = [];
+                    spares.Add(node);
+                }
+                else DisposeSlotNode(node);
             }
             if (patched.Nodes.Count > 0 && restoreLayout) grid->UldManager.UpdateDrawNodeList();
         }
 
         if (restoreLayout) {
-            foreach (var (entry, x, y) in savedEntries) {
+            foreach (var (entry, x, y) in Enumerable.Reverse(savedEntries)) {
                 ((ChildAddonInfo*)entry)->PositionX = x;
                 ((ChildAddonInfo*)entry)->PositionY = y;
             }
             foreach (var saved in savedNodes) {
                 var node = (AtkResNode*)saved.Node;
-                node->SetPositionFloat(saved.X, saved.Y);
+                // The root's position is the window's, which can have been moved since.
+                if (window == null || node != window->RootNode) node->SetPositionFloat(saved.X, saved.Y);
                 node->SetWidth(saved.Width);
                 node->SetHeight(saved.Height);
                 node->ToggleVisibility(saved.Visible);
@@ -1272,11 +1597,28 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
         }
         foreach (var gridAddress in wereHidden) {
             var grid = (AtkUnitBase*)gridAddress;
-            if (grid->RootNode != null && !grid->RootNode->IsVisible() && IsOnCurrentTab(spec, tab, redraw.IndexOf(gridAddress)))
-                grid->RootNode->ToggleVisibility(true);
+            if (grid->RootNode == null || grid->RootNode->IsVisible()) continue;
+            var gridIndex = redraw.IndexOf(gridAddress);
+            if (IsOnCurrentTab(spec, tab, gridIndex)) grid->RootNode->ToggleVisibility(true);
+            else gridsToShowOnTheirTab.Add((gridAddress, gridIndex, (nint)window, spec));
         }
 
         RefreshGrids(redraw);
+    }
+
+    private void ShowGridsOnTheirTab() {
+        for (var i = gridsToShowOnTheirTab.Count - 1; i >= 0; i--) {
+            var (gridAddress, gridIndex, windowAddress, spec) = gridsToShowOnTheirTab[i];
+            var window = (AtkUnitBase*)windowAddress;
+            if (!window->IsVisible || !IsOnCurrentTab(spec, CurrentTab(window), gridIndex)) continue;
+
+            gridsToShowOnTheirTab.RemoveAt(i);
+            var grid = (AtkUnitBase*)gridAddress;
+            // A grid the new layout doesn't use stays hidden.
+            if (hiddenByLayout.Contains(gridAddress) || grid->RootNode == null || grid->RootNode->IsVisible()) continue;
+            grid->RootNode->ToggleVisibility(true);
+            RefreshGrids([gridAddress]);
+        }
     }
 
     private static bool IsOnCurrentTab(WindowSpec spec, int tab, int gridIndex)
@@ -1292,7 +1634,10 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
 
     private void OnPreFinalize(AddonEvent type, AddonArgs args) {
         var addon = (nint)args.Addon.Address;
+        if (addon == resizeCornerWindow) RemoveResizeCorner();
         if (addon == lastFailedWindow) lastFailedWindow = 0;
+        gridsToShowOnTheirTab.RemoveAll(pending => pending.Grid == addon || pending.Window == addon);
+        if (spareSlotNodes.ContainsKey(addon)) DisposeSpareSlotNodes();
         if (!Active) return;
 
         if (addon == (nint)patchedWindow || grids.Any(patched => patched.Grid == addon)) {
@@ -1421,11 +1766,13 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
 
     public int LayoutGeneration { get; private set; }
 
+    public event Action<nint>? LayingOut;
+
     public bool WillLayOut(AtkUnitBase* window) {
         if (window == null || (nint)window == lastFailedWindow) return false;
         var name = window->NameString;
         var spec = Windows.FirstOrDefault(spec => spec.AddonName == name);
-        return spec != null && !IsNative(Clamped());
+        return spec != null;
     }
 
     public bool HasLaidOut(AtkUnitBase* window) => Active && patchedWindow == window;

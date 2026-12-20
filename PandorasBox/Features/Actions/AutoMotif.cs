@@ -1,5 +1,4 @@
 using ECommons.DalamudServices;
-using ECommons.EzHookManager;
 using ECommons.Throttlers;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
@@ -37,8 +36,6 @@ internal class AutoMotif : Feature<AutoMotif.Configs> {
     public override void Enable() {
         Svc.Framework.Update += CheckMotifs;
         Events.OnJobChanged += DelayStart;
-        if (SendActionHook is null) EzSignatureHelper.Initialize(this);
-        else SendActionHook?.Enable();
         base.Enable();
     }
 
@@ -106,7 +103,6 @@ internal class AutoMotif : Feature<AutoMotif.Configs> {
     public override void Disable() {
         Svc.Framework.Update -= CheckMotifs;
         Events.OnJobChanged -= DelayStart;
-        SendActionHook?.Disable();
         base.Disable();
     }
 }

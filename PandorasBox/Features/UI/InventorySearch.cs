@@ -21,14 +21,17 @@ public unsafe class InventorySearch : Feature<InventorySearch.Configs> {
     public override FeatureType FeatureType => FeatureType.UI;
 
     public class Configs : FeatureConfig {
-        [FeatureConfigOption("Use regular expressions")]
+        // Now set in Settings for every search box; kept to carry over what was set here.
         public bool UseRegex = false;
-
-        [FeatureConfigOption("Also search categories and jobs")]
         public bool SearchCategories = false;
+        public bool CopiedSearchOptionsToSettings = false;
+
+        [FeatureConfigOption("Stronger dimming (fade items that don't match further)")]
+        public bool StrongerDimming = false;
     }
 
     public override bool UseAutoConfig => true;
+
 
     // How each window's slots line up with the items in them. The grids show slots in the player's sort order,
     // which ItemOrderModule maps back to where the items are stored.
@@ -145,9 +148,20 @@ public unsafe class InventorySearch : Feature<InventorySearch.Configs> {
     // The game's own greying out of items that can't be used here: a faded, desaturated icon.
     private const string SetSlotDimmedSig = "80 A1 ?? ?? ?? ?? ?? 0F B6 C2 C0 E0 04";
     private const byte DimmedIconAlpha = 64;
+    // With "Stronger dimming" on, slots that don't match fade further than the game's own grey-out.
+    private const byte StronglyDimmedIconAlpha = 20;
     private static delegate* unmanaged<AtkComponentDragDrop*, byte, void> setSlotDimmed;
 
     public override void Enable() {
+        // These options moved to Settings; one turned on here before then stays on there.
+        if (!Config.CopiedSearchOptionsToSettings) {
+            PandorasBox.Config.SearchUseRegex |= Config.UseRegex;
+            PandorasBox.Config.SearchCategoriesAndJobs |= Config.SearchCategories;
+            PandorasBox.Config.Save();
+            Config.CopiedSearchOptionsToSettings = true;
+            SaveConfig();
+        }
+
         if (Svc.SigScanner.TryScanText(SetSlotDimmedSig, out var address))
             setSlotDimmed = (delegate* unmanaged<AtkComponentDragDrop*, byte, void>)address;
         else
@@ -281,6 +295,7 @@ public unsafe class InventorySearch : Feature<InventorySearch.Configs> {
         }
 
         public void Dispose() {
+            WatchLayout(null);
             controller.Dispose();
             Remove(TryGetAddonByName<AtkUnitBase>(window.AddonName, out var addon) ? addon : null);
         }
@@ -289,17 +304,24 @@ public unsafe class InventorySearch : Feature<InventorySearch.Configs> {
             // Closing the window often only hides it, so the row is made again each time it's shown. If the window
             // isn't updated while hidden, a skipped frame shows it was, and the game has already put its size back.
             var frame = FFXIVClientStructs.FFXIV.Client.System.Framework.Framework.Instance()->FrameCounter;
-            var wasHidden = frame - lastUpdatedFrame > 1;
+            var framesSinceUpdate = frame - lastUpdatedFrame;
+            var wasHidden = framesSinceUpdate > 1;
             lastUpdatedFrame = frame;
             if (!addon->IsVisible) {
                 if (searchBar is not null) Remove(addon);
                 return;
             }
-            if (wasHidden && searchBar is not null) Forget(addon, restoreWindow: false);
+            if (wasHidden && searchBar is not null) {
+                Svc.Log.Debug($"[Inventory Search Bar] {window.AddonName}: the window wasn't updated for {framesSinceUpdate} frames, so the row is made again.");
+                Forget(addon, restoreWindow: false);
+            }
+
+            WatchLayout(window.Layout?.Invoke());
 
             // Laying the window out again gives back the room it kept for the row, so the row is placed again; the
             // same row is kept, so what's typed and the box's focus stay.
             if (layout is not null && (!layout.HasLaidOut(addon) || layout.LayoutGeneration != layoutGeneration)) {
+                Svc.Log.Debug($"[Inventory Search Bar] {window.AddonName}: the layout changed (laid out: {layout.HasLaidOut(addon)}, generation {layoutGeneration} -> {layout.LayoutGeneration}).");
                 layout = null;
                 needsPlacing = searchBar is not null;
             }
@@ -316,6 +338,10 @@ public unsafe class InventorySearch : Feature<InventorySearch.Configs> {
                 return windowLayout.HasLaidOut(addon) && TryAttachToLayout(addon, windowLayout);
 
             // The layout was turned off; the row is added the window's own way instead.
+            if (searchBar is null || layout is not null || needsPlacing) {
+                var reason = window.Layout?.Invoke() is { } skipped ? $"the layout won't lay it out (laid out: {skipped.HasLaidOut(addon)}, generation {skipped.LayoutGeneration})" : "there's no layout";
+                Svc.Log.Debug($"[Inventory Search Bar] {window.AddonName}: using the window's own layout, as {reason}.");
+            }
             DetachFromLayout();
 
             if (!TryGetSlotArea(addon, out var slots)) return false;
@@ -336,17 +362,18 @@ public unsafe class InventorySearch : Feature<InventorySearch.Configs> {
             enlargedAddon = (nint)addon;
 
             searchBar = new SearchBarNodes(addon, new Vector2(slots.Left, rowY), slots.Right - slots.Left, FirstTextNode(movedNodes), ApplySearch);
+            if (text.Length > 0) searchBar.Text = text;
             return true;
         }
 
         private bool TryAttachToLayout(AtkUnitBase* addon, IInventoryLayout windowLayout) {
             var footer = windowLayout.FooterAnchor;
-            if (footer == null) return false;
+            if (footer == null) return CantPlace(windowLayout, "the layout has no footer to keep above");
 
             // Right after a tab change the game hasn't shown the tab's slots yet, so the layout's own edges come first.
             SlotArea slots;
             if (windowLayout.TryGetSlotArea(out var left, out var right, out var bottom)) slots = new SlotArea(left, right, bottom);
-            else if (!TryGetSlotArea(addon, out slots)) return false;
+            else if (!TryGetSlotArea(addon, out slots)) return CantPlace(windowLayout, "no slots were found");
 
             var contentBottom = windowLayout.TryGetExtraContentBottom(out var extraBottom) ? MathF.Max(slots.Bottom, extraBottom) : slots.Bottom;
             var rowY = contentBottom + RowPadding;
@@ -356,6 +383,7 @@ public unsafe class InventorySearch : Feature<InventorySearch.Configs> {
             layoutGeneration = windowLayout.LayoutGeneration;
             rowOffsetFromFooter = rowY - YInWindow(addon, footer);
             needsPlacing = false;
+            Svc.Log.Debug($"[Inventory Search Bar] {window.AddonName}: placed at {slots.Left:0},{rowY:0}, {slots.Right - slots.Left:0} wide, for layout generation {layoutGeneration}.");
             if (searchBar is not null) {
                 searchBar.Place(new Vector2(slots.Left, rowY), slots.Right - slots.Left);
                 return true;
@@ -363,6 +391,41 @@ public unsafe class InventorySearch : Feature<InventorySearch.Configs> {
             searchBar = new SearchBarNodes(addon, new Vector2(slots.Left, rowY), slots.Right - slots.Left, (AtkTextNode*)footer, ApplySearch);
             if (text.Length > 0) searchBar.Text = text;
             return true;
+        }
+
+        private IInventoryLayout? watchedLayout;
+
+        private void WatchLayout(IInventoryLayout? current) {
+            if (current == watchedLayout) return;
+            if (watchedLayout is not null) watchedLayout.LayingOut -= OnLayingOut;
+            watchedLayout = current;
+            if (current is not null) current.LayingOut += OnLayingOut;
+        }
+
+        // A window given room the row's own way, e.g. while it had the game's size, gives it back before it's laid
+        // out, or the layout would take the room as the window's own. The row is kept and placed in the layout.
+        private void OnLayingOut(nint addon) {
+            if (addon != enlargedAddon) return;
+            UndoOwnRoom((AtkUnitBase*)addon);
+            needsPlacing = searchBar is not null;
+        }
+
+        private void UndoOwnRoom(AtkUnitBase* addon) {
+            foreach (var node in movedNodes) ((AtkResNode*)node)->SetYFloat(((AtkResNode*)node)->Y - rowShift);
+            foreach (var node in heightenedNodes) Heighten((AtkResNode*)node, -rowShift);
+            Heighten(addon->RootNode, -rowShift);
+            movedNodes.Clear();
+            heightenedNodes.Clear();
+            enlargedAddon = 0;
+        }
+
+        private int lastUnplacedGeneration = -1;
+
+        private bool CantPlace(IInventoryLayout windowLayout, string reason) {
+            if (windowLayout.LayoutGeneration != lastUnplacedGeneration)
+                Svc.Log.Debug($"[Inventory Search Bar] {window.AddonName}: can't place the row yet for layout generation {windowLayout.LayoutGeneration}: {reason}.");
+            lastUnplacedGeneration = windowLayout.LayoutGeneration;
+            return false;
         }
 
         // The layout moves the footer when the crystals are shown or hidden; the row stays just above it.
@@ -452,8 +515,7 @@ public unsafe class InventorySearch : Feature<InventorySearch.Configs> {
         private ItemSearch? CurrentSearch() {
             if (text.Length == 0) return null;
 
-            var config = getConfig();
-            var settings = (text, config.UseRegex, config.SearchCategories);
+            var settings = (text, PandorasBox.Config.SearchUseRegex, PandorasBox.Config.SearchCategoriesAndJobs);
             if (search?.Settings != settings) search = new ItemSearch(settings);
             return search;
         }
@@ -510,6 +572,7 @@ public unsafe class InventorySearch : Feature<InventorySearch.Configs> {
 
             slotsDimmedThisFrame.Add(key);
             if (!IsDimmed(slot)) setSlotDimmed(slot, 1);
+            slot->AtkComponentIcon->OwnerNode->Color.A = getConfig().StrongerDimming ? StronglyDimmedIconAlpha : DimmedIconAlpha;
         }
 
         private static void Undim(AtkResNode* slotNode, NodeOwner owner) {
@@ -521,7 +584,7 @@ public unsafe class InventorySearch : Feature<InventorySearch.Configs> {
 
         private static bool HasIcon(AtkComponentDragDrop* slot) => slot->AtkComponentIcon != null && slot->AtkComponentIcon->OwnerNode != null;
 
-        private static bool IsDimmed(AtkComponentDragDrop* slot) => slot->AtkComponentIcon->OwnerNode->Color.A == DimmedIconAlpha;
+        private static bool IsDimmed(AtkComponentDragDrop* slot) => slot->AtkComponentIcon->OwnerNode->Color.A is DimmedIconAlpha or StronglyDimmedIconAlpha;
 
         private static bool IsMatch(InventoryItem* item, ItemSearch search) => !item->IsEmpty() && search.Matches(item->GetBaseItemId());
 
@@ -613,11 +676,7 @@ public unsafe class InventorySearch : Feature<InventorySearch.Configs> {
                 layout.ReserveBottomSpace(0);
             layout = null;
 
-            if (restoreWindow && addon != null && (nint)addon == enlargedAddon) {
-                foreach (var node in movedNodes) ((AtkResNode*)node)->SetYFloat(((AtkResNode*)node)->Y - rowShift);
-                foreach (var node in heightenedNodes) Heighten((AtkResNode*)node, -rowShift);
-                Heighten(addon->RootNode, -rowShift);
-            }
+            if (restoreWindow && addon != null && (nint)addon == enlargedAddon) UndoOwnRoom(addon);
 
             movedNodes.Clear();
             heightenedNodes.Clear();

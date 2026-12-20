@@ -10,7 +10,6 @@ using Dalamud.Utility;
 using ECommons;
 using ECommons.Automation.NeoTaskManager;
 using ECommons.DalamudServices;
-using ECommons.EzHookManager;
 using ECommons.GameHelpers;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.Control;
@@ -20,6 +19,7 @@ using Lumina.Excel.Sheets;
 using Newtonsoft.Json;
 using PandorasBox.FeaturesSetup;
 using PandorasBox.Helpers;
+using PandorasBox.IPC;
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -69,8 +69,12 @@ public abstract class BaseFeature {
         Svc.Log.Debug($"Enabling {Name} / {GetType().Name}");
         Enabled = true;
         if (GetType().GetMethod(nameof(UseActionDetour))!.DeclaringType != typeof(BaseFeature)) {
-            UseActionHook ??= Svc.Hook.HookFromAddress<ActionManager.Delegates.UseAction>((nint)ActionManager.MemberFunctionPointers.UseAction, UseActionDetour);
+            UseActionHook ??= GameHooks.FromAddress<ActionManager.Delegates.UseAction>((nint)ActionManager.MemberFunctionPointers.UseAction, UseActionDetour);
             UseActionHook.Enable();
+        }
+        if (GetType().GetMethod(nameof(SendActionDetour))!.DeclaringType != typeof(BaseFeature)) {
+            SendActionHook ??= GameHooks.FromSignature<SendActionDelegate>(SendActionSig, SendActionDetour);
+            SendActionHook.Enable();
         }
         if (UseAFKTimer)
             Svc.Framework.Update += UpdateTimer;
@@ -80,6 +84,7 @@ public abstract class BaseFeature {
         TaskManager!.Abort();
         Enabled = false;
         UseActionHook?.Disable();
+        SendActionHook?.Disable();
         Svc.Framework.Update -= UpdateTimer;
     }
 
@@ -94,6 +99,8 @@ public abstract class BaseFeature {
     public virtual void Dispose() {
         UseActionHook?.Dispose();
         UseActionHook = null;
+        SendActionHook?.Dispose();
+        SendActionHook = null;
         Ready = false;
     }
 
@@ -119,7 +126,7 @@ public abstract class BaseFeature {
         try {
             var configDirectory = Svc.PluginInterface.GetPluginConfigDirectory();
             var configFile = Path.Combine(configDirectory, key + ".json");
-            var jsonString = JsonConvert.SerializeObject(config, Formatting.Indented);
+            var jsonString = config is null ? "null" : PandoraIPC.SerializeWithoutIpcChanges(config);
 
             File.WriteAllText(configFile, jsonString);
         }
@@ -437,8 +444,8 @@ public abstract class BaseFeature {
     #endregion
 
     public delegate void SendActionDelegate(ulong targetObjectId, byte actionType, uint actionId, ushort sequence, long a5, long a6, long a7, long a8, long a9);
-    [EzHook("48 89 5C 24 ?? 48 89 6C 24 ?? 48 89 74 24 ?? 57 48 81 EC ?? ?? ?? ?? 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 84 24 ?? ?? ?? ?? 48 8B E9 41 0F B7 D9", detourName: nameof(SendActionDetour), false)]
-    public EzHook<SendActionDelegate>? SendActionHook;
+    private const string SendActionSig = "48 89 5C 24 ?? 48 89 6C 24 ?? 48 89 74 24 ?? 57 48 81 EC ?? ?? ?? ?? 48 8B 05 ?? ?? ?? ?? 48 33 C4 48 89 84 24 ?? ?? ?? ?? 48 8B E9 41 0F B7 D9";
+    public Hook<SendActionDelegate>? SendActionHook { get; protected set; }
 
     public virtual void SendActionDetour(ulong targetObjectId, byte actionType, uint actionId, ushort sequence, long a5, long a6, long a7, long a8, long a9)
         => SendActionHook?.Original(targetObjectId, actionType, actionId, sequence, a5, a6, a7, a8, a9);
@@ -449,7 +456,7 @@ public abstract class BaseFeature {
         => UseActionHook!.Original(actionManager, actionType, actionId, targetId, extraParam, mode, comboRouteId, outOptAreaTargeted);
 
     public unsafe Hook<T> HookFromVTable<T>(void* vtblAddress, int vfIndex, T detour) where T : Delegate => HookFromVTable((nint)vtblAddress, vfIndex, detour);
-    public unsafe Hook<T> HookFromVTable<T>(nint vtblAddress, int vfIndex, T detour) where T : Delegate => Svc.Hook.HookFromAddress(*(nint*)(vtblAddress + vfIndex * 0x08), detour);
+    public unsafe Hook<T> HookFromVTable<T>(nint vtblAddress, int vfIndex, T detour) where T : Delegate => GameHooks.FromAddress(*(nint*)(vtblAddress + vfIndex * 0x08), detour);
 
     #region Debug page
     // The Debug page (UI/DebugTab.cs) already shows every feature's state, task queue, hooks and settings.

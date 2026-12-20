@@ -50,7 +50,27 @@ internal static class Theme {
         Success: Hex(0x16884F), Warning: Hex(0xA86A0C), Danger: Hex(0xCC2F36), Info: Hex(0x2A64C9),
         RowAlt: new Vector4(0f, 0f, 0f, 0.03f));
 
+    // Muted text and borders pushed towards full contrast.
+    private static readonly Palette DarkHighContrastPalette = DarkPalette with {
+        Border = Hex(0x5A5A5A), BorderStrong = Hex(0x7A7A7A), TextMuted = Hex(0xDADADA), TextFaint = Hex(0xB0B0B0),
+    };
+    private static readonly Palette LightHighContrastPalette = LightPalette with {
+        Border = Hex(0x8C8C8C), BorderStrong = Hex(0x6E6E6E), TextMuted = Hex(0x2A2A2A), TextFaint = Hex(0x4A4A4A),
+    };
+
+    /// <summary>0 with high contrast off, 1 at 100% intensity, up to 2 at 200% (past the high contrast palette).</summary>
+    private static float HighContrastAmount => Config is { HighContrast: true } ? Math.Clamp(Config.HighContrastIntensity, 0f, 2f) : 0f;
+
     private static Palette Pal => IsLight ? LightPalette : DarkPalette;
+    private static Palette HighContrastPal => IsLight ? LightHighContrastPalette : DarkHighContrastPalette;
+    private static Vector4 WithContrast(Func<Palette, Vector4> colour) =>
+        Vector4.Clamp(Vector4.Lerp(colour(Pal), colour(HighContrastPal), HighContrastAmount), Vector4.Zero, Vector4.One);
+
+    /// <summary>Dalamud's "Reduce motions" setting: animations jump straight to their end.</summary>
+    public static bool ReduceMotion => ECommons.DalamudServices.Svc.PluginInterface.UiBuilder.ShouldUseReducedMotion;
+
+    /// <summary>How much bigger toggles and colour swatches are drawn with "Larger controls" on.</summary>
+    public static float ControlScale => Config?.LargerControls ?? false ? 1.3f : 1f;
 
     public static Vector4 Bg => Pal.Bg;
     public static Vector4 Sidebar => Pal.Sidebar;
@@ -58,8 +78,8 @@ internal static class Theme {
     public static Vector4 SurfaceHover => Pal.SurfaceHover;
     public static Vector4 SurfaceActive => Pal.SurfaceActive;
 
-    public static Vector4 Border => Pal.Border;
-    public static Vector4 BorderStrong => Pal.BorderStrong;
+    public static Vector4 Border => WithContrast(p => p.Border);
+    public static Vector4 BorderStrong => WithContrast(p => p.BorderStrong);
 
     public static Vector4 Input => Pal.Input;
     public static Vector4 InputHover => Pal.InputHover;
@@ -69,8 +89,8 @@ internal static class Theme {
     public static Vector4 ButtonActive => Pal.ButtonActive;
 
     public static Vector4 Text => Pal.Text;
-    public static Vector4 TextMuted => Pal.TextMuted;
-    public static Vector4 TextFaint => Pal.TextFaint;
+    public static Vector4 TextMuted => WithContrast(p => p.TextMuted);
+    public static Vector4 TextFaint => WithContrast(p => p.TextFaint);
     /// <summary>Text pushed furthest from the background, for emphasis on hover.</summary>
     public static Vector4 TextStrong => Pal.TextStrong;
 
@@ -238,7 +258,14 @@ internal static class Theme {
     public static Vector2 Px(float x, float y) => new(x * ImGuiHelpers.GlobalScale, y * ImGuiHelpers.GlobalScale);
 
     /// <summary>The theme's frame padding, which follows the UI spacing setting.</summary>
-    private static Vector2 FramePadding => Px(Space.Sm, Spacing switch { UiSpacing.Compact => 4f, UiSpacing.Dense => 2f, _ => 5f });
+    private static Vector2 FramePadding {
+        get {
+            var padding = Px(Space.Sm, Spacing switch { UiSpacing.Compact => 4f, UiSpacing.Dense => 2f, _ => 5f });
+            // Larger controls: grow every frame (checkboxes, dropdowns, buttons, inputs) by ControlScale.
+            var frameHeight = ImGui.GetFontSize() + padding.Y * 2f;
+            return padding with { Y = padding.Y + frameHeight * (ControlScale - 1f) / 2f };
+        }
+    }
 
     /// <summary>
     ///     Pushes the theme's colours and style vars; dispose to restore. Without <paramref name="framePadding"/>,

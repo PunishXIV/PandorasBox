@@ -1,4 +1,5 @@
 using FFXIVClientStructs.FFXIV.Component.GUI;
+using System;
 
 namespace PandorasBox.Helpers;
 
@@ -37,4 +38,7 @@ public unsafe interface IInventoryLayout {
     /// given back when the window is laid out again.
     /// </summary>
     void ReserveBottomSpace(int height);
+
+    /// <summary>Raised with a window's address just before it's laid out, while it's still as the game made it.</summary>
+    event Action<nint> LayingOut { add { } remove { } }
 }

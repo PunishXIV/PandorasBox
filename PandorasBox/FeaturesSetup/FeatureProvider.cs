@@ -20,7 +20,7 @@ public class FeatureProvider(Assembly assembly) : IDisposable {
                 var feature = (Feature)Activator.CreateInstance(t)!;
                 feature.InterfaceSetup(P, Svc.PluginInterface, Config, this);
                 feature.Setup();
-                if (feature.Ready && Config.EnabledFeatures.Contains(t.Name) || feature.FeatureType == FeatureType.Commands) {
+                if (feature.Ready && Config.EnabledFeatures.Contains(t.Name) && !Config.AllFeaturesPaused || feature.FeatureType == FeatureType.Commands) {
                     if (!feature.FeatureDisabled)
                         feature.Enable();
                 }

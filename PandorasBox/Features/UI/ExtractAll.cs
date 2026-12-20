@@ -1,3 +1,5 @@
+using Dalamud.Game.Addon.Lifecycle;
+using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using ECommons.DalamudServices;
 using ECommons.Throttlers;
 using ECommons.UIHelpers.AddonMasterImplementations;
@@ -19,18 +21,109 @@ public unsafe class ExtractAll : Feature {
 
     public override FeatureType FeatureType => FeatureType.UI;
 
+    private const string ExtractionAddon = "Materialize";
+
+    // Materialize's nodes. The button takes the place of the hint line under the list.
+    private const uint HintTextNodeId = 15;
+    private const uint SeparatorNodeId = 14;
+    private const uint WindowNodeId = 16;
+    // The window frame's pieces that stretch with its height.
+    private static readonly uint[] WindowFrameStretchedNodeIds = [9, 10, 11, 13];
+
+    private const float ButtonHeight = 28f;
+    // Leaves a gap between the button and the window's bottom edge, which the hint line runs right up to.
+    private const int ExtraWindowHeight = 12;
+
     private AddonButton? button;
+    private nint enlargedAddon;
+    private (float X, ushort Width, ushort Height) originalHintBounds;
 
     internal bool Extracting = false;
+
+    private GameProgressWindow? progressWindow;
+    private int totalToExtract;
+    private int currentSection;
+
+    // The extraction window's tabs, in the order of its section numbers.
+    private static readonly string[] SectionNames = [
+        "Equipped", "Main Hand / Off Hand", "Head / Body / Hands", "Legs / Feet", "Ears / Neck", "Wrists / Rings", "Inventory",
+    ];
+
+    private string ProgressMessage => currentSection is >= 1 and <= 7 ? $"Extracting: {SectionNames[currentSection - 1]}" : "Materia Extraction";
+    private int shownExtractedCount;
+    private bool isShowingFinished;
+
     public override void Enable() {
         button?.Dispose();
         button = new AddonButton("Materialize", addon => AtkResNodeHelper.GetNativeNode(addon, 2), AddonButton.Placement.ReplaceAnchor,
-            label: () => Extracting ? "Extracting.\nClick to abort." : "Extract All",
+            label: () => NeedsFallbackAbort ? "Extracting.\nClick to abort." : "Extract All",
             onClick: ToggleExtract,
-            pressThroughWhen: () => Extracting);
+            enabled: () => !Extracting || NeedsFallbackAbort,
+            pressThroughWhen: () => NeedsFallbackAbort);
         button.Enable();
+        progressWindow = new GameProgressWindow("Extract All", "End Extraction", Abort);
+        Svc.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, ExtractionAddon, OnExtractionSetup);
+        Svc.AddonLifecycle.RegisterListener(AddonEvent.PreFinalize, ExtractionAddon, OnExtractionFinalize);
+        if (TryGetAddonByName<AtkUnitBase>(ExtractionAddon, out var openAddon) && openAddon->IsReady)
+            MakeRoomForButton(openAddon);
+        Svc.Framework.Update += UpdateProgressCount;
         base.Enable();
     }
+
+    private void OnExtractionSetup(AddonEvent type, AddonArgs args) => MakeRoomForButton((AtkUnitBase*)args.Addon.Address);
+
+    private void OnExtractionFinalize(AddonEvent type, AddonArgs args) {
+        if (args.Addon.Address == enlargedAddon) enlargedAddon = 0;
+    }
+
+    // Lines the button up with the divider above it, gives it the usual button height and grows the window to fit.
+    private void MakeRoomForButton(AtkUnitBase* addon) {
+        if (enlargedAddon == (nint)addon) return;
+
+        var hint = addon->GetNodeById(HintTextNodeId);
+        var separator = addon->GetNodeById(SeparatorNodeId);
+        if (hint == null || separator == null) return;
+
+        originalHintBounds = (hint->X, hint->Width, hint->Height);
+        hint->SetXFloat(separator->X);
+        hint->SetWidth(separator->Width);
+        hint->SetHeight((ushort)ButtonHeight);
+        ResizeWindow(addon, ExtraWindowHeight);
+        enlargedAddon = (nint)addon;
+    }
+
+    private void RestoreLayout() {
+        if (enlargedAddon == 0) return;
+        if (TryGetAddonByName<AtkUnitBase>(ExtractionAddon, out var addon) && (nint)addon == enlargedAddon) {
+            var hint = addon->GetNodeById(HintTextNodeId);
+            if (hint != null) {
+                hint->SetXFloat(originalHintBounds.X);
+                hint->SetWidth(originalHintBounds.Width);
+                hint->SetHeight(originalHintBounds.Height);
+            }
+            ResizeWindow(addon, -ExtraWindowHeight);
+        }
+        enlargedAddon = 0;
+    }
+
+    private static void ResizeWindow(AtkUnitBase* addon, int delta) {
+        Heighten(addon->RootNode, delta);
+        var windowNode = addon->GetComponentNodeById(WindowNodeId);
+        if (windowNode == null) return;
+
+        Heighten(&windowNode->AtkResNode, delta);
+        if (windowNode->Component == null) return;
+
+        foreach (var id in WindowFrameStretchedNodeIds)
+            Heighten(windowNode->Component->UldManager.SearchNodeById(id), delta);
+    }
+
+    private static void Heighten(AtkResNode* node, int delta) {
+        if (node != null) node->SetHeight((ushort)(node->Height + delta));
+    }
+
+    // Stopping is normally done from the progress window's button; this one only takes over if that window isn't up.
+    private bool NeedsFallbackAbort => Extracting && progressWindow?.IsShown != true;
 
     private void ToggleExtract() {
         if (!Extracting) {
@@ -40,6 +133,11 @@ public unsafe class ExtractAll : Feature {
                 return;
             }
 
+            totalToExtract = CountSpiritbondedItems();
+            shownExtractedCount = 0;
+            isShowingFinished = false;
+            currentSection = 0;
+            progressWindow?.ShowProgress(0, totalToExtract, ProgressMessage);
             Extracting = true;
             TryExtractAll();
         }
@@ -52,6 +150,40 @@ public unsafe class ExtractAll : Feature {
         Extracting = false;
         TaskManager.Abort();
         TaskManager.Enqueue(YesAlready.Unlock);
+        ShowFinished("Materia extraction stopped.");
+    }
+
+    private void FinishExtracting() {
+        Extracting = false;
+        YesAlready.Unlock();
+        ShowFinished("Materia extraction complete.");
+    }
+
+    private string finishedMessage = "";
+    private string shownMessage = "";
+
+    private void ShowFinished(string message) {
+        finishedMessage = message;
+        isShowingFinished = true;
+        shownExtractedCount = ExtractedCount;
+        progressWindow?.ShowFinished(shownExtractedCount, message);
+    }
+
+    // Counted from what's still fully spiritbonded, as the game can take a moment after each confirm to update it.
+    private int ExtractedCount => Math.Max(0, totalToExtract - CountSpiritbondedItems());
+
+    // Keeps the window's count in step with the inventory, including the last item landing after the run ends.
+    private void UpdateProgressCount(IFramework framework) {
+        if (!Extracting && !isShowingFinished || progressWindow?.IsShown != true) return;
+        var extracted = ExtractedCount;
+        var message = ProgressMessage;
+        if (extracted == shownExtractedCount && message == shownMessage) return;
+        shownExtractedCount = extracted;
+        shownMessage = message;
+        if (isShowingFinished)
+            progressWindow.ShowFinished(extracted, finishedMessage);
+        else if (extracted < totalToExtract)
+            progressWindow.ShowProgress(extracted, totalToExtract, message);
     }
 
     private const ushort FullSpiritbond = 10000;
@@ -67,7 +199,10 @@ public unsafe class ExtractAll : Feature {
         InventoryType.Inventory1, InventoryType.Inventory2, InventoryType.Inventory3, InventoryType.Inventory4,
     ];
 
-    private static bool HasSpiritbondedItems() {
+    private static bool HasSpiritbondedItems() => CountSpiritbondedItems() > 0;
+
+    private static int CountSpiritbondedItems() {
+        var count = 0;
         var im = InventoryManager.Instance();
         foreach (var type in ExtractableInventories) {
             var container = im->GetInventoryContainer(type);
@@ -75,11 +210,11 @@ public unsafe class ExtractAll : Feature {
 
             for (var i = 0; i < container->Size; i++) {
                 var item = container->GetInventorySlot(i);
-                if (item != null && item->ItemId != 0 && item->SpiritbondOrCollectability == FullSpiritbond) return true;
+                if (item != null && item->ItemId != 0 && item->SpiritbondOrCollectability == FullSpiritbond) count++;
             }
         }
 
-        return false;
+        return count;
     }
 
     private void TryExtractAll() {
@@ -262,7 +397,7 @@ public unsafe class ExtractAll : Feature {
                 TaskManager.Enqueue(ConfirmMateriaDialog, "ConfirmMateriaDialog");
             }
         }
-        TaskManager.Enqueue(Abort);
+        TaskManager.Enqueue(FinishExtracting);
     }
 
     public static unsafe void CloseMateriaMenu() {
@@ -276,6 +411,7 @@ public unsafe class ExtractAll : Feature {
         TaskManager.InsertMulti([new(() => EzThrottler.Throttle("Switching", 300)), new(() => EzThrottler.Check("Switching"))]);
 
         if (TryGetAddonByName<AtkUnitBase>("Materialize", out var addon)) {
+            currentSection = section;
             var values = stackalloc AtkValue[2];
             values[0] = new AtkValue() {
                 Type = AtkValueType.Int,
@@ -363,8 +499,15 @@ public unsafe class ExtractAll : Feature {
     }
 
     public override void Disable() {
+        Svc.Framework.Update -= UpdateProgressCount;
+        Svc.AddonLifecycle.UnregisterListener(AddonEvent.PostSetup, ExtractionAddon, OnExtractionSetup);
+        Svc.AddonLifecycle.UnregisterListener(AddonEvent.PreFinalize, ExtractionAddon, OnExtractionFinalize);
+        RestoreLayout();
         button?.Dispose();
         button = null;
+        if (Extracting) Abort();
+        progressWindow?.Dispose();
+        progressWindow = null;
         base.Disable();
     }
 }
