@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.InteropServices;
 using Dalamud.Bindings.ImGui;
 using Dalamud.Game.Addon.Lifecycle;
 using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
@@ -81,6 +82,8 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
         Svc.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, SelectorAddon, OnSelectorSetup);
         Svc.AddonLifecycle.RegisterListener(AddonEvent.PreFinalize, SelectorAddon, OnSelectorFinalize);
         Svc.AddonLifecycle.RegisterListener(AddonEvent.PreReceiveEvent, SelectorAddon, OnSelectorReceiveEvent);
+        Svc.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, StackDialogAddon, HideStackDialog);
+        Svc.AddonLifecycle.RegisterListener(AddonEvent.PreDraw, StackDialogAddon, HideStackDialog);
         if (TryGetAddonByName<AtkUnitBase>(SelectorAddon, out var open))
             AttachColumn(open);
         base.Enable();
@@ -130,6 +133,7 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
         failedSlots.Clear();
         lastAttempt = null;
         desynthedCount = 0;
+        shownStackProgress = -1;
 
         // Don't start a run that has nothing to do; say why instead.
         if (!TryGetAddonByName<AddonSalvageItemSelector>(SelectorAddon, out var addon)) return;
@@ -149,12 +153,14 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
     private void AbortDesynth() {
         Desynthing = false;
         TaskManager.Abort();
+        EndStackDesynth();
         TaskManager.Enqueue(YesAlready.Unlock);
         progressWindow?.ShowFinished(desynthedCount, "Desynthesis stopped.");
     }
 
     private void StopDesynth(string status) {
         Desynthing = false;
+        EndStackDesynth();
         YesAlready.Unlock();
         progressWindow?.ShowFinished(desynthedCount, status);
     }
@@ -171,7 +177,7 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
             if (previous != null && previous->ItemId == last.ItemId && previous->Quantity == last.Quantity)
                 failedSlots.Add((last.Inventory, last.Slot));
             else
-                desynthedCount++;
+                desynthedCount += last.Quantity - QuantityLeft(last);
             lastAttempt = null;
         }
 
@@ -187,9 +193,17 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
 
         TaskManager.Enqueue(() => DesynthItem(inventory, slot, itemId), "Desynthing");
         TaskManager.EnqueueWithTimeout(ConfirmDesynth, 2000, "Confirm Desynth");
-        TaskManager.EnqueueWithTimeout(CloseResults, 9000, "Close Results");
+        if (item->Quantity > 1)
+            TaskManager.EnqueueWithTimeout(WaitForStackDesynth, item->Quantity * DesynthTimeoutMs, "Wait For Stack");
+        else
+            TaskManager.EnqueueWithTimeout(CloseResults, DesynthTimeoutMs, "Close Results");
         TaskManager.EnqueueDelay(500);
         TaskManager.Enqueue(TryDesynthAll, "Repeat Loop");
+    }
+
+    private static int QuantityLeft((InventoryType Inventory, int Slot, uint ItemId, int Quantity) attempt) {
+        var item = GetSlot(attempt.Inventory, attempt.Slot);
+        return item != null && item->ItemId == attempt.ItemId ? item->Quantity : 0;
     }
 
     private static InventoryItem* GetSlot(InventoryType inventory, int slot) {
@@ -305,6 +319,8 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
         return true;
     }
 
+    private const int DesynthTimeoutMs = 9000;
+
     private const int DesynthesizeEvent = 0;
     // The dialog's "Guarantee NQ item results." checkbox sends this with its state. The agent clears it after every
     // desynth, so it has to be sent again each time.
@@ -315,8 +331,74 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
         if (!TryGetAddonByName<AtkUnitBase>("SalvageDialog", out var addon) || !addon->IsVisible) return false;
         if (Config.GuaranteeNqResults)
             ECommons.Automation.Callback.Fire(addon, false, GuaranteeNqEvent, true);
+
+        // The game remembers this tick, so it's put back to stop a later manual desynth taking a whole stack.
+        var options = (SalvageOptions*)AgentSalvage.Instance();
+        var wasWholeStackTicked = options->DesynthWholeStack;
+        options->DesynthWholeStack = true;
         ECommons.Automation.Callback.Fire(addon, false, DesynthesizeEvent, false);
+        options->DesynthWholeStack = wasWholeStackTicked;
         return Svc.Condition[ConditionFlag.Occupied39];
+    }
+
+    private const string StackDialogAddon = "SalvageAutoDialog";
+    private const int CloseStackDialogEvent = 1;
+    private const int EndStackDesynthEvent = 11;
+
+    // A stack shows its progress in its own window and never opens the results one.
+    private bool? WaitForStackDesynth() {
+        if (lastAttempt is not { } stack) return true;
+
+        var quantityLeft = QuantityLeft(stack);
+        ShowStackProgress(desynthedCount + stack.Quantity - quantityLeft);
+
+        if (Svc.Condition[ConditionFlag.Occupied39]) return false;
+        if (TryGetAddonByName<AddonSalvageAutoDialog>(StackDialogAddon, out var dialog)) {
+            if (dialog->IsDesynthesizing) return false;
+            ECommons.Automation.Callback.Fire((AtkUnitBase*)dialog, false, CloseStackDialogEvent);
+            return true;
+        }
+
+        // The game closes the window itself only when the stack is interrupted, e.g. by its End Desynthesis button or moving.
+        if (quantityLeft > 0) {
+            desynthedCount += stack.Quantity - quantityLeft;
+            lastAttempt = null;
+            StopDesynth("Desynthesis stopped.");
+            return null;
+        }
+        return true;
+    }
+
+    private int shownStackProgress = -1;
+
+    private void ShowStackProgress(int done) {
+        if (done == shownStackProgress) return;
+        if (!TryGetAddonByName<AddonSalvageItemSelector>(SelectorAddon, out var selector)) return;
+
+        shownStackProgress = done;
+        progressWindow?.ShowProgress(done, done + CountItemsLeft(selector), SelectedCategoryName(selector));
+    }
+
+    // Lets the item in progress finish, then stops the game going on with the rest of the stack.
+    private static void EndStackDesynth() {
+        if (!TryGetAddonByName<AddonSalvageAutoDialog>(StackDialogAddon, out var dialog)) return;
+
+        // A finished stack's window waits to be closed, and it's hidden, so it can't be left for the user.
+        ECommons.Automation.Callback.Fire((AtkUnitBase*)dialog, false, dialog->IsDesynthesizing ? EndStackDesynthEvent : CloseStackDialogEvent);
+    }
+
+    // Our own progress window covers the run, so the game's is only shown for stacks desynthed by hand.
+    private void HideStackDialog(AddonEvent type, AddonArgs args) {
+        if (!Desynthing) return;
+
+        var root = ((AtkUnitBase*)args.Addon.Address)->RootNode;
+        if (root != null && root->IsVisible()) root->ToggleVisibility(false);
+    }
+
+    [StructLayout(LayoutKind.Explicit)]
+    private struct SalvageOptions {
+        // ClientStructs calls this IsSalvageResultAddonOpen, but it's the dialog's "desynthesise entire stack" tick.
+        [FieldOffset(0x441)] public bool DesynthWholeStack;
     }
 
     private bool? CloseResults() {
@@ -660,6 +742,7 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
 
         DebugTools.Addon("SalvageDialog");
         DebugTools.Addon("SalvageResult");
+        DebugTools.Addon(StackDialogAddon);
         DebugTools.Addon("RepairAuto");
         DebugTools.Addon(SelectorAddon);
         if (!TryGetAddonByName<AddonSalvageItemSelector>(SelectorAddon, out var addon)) return;
@@ -690,6 +773,8 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
         Svc.AddonLifecycle.UnregisterListener(AddonEvent.PreFinalize, SelectorAddon, OnSelectorFinalize);
         DetachColumn(TryGetAddonByName<AtkUnitBase>(SelectorAddon, out var openSelector) ? openSelector : null);
         Svc.AddonLifecycle.UnregisterListener(AddonEvent.PreReceiveEvent, SelectorAddon, OnSelectorReceiveEvent);
+        Svc.AddonLifecycle.UnregisterListener(AddonEvent.PostSetup, StackDialogAddon, HideStackDialog);
+        Svc.AddonLifecycle.UnregisterListener(AddonEvent.PreDraw, StackDialogAddon, HideStackDialog);
         blockWindowOpen = false;
         button?.Dispose();
         button = null;
