@@ -197,7 +197,7 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
             TaskManager.EnqueueWithTimeout(WaitForStackDesynth, item->Quantity * DesynthTimeoutMs, "Wait For Stack");
         else
             TaskManager.EnqueueWithTimeout(CloseResults, DesynthTimeoutMs, "Close Results");
-        TaskManager.EnqueueDelay(500);
+        TaskManager.EnqueueWithTimeout(IsReadyForNextItem, MaxSettleMs, "Wait For Inventory", abortOnTimeout: false);
         TaskManager.Enqueue(TryDesynthAll, "Repeat Loop");
     }
 
@@ -333,7 +333,7 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
             ECommons.Automation.Callback.Fire(addon, false, GuaranteeNqEvent, true);
 
         // The game remembers this tick, so it's put back to stop a later manual desynth taking a whole stack.
-        var options = (SalvageOptions*)AgentSalvage.Instance();
+        var options = (SalvageState*)AgentSalvage.Instance();
         var wasWholeStackTicked = options->DesynthWholeStack;
         options->DesynthWholeStack = true;
         ECommons.Automation.Callback.Fire(addon, false, DesynthesizeEvent, false);
@@ -395,10 +395,24 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
         if (root != null && root->IsVisible()) root->ToggleVisibility(false);
     }
 
+    private const int MaxSettleMs = 500;
+
+    // Until the list is rebuilt, its slots may already hold something else, such as what the last desynth gave.
+    private bool? IsReadyForNextItem() {
+        if (Svc.Condition[ConditionFlag.Occupied39]) return false;
+        if (lastAttempt is { } last && QuantityLeft(last) == last.Quantity) return false;
+        return !((SalvageState*)AgentSalvage.Instance())->IsListRebuildPending;
+    }
+
     [StructLayout(LayoutKind.Explicit)]
-    private struct SalvageOptions {
+    private struct SalvageState {
+        private const uint ListRebuildPending = 1;
+
+        [FieldOffset(0x2C)] private uint pendingUpdates;
         // ClientStructs calls this IsSalvageResultAddonOpen, but it's the dialog's "desynthesise entire stack" tick.
         [FieldOffset(0x441)] public bool DesynthWholeStack;
+
+        public readonly bool IsListRebuildPending => (pendingUpdates & ListRebuildPending) != 0;
     }
 
     private bool? CloseResults() {
