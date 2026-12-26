@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ActionTargeting_Description" xml:space="preserve">
+    <value>自動選取視線範圍內最近的目標，並隨之切換。</value>
+  </data>
+  <data name="ActionTargeting_DontUnsetTarget" xml:space="preserve">
+    <value>不取消選取目標</value>
+  </data>
+  <data name="ActionTargeting_Name" xml:space="preserve">
+    <value>動作戰鬥式選取</value>
+  </data>
+  <data name="ActionTargeting_UnsetTargetOutOfConeAlways" xml:space="preserve">
+    <value>目標不在錐形範圍內時取消選取（一律，請謹慎使用）</value>
+  </data>
+  <data name="ActionTargeting_UnsetTargetOutOfConeInCombat" xml:space="preserve">
+    <value>目標不在錐形範圍內時取消選取（僅戰鬥中）</value>
+  </data>
+  <data name="AutoInteractDungeons_CooldownAfterInteractingSeconds" xml:space="preserve">
+    <value>互動後的冷卻時間（秒）</value>
+  </data>
+  <data name="AutoInteractDungeons_Description" xml:space="preserve">
+    <value>自動嘗試撿取鑰匙、拉動拉桿，以及操作各種機關。也會嘗試開門等。（高度實驗性）</value>
+  </data>
+  <data name="AutoInteractDungeons_ExcludeCombat" xml:space="preserve">
+    <value>排除戰鬥中</value>
+  </data>
+  <data name="AutoInteractDungeons_ExcludeExits" xml:space="preserve">
+    <value>排除出口</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractBothMethods" xml:space="preserve">
+    <value>同時嘗試兩種互動方式（對許多物件有問題，請謹慎使用）</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractMethod1" xml:space="preserve">
+    <value>嘗試互動方式 1（適用於大多數物件）</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractMethod2" xml:space="preserve">
+    <value>嘗試互動方式 2（適用於方式 1 無效的物件）</value>
+  </data>
+  <data name="AutoInteractDungeons_MaxHeightDifferenceYalms" xml:space="preserve">
+    <value>最大高度差（公尺）</value>
+  </data>
+  <data name="AutoInteractDungeons_Name" xml:space="preserve">
+    <value>副本中自動與物件互動</value>
+  </data>
+  <data name="AutoInteractDungeons_OnlyAttemptWhilstNotMoving" xml:space="preserve">
+    <value>僅在未移動時嘗試</value>
+  </data>
+  <data name="AutoInteractGathering_CooldownAfterGatheringSeconds" xml:space="preserve">
+    <value>採集後的冷卻時間（秒）</value>
+  </data>
+  <data name="AutoInteractGathering_Description" xml:space="preserve">
+    <value>職業正確且距離夠近時，自動與採集點互動。</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeBotanistNodes" xml:space="preserve">
+    <value>排除園藝師採集點</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeIslandNodes" xml:space="preserve">
+    <value>排除無人島採集點</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeMinerNodes" xml:space="preserve">
+    <value>排除採掘師採集點</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeNodesWithoutFullDurability" xml:space="preserve">
+    <value>排除耐久未滿的採集點</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeSpearfishingNodes" xml:space="preserve">
+    <value>排除刺魚採集點</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedEphemeralNodes" xml:space="preserve">
+    <value>排除限時的夢幻採集點</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedLegendaryNodes" xml:space="preserve">
+    <value>排除限時的傳說採集點</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedUnspoiledNodes" xml:space="preserve">
+    <value>排除限時的未知採集點</value>
+  </data>
+  <data name="AutoInteractGathering_Name" xml:space="preserve">
+    <value>自動與採集點互動</value>
+  </data>
+  <data name="AutoInteractGathering_RequiredGPToInteract" xml:space="preserve">
+    <value>互動所需 GP（&gt;=）</value>
+  </data>
+  <data name="AutoInteractGathering_ZoneWhitelist" xml:space="preserve">
+    <value>區域白名單</value>
+  </data>
+  <data name="AutoOpenChests_Description" xml:space="preserve">
+    <value>走近寶箱即可自動開啟。（對深層迷宮的寶箱無效）</value>
+  </data>
+  <data name="AutoOpenChests_ImmediatelyCloseLootWindowAfterOpening" xml:space="preserve">
+    <value>開啟後立即關閉戰利品視窗</value>
+  </data>
+  <data name="AutoOpenChests_Name" xml:space="preserve">
+    <value>自動開啟寶箱</value>
+  </data>
+  <data name="AutoOpenChests_OpenChestsInHighEndDuties" xml:space="preserve">
+    <value>在高難度副本中開啟寶箱</value>
+  </data>
+  <data name="FATETargeting_Description" xml:space="preserve">
+    <value>在 F.A.T.E. 中且可參加（已調整等級）時，自動選取該 F.A.T.E. 的敵人。</value>
+  </data>
+  <data name="FATETargeting_Name" xml:space="preserve">
+    <value>F.A.T.E. 選取模式</value>
+  </data>
+  <data name="MaxDistanceYalms" xml:space="preserve">
+    <value>最大距離（公尺）</value>
+  </data>
+  <data name="SetDelaySeconds" xml:space="preserve">
+    <value>設定延遲（秒）</value>
+  </data>
+</root>

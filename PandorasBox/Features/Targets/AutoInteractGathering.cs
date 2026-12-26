@@ -13,52 +13,53 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using Strings = PandorasBox.Resources.Features.Targets.TargetsStrings;
 
 namespace PandorasBox.Features.Targets;
 
 public unsafe class AutoInteractGathering : Feature<AutoInteractGathering.Configs> {
-    public override string Name => "Auto-interact with Gathering Nodes";
-    public override string Description => "Interacts with gathering nodes when close enough and on the correct job.";
+    public override string Name => Strings.AutoInteractGathering_Name;
+    public override string Description => Strings.AutoInteractGathering_Description;
 
     public override FeatureType FeatureType => FeatureType.Targeting;
 
     public override bool UseAutoConfig => true;
 
     public class Configs : FeatureConfig {
-        [FeatureConfigOption("Set delay (seconds)", FloatMin = 0.1f, FloatMax = 10f, EditorSize = 300, EnforcedLimit = true)]
+        [FeatureConfigOption(nameof(Strings.SetDelaySeconds), FloatMin = 0.1f, FloatMax = 10f, EditorSize = 300, EnforcedLimit = true)]
         public float Throttle = 0.1f;
 
-        [FeatureConfigOption("Cooldown after gathering (seconds)", FloatMin = 0.1f, FloatMax = 10f, EditorSize = 300, EnforcedLimit = true)]
+        [FeatureConfigOption(nameof(Strings.AutoInteractGathering_CooldownAfterGatheringSeconds), FloatMin = 0.1f, FloatMax = 10f, EditorSize = 300, EnforcedLimit = true)]
         public float Cooldown = 0.1f;
 
-        [FeatureConfigOption("Exclude Timed Unspoiled Nodes", "", 1)]
+        [FeatureConfigOption(nameof(Strings.AutoInteractGathering_ExcludeTimedUnspoiledNodes), "", 1)]
         public bool ExcludeTimedUnspoiled = false;
 
-        [FeatureConfigOption("Exclude Timed Ephemeral Nodes", "", 2)]
+        [FeatureConfigOption(nameof(Strings.AutoInteractGathering_ExcludeTimedEphemeralNodes), "", 2)]
         public bool ExcludeTimedEphermeral = false;
 
-        [FeatureConfigOption("Exclude Timed Legendary Nodes", "", 3)]
+        [FeatureConfigOption(nameof(Strings.AutoInteractGathering_ExcludeTimedLegendaryNodes), "", 3)]
         public bool ExcludeTimedLegendary = false;
 
-        [FeatureConfigOption("Required GP to Interact (>=)", IntMin = 0, IntMax = 1000, EditorSize = 300)]
+        [FeatureConfigOption(nameof(Strings.AutoInteractGathering_RequiredGPToInteract), IntMin = 0, IntMax = 1000, EditorSize = 300)]
         public int RequiredGP = 0;
 
-        [FeatureConfigOption("Exclude Island Nodes", "", 7)]
+        [FeatureConfigOption(nameof(Strings.AutoInteractGathering_ExcludeIslandNodes), "", 7)]
         public bool ExcludeIsland = false;
 
-        [FeatureConfigOption("Exclude Miner Nodes", "", 4)]
+        [FeatureConfigOption(nameof(Strings.AutoInteractGathering_ExcludeMinerNodes), "", 4)]
         public bool ExcludeMiner = false;
 
-        [FeatureConfigOption("Exclude Botanist Nodes", "", 5)]
+        [FeatureConfigOption(nameof(Strings.AutoInteractGathering_ExcludeBotanistNodes), "", 5)]
         public bool ExcludeBotanist = false;
 
-        [FeatureConfigOption("Exclude Spearfishing Nodes", "", 6)]
+        [FeatureConfigOption(nameof(Strings.AutoInteractGathering_ExcludeSpearfishingNodes), "", 6)]
         public bool ExcludeFishing = false;
 
-        [FeatureConfigOption("Zone Whitelist", "TerritorySelection", 7)]
+        [FeatureConfigOption(nameof(Strings.AutoInteractGathering_ZoneWhitelist), "TerritorySelection", 7)]
         public List<uint> ZoneWhitelist = [];
 
-        [FeatureConfigOption("Exclude Nodes Without Full Durability", "", 8)]
+        [FeatureConfigOption(nameof(Strings.AutoInteractGathering_ExcludeNodesWithoutFullDurability), "", 8)]
         public bool ExcludePartiallyGathered = false;
     }
 

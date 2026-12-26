@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AutoOpenCoords_Description" xml:space="preserve">
+    <value>自動開啟地圖並定位到聊天中張貼的座標。</value>
+  </data>
+  <data name="AutoOpenCoords_DisableWhileInCombat" xml:space="preserve">
+    <value>戰鬥中停用</value>
+  </data>
+  <data name="AutoOpenCoords_Name" xml:space="preserve">
+    <value>自動開啟地圖座標</value>
+  </data>
+  <data name="AutoOpenCoords_SetFlagWithoutOpeningTheMap" xml:space="preserve">
+    <value>設定 &lt;flag&gt; 但不開啟地圖</value>
+  </data>
+  <data name="AutoTPCoords_Description" xml:space="preserve">
+    <value>自動傳送到離聊天中地圖連結最近的乙太之光。需要安裝「Teleporter」插件。</value>
+  </data>
+  <data name="AutoTPCoords_DisableInSameZone" xml:space="preserve">
+    <value>在同一區域時停用</value>
+  </data>
+  <data name="AutoTPCoords_Name" xml:space="preserve">
+    <value>自動傳送至地圖座標</value>
+  </data>
+  <data name="ChannelFiltersWhitelist" xml:space="preserve">
+    <value>頻道篩選（白名單）</value>
+  </data>
+  <data name="CoordsToMapLink_Description" xml:space="preserve">
+    <value>保留地圖連結的格式，貼上後仍可點擊。</value>
+  </data>
+  <data name="CoordsToMapLink_Name" xml:space="preserve">
+    <value>剪貼簿保留地圖連結</value>
+  </data>
+  <data name="IgnorePosFlags" xml:space="preserve">
+    <value>忽略 &lt;pos&gt; 標記</value>
+  </data>
+  <data name="IncludeSonarLinks" xml:space="preserve">
+    <value>包含 Sonar 連結</value>
+  </data>
+</root>

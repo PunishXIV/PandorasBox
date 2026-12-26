@@ -8,32 +8,33 @@ using PandorasBox.FeaturesSetup;
 using System.Linq;
 using System.Text.RegularExpressions;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
+using Strings = PandorasBox.Resources.Features.Actions.ActionsStrings;
 
 namespace PandorasBox.Features;
 
 public unsafe class AutoPeloton : Feature<AutoPeloton.Configs> {
-    public override string Name => "Auto-Peloton";
+    public override string Name => Strings.AutoPeloton_Name;
 
-    public override string Description => "Uses Peloton automatically outside of combat. (Physical Ranged only)";
+    public override string Description => Strings.AutoPeloton_Description;
 
     public override FeatureType FeatureType => FeatureType.Actions;
 
     public override bool UseAutoConfig => false;
 
     public class Configs : FeatureConfig {
-        [FeatureConfigOption("Set delay (seconds)", FloatMin = 0.1f, FloatMax = 10f, EditorSize = 300)]
+        [FeatureConfigOption(nameof(Strings.SetDelaySeconds), FloatMin = 0.1f, FloatMax = 10f, EditorSize = 300)]
         public float ThrottleF = 0.1f;
 
-        [FeatureConfigOption("Function only in a duty")]
+        [FeatureConfigOption(nameof(Strings.FunctionOnlyInADuty))]
         public bool OnlyInDuty = false;
 
-        [FeatureConfigOption("Use whilst walk status is toggled")]
+        [FeatureConfigOption(nameof(Strings.UseWhilstWalkStatusIsToggled))]
         public bool RPWalk = false;
 
-        [FeatureConfigOption("Exclude using in housing districts")]
+        [FeatureConfigOption(nameof(Strings.AutoPeloton_ExcludeUsingInHousingDistricts))]
         public bool ExcludeHousing = false;
 
-        [FeatureConfigOption("Abort pending Peloton use during countdown")]
+        [FeatureConfigOption(nameof(Strings.AutoPeloton_AbortPendingPelotonUseDuringCountdown))]
         public bool AbortCooldown = false;
     }
 
@@ -132,10 +133,10 @@ public unsafe class AutoPeloton : Feature<AutoPeloton.Configs> {
 
     protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) => {
         ImGui.PushItemWidth(300);
-        if (ImGui.SliderFloat("Set Delay (seconds)", ref Config.ThrottleF, 0.1f, 10f, "%.1f")) hasChanged = true;
-        if (ImGui.Checkbox("Function only in a duty", ref Config.OnlyInDuty)) hasChanged = true;
-        if (ImGui.Checkbox("Use whilst walk status is toggled", ref Config.RPWalk)) hasChanged = true;
-        if (ImGui.Checkbox("Exclude Housing Zones", ref Config.ExcludeHousing)) hasChanged = true;
-        if (ImGui.Checkbox($"Abort pending Peloton use during countdown", ref Config.AbortCooldown)) hasChanged = true;
+        if (ImGui.SliderFloat(Strings.SetDelaySeconds, ref Config.ThrottleF, 0.1f, 10f, "%.1f")) hasChanged = true;
+        if (ImGui.Checkbox(Strings.FunctionOnlyInADuty, ref Config.OnlyInDuty)) hasChanged = true;
+        if (ImGui.Checkbox(Strings.UseWhilstWalkStatusIsToggled, ref Config.RPWalk)) hasChanged = true;
+        if (ImGui.Checkbox(Strings.ExcludeHousingZones, ref Config.ExcludeHousing)) hasChanged = true;
+        if (ImGui.Checkbox(Strings.AutoPeloton_AbortPendingPelotonUseDuringCountdown, ref Config.AbortCooldown)) hasChanged = true;
     };
 }

@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ActionTargeting_Description" xml:space="preserve">
+    <value>Automatically targets and switches your target to the nearest within your line of sight.</value>
+  </data>
+  <data name="ActionTargeting_DontUnsetTarget" xml:space="preserve">
+    <value>Don't Unset Target</value>
+  </data>
+  <data name="ActionTargeting_Name" xml:space="preserve">
+    <value>Action Combat Targeting</value>
+  </data>
+  <data name="ActionTargeting_UnsetTargetOutOfConeAlways" xml:space="preserve">
+    <value>Unset Target if not in cone range (all times, use with caution)</value>
+  </data>
+  <data name="ActionTargeting_UnsetTargetOutOfConeInCombat" xml:space="preserve">
+    <value>Unset Target if not in cone range (only in combat)</value>
+  </data>
+  <data name="AutoInteractDungeons_CooldownAfterInteractingSeconds" xml:space="preserve">
+    <value>Cooldown after interacting (seconds)</value>
+  </data>
+  <data name="AutoInteractDungeons_Description" xml:space="preserve">
+    <value>Automatically try to pick all the keys, levers, and other thingymabobs. Also works to try and open doors and stuff. (VERY EXPERIMENTAL)</value>
+  </data>
+  <data name="AutoInteractDungeons_ExcludeCombat" xml:space="preserve">
+    <value>Exclude Combat</value>
+  </data>
+  <data name="AutoInteractDungeons_ExcludeExits" xml:space="preserve">
+    <value>Exclude Exits</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractBothMethods" xml:space="preserve">
+    <value>Try Interact with Both Methods (buggy on many things, use with caution)</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractMethod1" xml:space="preserve">
+    <value>Try Interact Method 1 (interacts with most things)</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractMethod2" xml:space="preserve">
+    <value>Try Interact Method 2 (interacts with things method 1 doesn't)</value>
+  </data>
+  <data name="AutoInteractDungeons_MaxHeightDifferenceYalms" xml:space="preserve">
+    <value>Max Height Difference (yalms)</value>
+  </data>
+  <data name="AutoInteractDungeons_Name" xml:space="preserve">
+    <value>Auto-interact with Objects in Instances</value>
+  </data>
+  <data name="AutoInteractDungeons_OnlyAttemptWhilstNotMoving" xml:space="preserve">
+    <value>Only Attempt Whilst Not Moving</value>
+  </data>
+  <data name="AutoInteractGathering_CooldownAfterGatheringSeconds" xml:space="preserve">
+    <value>Cooldown after gathering (seconds)</value>
+  </data>
+  <data name="AutoInteractGathering_Description" xml:space="preserve">
+    <value>Interacts with gathering nodes when close enough and on the correct job.</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeBotanistNodes" xml:space="preserve">
+    <value>Exclude Botanist Nodes</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeIslandNodes" xml:space="preserve">
+    <value>Exclude Island Nodes</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeMinerNodes" xml:space="preserve">
+    <value>Exclude Miner Nodes</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeNodesWithoutFullDurability" xml:space="preserve">
+    <value>Exclude Nodes Without Full Durability</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeSpearfishingNodes" xml:space="preserve">
+    <value>Exclude Spearfishing Nodes</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedEphemeralNodes" xml:space="preserve">
+    <value>Exclude Timed Ephemeral Nodes</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedLegendaryNodes" xml:space="preserve">
+    <value>Exclude Timed Legendary Nodes</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedUnspoiledNodes" xml:space="preserve">
+    <value>Exclude Timed Unspoiled Nodes</value>
+  </data>
+  <data name="AutoInteractGathering_Name" xml:space="preserve">
+    <value>Auto-interact with Gathering Nodes</value>
+  </data>
+  <data name="AutoInteractGathering_RequiredGPToInteract" xml:space="preserve">
+    <value>Required GP to Interact (&gt;=)</value>
+  </data>
+  <data name="AutoInteractGathering_ZoneWhitelist" xml:space="preserve">
+    <value>Zone Whitelist</value>
+  </data>
+  <data name="AutoOpenChests_Description" xml:space="preserve">
+    <value>Walk up to a chest to automatically open it. (Does not work with Deep Dungeon chests)</value>
+  </data>
+  <data name="AutoOpenChests_ImmediatelyCloseLootWindowAfterOpening" xml:space="preserve">
+    <value>Immediately Close Loot Window After Opening</value>
+  </data>
+  <data name="AutoOpenChests_Name" xml:space="preserve">
+    <value>Automatically Open Chests</value>
+  </data>
+  <data name="AutoOpenChests_OpenChestsInHighEndDuties" xml:space="preserve">
+    <value>Open Chests in High End Duties</value>
+  </data>
+  <data name="FATETargeting_Description" xml:space="preserve">
+    <value>When in a FATE and able to participate (synced), automatically targets FATE associated enemies.</value>
+  </data>
+  <data name="FATETargeting_Name" xml:space="preserve">
+    <value>FATE Targeting Mode</value>
+  </data>
+  <data name="MaxDistanceYalms" xml:space="preserve">
+    <value>Max Distance (yalms)</value>
+  </data>
+  <data name="SetDelaySeconds" xml:space="preserve">
+    <value>Set delay (seconds)</value>
+  </data>
+</root>

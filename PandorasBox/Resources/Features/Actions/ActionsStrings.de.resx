@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AutoChocobo_Description" xml:space="preserve">
+    <value>Verwendet in der offenen Welt automatisch ein Gizar-Blatt, wenn dein Chocobo nicht an deiner Seite ist.</value>
+  </data>
+  <data name="AutoChocobo_Name" xml:space="preserve">
+    <value>Chocobo automatisch rufen</value>
+  </data>
+  <data name="AutoChocobo_PreventUseAfter5MinutesIdle" xml:space="preserve">
+    <value>Nach 5 Minuten Inaktivität nicht mehr verwenden</value>
+  </data>
+  <data name="AutoChocobo_SetTimeLeftToResummonSeconds" xml:space="preserve">
+    <value>Restzeit für erneutes Rufen (Sekunden)</value>
+  </data>
+  <data name="AutoChocobo_UseWhilstInAParty" xml:space="preserve">
+    <value>In einer Gruppe verwenden</value>
+  </data>
+  <data name="AutoChocobo_UseWhilstInCombat" xml:space="preserve">
+    <value>Im Kampf verwenden</value>
+  </data>
+  <data name="AutoCollect_Description" xml:space="preserve">
+    <value>Sorgt beim Wechsel zu FIS dafür, dass Sammlergespür immer aktiv ist.</value>
+  </data>
+  <data name="AutoCollect_Name" xml:space="preserve">
+    <value>Sammlergespür automatisch aktivieren</value>
+  </data>
+  <data name="AutoConsumables_AlsoUseInCombat" xml:space="preserve">
+    <value>Auch im Kampf verwenden</value>
+  </data>
+  <data name="AutoConsumables_Description" xml:space="preserve">
+    <value>Verwendet das gewählte Essen sowie Leitfäden für Ingenieurswissen oder Überlebenstraining, wenn deren Effekt abgelaufen ist oder weniger als 10 Sekunden anhält. Nur während du aktiv spielst (Eingabe in den letzten 5 Sekunden).</value>
+  </data>
+  <data name="AutoConsumables_FoodForCombatJobs" xml:space="preserve">
+    <value>Essen für Kampfjobs</value>
+  </data>
+  <data name="AutoConsumables_FoodForCrafters" xml:space="preserve">
+    <value>Essen für Handwerker</value>
+  </data>
+  <data name="AutoConsumables_FoodForGatherers" xml:space="preserve">
+    <value>Essen für Sammler</value>
+  </data>
+  <data name="AutoConsumables_FoodWithItemLevel" xml:space="preserve">
+    <value>{0} (G.-Stufe {1})</value>
+  </data>
+  <data name="AutoConsumables_FoodWithStats" xml:space="preserve">
+    <value>{0} (G.-Stufe {1}) - {2}</value>
+  </data>
+  <data name="AutoConsumables_Name" xml:space="preserve">
+    <value>Essen und Leitfäden automatisch verwenden</value>
+  </data>
+  <data name="AutoConsumables_None" xml:space="preserve">
+    <value>Keine Auswahl</value>
+  </data>
+  <data name="AutoConsumables_OnlyShowFoodInMyInventory" xml:space="preserve">
+    <value>Nur Essen aus meinem Inventar anzeigen</value>
+  </data>
+  <data name="AutoConsumables_OtherPluginsWarning" xml:space="preserve">
+    <value>Nicht zusammen mit anderen Plugins verwenden, die Essen oder Leitfäden für dich verwalten. Beide würden versuchen, Gegenstände zu verwenden, und könnten sie verschwenden.</value>
+  </data>
+  <data name="AutoConsumables_Search" xml:space="preserve">
+    <value>Suchen ...</value>
+  </data>
+  <data name="AutoConsumables_UnknownItem" xml:space="preserve">
+    <value>Gegenstand {0}</value>
+  </data>
+  <data name="AutoConsumables_UseEngineeringManualsOnCrafters" xml:space="preserve">
+    <value>Ingenieurswissen-Leitfäden als Handwerker verwenden</value>
+  </data>
+  <data name="AutoConsumables_UseSurvivalManualsOnGatherers" xml:space="preserve">
+    <value>Überlebenstraining-Leitfäden als Sammler verwenden</value>
+  </data>
+  <data name="AutoCordial_Description" xml:space="preserve">
+    <value>Verwendet automatisch einen Kräutertrank, wenn deine SP unter den festgelegten Wert fallen.</value>
+  </data>
+  <data name="AutoCordial_GPThreshold" xml:space="preserve">
+    <value>SP-Schwelle</value>
+  </data>
+  <data name="AutoCordial_InvertPriorityWateredRegularHi" xml:space="preserve">
+    <value>Reihenfolge umkehren (Verwässert -&gt; Normal -&gt; Super)</value>
+  </data>
+  <data name="AutoCordial_Name" xml:space="preserve">
+    <value>Kräutertrank automatisch verwenden</value>
+  </data>
+  <data name="AutoCordial_PreventOvercap" xml:space="preserve">
+    <value>Überschuss vermeiden</value>
+  </data>
+  <data name="AutoCordial_UseOnFisher" xml:space="preserve">
+    <value>Als Fischer verwenden</value>
+  </data>
+  <data name="AutoDismountFate_Description" xml:space="preserve">
+    <value>Steigt ab, sobald du das Gebiet eines FATEs betrittst.</value>
+  </data>
+  <data name="AutoDismountFate_DontDismountWhileFlying" xml:space="preserve">
+    <value>Im Flug nicht absteigen</value>
+  </data>
+  <data name="AutoDismountFate_Name" xml:space="preserve">
+    <value>Bei FATE-Teilnahme automatisch absteigen</value>
+  </data>
+  <data name="AutoDismountFate_OnlyDismountOnceEligible" xml:space="preserve">
+    <value>Erst absteigen, wenn du am FATE teilnehmen kannst (Stufe angepasst, falls sie zu hoch ist)</value>
+  </data>
+  <data name="AutoFairy_Description" xml:space="preserve">
+    <value>Beschwört beim Wechsel zu GLT oder BSW automatisch deine Fee bzw. deinen Karfunkel.</value>
+  </data>
+  <data name="AutoFairy_Name" xml:space="preserve">
+    <value>Fee/Karfunkel automatisch beschwören</value>
+  </data>
+  <data name="AutoFairy_TriggerAtDutyStart" xml:space="preserve">
+    <value>Bei Inhaltsbeginn auslösen</value>
+  </data>
+  <data name="AutoFairy_TriggerOnJobChange" xml:space="preserve">
+    <value>Bei Jobwechsel auslösen</value>
+  </data>
+  <data name="AutoFairy_TriggerOnRespawn" xml:space="preserve">
+    <value>Nach Wiederbelebung auslösen</value>
+  </data>
+  <data name="AutoFollowFairy_Description" xml:space="preserve">
+    <value>Ruft deine Fee nach dem Kampf automatisch zu dir zurück. Nützlich, wenn du sie von Hand platziert hast.</value>
+  </data>
+  <data name="AutoFollowFairy_Name" xml:space="preserve">
+    <value>Fee automatisch folgen lassen</value>
+  </data>
+  <data name="AutoMeditation_Description" xml:space="preserve">
+    <value>Verwendet außerhalb des Kampfes automatisch Meditation.</value>
+  </data>
+  <data name="AutoMeditation_Name" xml:space="preserve">
+    <value>Automatische Meditation</value>
+  </data>
+  <data name="AutoMotif_AlsoUseInHousingZones" xml:space="preserve">
+    <value>Auch in Wohngebieten verwenden</value>
+  </data>
+  <data name="AutoMotif_Description" xml:space="preserve">
+    <value>Malt außerhalb von Kämpfen und Ruhebereichen automatisch deine Motive.</value>
+  </data>
+  <data name="AutoMotif_Name" xml:space="preserve">
+    <value>Motive automatisch malen (außerhalb des Kampfes)</value>
+  </data>
+  <data name="AutoMount_AlsoInTownsAndSanctuaries" xml:space="preserve">
+    <value>Auch in Städten (wo möglich) und anderen Ruhebereichen</value>
+  </data>
+  <data name="AutoMount_Description" xml:space="preserve">
+    <value>Ruft dein Reittier nach dem Kampf, nach dem Sammeln, beim Gebietswechsel, nach Gesprächen mit NPCs oder der Benutzung von Objekten oder sobald du losläufst. Versucht es nach der Verzögerung bis zu 3 Sekunden lang.</value>
+  </data>
+  <data name="AutoMount_DisableAfterFishing" xml:space="preserve">
+    <value>Nach dem Angeln deaktivieren (beim Speerfischen wird weiterhin aufgestiegen)</value>
+  </data>
+  <data name="AutoMount_DisableInFates" xml:space="preserve">
+    <value>In FATEs deaktivieren</value>
+  </data>
+  <data name="AutoMount_JumpAfterMounting" xml:space="preserve">
+    <value>Nach dem Aufsteigen springen</value>
+  </data>
+  <data name="AutoMount_MountAfterCombat" xml:space="preserve">
+    <value>Nach dem Kampf aufsteigen</value>
+  </data>
+  <data name="AutoMount_MountAfterGathering" xml:space="preserve">
+    <value>Nach dem Sammeln aufsteigen</value>
+  </data>
+  <data name="AutoMount_MountAfterInteractingWithObjects" xml:space="preserve">
+    <value>Nach der Interaktion mit Objekten aufsteigen</value>
+  </data>
+  <data name="AutoMount_MountAfterTalkingToNPCs" xml:space="preserve">
+    <value>Nach Gesprächen mit NPCs aufsteigen</value>
+  </data>
+  <data name="AutoMount_MountOnZoneChange" xml:space="preserve">
+    <value>Beim Gebietswechsel aufsteigen</value>
+  </data>
+  <data name="AutoMount_MountWhenYouStartMoving" xml:space="preserve">
+    <value>Aufsteigen, sobald du losläufst</value>
+  </data>
+  <data name="AutoMount_Name" xml:space="preserve">
+    <value>Automatisch aufsteigen</value>
+  </data>
+  <data name="AutoMount_SelectMount" xml:space="preserve">
+    <value>Reittier auswählen</value>
+  </data>
+  <data name="AutoMount_StartMovingAfterMounting" xml:space="preserve">
+    <value>Nach dem Aufsteigen losbewegen</value>
+  </data>
+  <data name="AutoMount_UseOnIslandSanctuary" xml:space="preserve">
+    <value>Im Inselparadies verwenden</value>
+  </data>
+  <data name="AutoPeloton_AbortPendingPelotonUseDuringCountdown" xml:space="preserve">
+    <value>Anstehendes Peloton bei laufendem Countdown abbrechen</value>
+  </data>
+  <data name="AutoPeloton_Description" xml:space="preserve">
+    <value>Verwendet Peloton außerhalb des Kampfes automatisch. (Nur physische Fernkämpfer)</value>
+  </data>
+  <data name="AutoPeloton_ExcludeUsingInHousingDistricts" xml:space="preserve">
+    <value>Nicht in Wohngebieten verwenden</value>
+  </data>
+  <data name="AutoPeloton_Name" xml:space="preserve">
+    <value>Peloton automatisch verwenden</value>
+  </data>
+  <data name="AutoProspectTriangulate_Description" xml:space="preserve">
+    <value>Aktiviert beim Wechsel zu MIN oder GÄR automatisch die Suchfähigkeit des jeweils anderen Jobs.</value>
+  </data>
+  <data name="AutoProspectTriangulate_IncludeTruthOfMountainsForests" xml:space="preserve">
+    <value>Tellurische Enthüllung/Flurenthüllung einbeziehen</value>
+  </data>
+  <data name="AutoProspectTriangulate_Name" xml:space="preserve">
+    <value>Prospektion/Geodäsie automatisch verwenden</value>
+  </data>
+  <data name="AutoSoulsow_Description" xml:space="preserve">
+    <value>Verwendet Seelensaat automatisch außerhalb von Kämpfen und Ruhebereichen.</value>
+  </data>
+  <data name="AutoSoulsow_Name" xml:space="preserve">
+    <value>Seelensaat automatisch verwenden (außerhalb des Kampfes)</value>
+  </data>
+  <data name="AutoSprint_Description" xml:space="preserve">
+    <value>Verwendet Sprint automatisch in Bereichen, in denen du einen Erholungsbonus ansammelst, z. B. in Städten.</value>
+  </data>
+  <data name="AutoSprint_DontUseOnJobsThatHavePeloton" xml:space="preserve">
+    <value>Nicht mit Jobs verwenden, die Peloton haben</value>
+  </data>
+  <data name="AutoSprint_DontUseWhileJogIsActive" xml:space="preserve">
+    <value>Nicht verwenden, solange Dauerlauf aktiv ist</value>
+  </data>
+  <data name="AutoSprint_DontUseWhilePelotonIsActive" xml:space="preserve">
+    <value>Nicht verwenden, solange Peloton aktiv ist</value>
+  </data>
+  <data name="AutoSprint_Name" xml:space="preserve">
+    <value>In Ruhebereichen automatisch sprinten</value>
+  </data>
+  <data name="AutoTankStance_ActivateAtPartySizeOrLess" xml:space="preserve">
+    <value>Aktivieren bei einer Gruppengröße von höchstens</value>
+  </data>
+  <data name="AutoTankStance_ActivateIfMainTankDies" xml:space="preserve">
+    <value>Aktivieren, wenn der Hauptverteidiger stirbt (berücksichtigt die Gruppengröße)</value>
+  </data>
+  <data name="AutoTankStance_ActivateWhenSyncedToAFate" xml:space="preserve">
+    <value>Aktivieren, wenn du an ein FATE angepasst bist</value>
+  </data>
+  <data name="AutoTankStance_Description" xml:space="preserve">
+    <value>Aktiviert deine Verteidigerhaltung automatisch beim Jobwechsel oder beim Betreten eines Dungeons.</value>
+  </data>
+  <data name="AutoTankStance_Name" xml:space="preserve">
+    <value>Verteidigerhaltung automatisch aktivieren</value>
+  </data>
+  <data name="AutoTankStance_OnlyIfNoOtherTankHasStance" xml:space="preserve">
+    <value>Beim Betreten nur aktivieren, wenn kein anderer Verteidiger seine Haltung aktiv hat</value>
+  </data>
+  <data name="ExcludeHousingZones" xml:space="preserve">
+    <value>Wohngebiete ausschließen</value>
+  </data>
+  <data name="FunctionOnlyInADuty" xml:space="preserve">
+    <value>Nur in Inhalten verwenden</value>
+  </data>
+  <data name="HotbarMapDecipher_AutomaticallyDecipher" xml:space="preserve">
+    <value>Automatisch entziffern</value>
+  </data>
+  <data name="HotbarMapDecipher_Description" xml:space="preserve">
+    <value>Ermöglicht das Entziffern von Schatzkarten über das Kommandomenü.</value>
+  </data>
+  <data name="HotbarMapDecipher_Name" xml:space="preserve">
+    <value>Karten per Kommandomenü entziffern</value>
+  </data>
+  <data name="SanctuarySprint_Description" xml:space="preserve">
+    <value>Verwendet automatisch Insel-Sprint.</value>
+  </data>
+  <data name="SanctuarySprint_Name" xml:space="preserve">
+    <value>Im Inselparadies automatisch sprinten</value>
+  </data>
+  <data name="SetDelaySeconds" xml:space="preserve">
+    <value>Verzögerung (Sekunden)</value>
+  </data>
+  <data name="UseWhilstWalkStatusIsToggled" xml:space="preserve">
+    <value>Auch verwenden, wenn Gehen eingeschaltet ist</value>
+  </data>
+</root>

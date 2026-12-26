@@ -11,16 +11,17 @@ using PandorasBox.Helpers;
 using System;
 using System.Collections.Generic;
 using static ECommons.GenericHelpers;
+using Strings = PandorasBox.Resources.Features.Actions.ActionsStrings;
 
 namespace PandorasBox.Features.Actions;
 
 internal unsafe class HotbarMapDecipher : Feature<HotbarMapDecipher.Configs> {
-    public override string Name { get; } = "Map Hotbar Decipher";
-    public override string Description { get; } = "Allows deciphering treaure maps from hotbar.";
+    public override string Name => Strings.HotbarMapDecipher_Name;
+    public override string Description => Strings.HotbarMapDecipher_Description;
     public override FeatureType FeatureType { get; } = FeatureType.Actions;
 
     public class Configs : FeatureConfig {
-        [FeatureConfigOption("Automatically Decipher")]
+        [FeatureConfigOption(nameof(Strings.HotbarMapDecipher_AutomaticallyDecipher))]
         public bool AutoDecipher = false;
     }
 

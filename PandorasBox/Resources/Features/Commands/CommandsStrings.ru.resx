@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CallbackCommand_Description" xml:space="preserve">
+    <value>Отправляет произвольные callback-вызовы любому выбранному аддону. Используйте с умом.</value>
+  </data>
+  <data name="CallbackCommand_Name" xml:space="preserve">
+    <value>Callback</value>
+  </data>
+  <data name="InteractCommand_Description" xml:space="preserve">
+    <value>Взаимодействует с вашей текущей целью.</value>
+  </data>
+  <data name="InteractCommand_Name" xml:space="preserve">
+    <value>Взаимодействие с целью</value>
+  </data>
+  <data name="ItemLinkCommand_Description" xml:space="preserve">
+    <value>Как другие команды для ссылок на предметы, но с поиском.</value>
+  </data>
+  <data name="ItemLinkCommand_Name" xml:space="preserve">
+    <value>Ссылка на предмет</value>
+  </data>
+  <data name="LeaveDuty_CannotLeaveDuringCombat" xml:space="preserve">
+    <value>Нельзя выйти во время боя.</value>
+  </data>
+  <data name="LeaveDuty_Description" xml:space="preserve">
+    <value>Быстро покидает подземелье.</value>
+  </data>
+  <data name="LeaveDuty_Name" xml:space="preserve">
+    <value>Покинуть подземелье</value>
+  </data>
+  <data name="LeaveDuty_NotInADuty" xml:space="preserve">
+    <value>Вы не в подземелье.</value>
+  </data>
+  <data name="MSQCountdown_Description" xml:space="preserve">
+    <value>Выводит в чат, сколько сюжетных заданий (MSQ) вам осталось в текущем дополнении.</value>
+  </data>
+  <data name="MSQCountdown_ExpansionBeaten" xml:space="preserve">
+    <value>Поздравляем с прохождением {0}! Вперёд, в {1}!!!</value>
+  </data>
+  <data name="MSQCountdown_Name" xml:space="preserve">
+    <value>Счётчик MSQ</value>
+  </data>
+  <data name="MSQCountdown_NoQuestsLeft" xml:space="preserve">
+    <value>Поздравляем! Заданий MSQ больше не осталось... пока что!</value>
+  </data>
+  <data name="MSQCountdown_QuestsUntilCompletion" xml:space="preserve">
+    <value>Вы сейчас в {0}. Осталось заданий до завершения: {1}.</value>
+  </data>
+  <data name="MSQCountdown_QuestsUntilNextExpansion" xml:space="preserve">
+    <value>Вы сейчас в {0}. Осталось заданий до {2}: {1}</value>
+  </data>
+  <data name="MSQCountdown_UnexpectedQuestCount" xml:space="preserve">
+    <value>Что-то не так: осталось заданий: {0}? Не может быть. Свяжитесь с разработчиком.</value>
+  </data>
+  <data name="QuickPlateLink_ChangedGearset" xml:space="preserve">
+    <value>Комплект изменён: </value>
+  </data>
+  <data name="QuickPlateLink_Description" xml:space="preserve">
+    <value>Быстро привязывает несколько комплектов к Glamour Plate.</value>
+  </data>
+  <data name="QuickPlateLink_InvalidJobNames" xml:space="preserve">
+    <value>Неверные названия профессий</value>
+  </data>
+  <data name="QuickPlateLink_InvalidPlateNumber" xml:space="preserve">
+    <value>Неверный номер Glamour Plate
+Использование: /pgl -j &lt;профессии&gt; -n &lt;номер Plate&gt;
+/pgl -r &lt;роль&gt; -n &lt;номер Plate&gt;
+/pgl -g &lt;названия/номера комплектов&gt; -n &lt;номер Plate&gt;</value>
+  </data>
+  <data name="QuickPlateLink_InvalidRoleArgument" xml:space="preserve">
+    <value>В аргументе указана неверная роль.
+Роли: {0}</value>
+  </data>
+  <data name="QuickPlateLink_InvalidRoleNames" xml:space="preserve">
+    <value>Неверные названия ролей
+Допустимые роли: {0}</value>
+  </data>
+  <data name="QuickPlateLink_Name" xml:space="preserve">
+    <value>Привязка Glamour Plate</value>
+  </data>
+  <data name="QuickPlateLink_NoMatchingGearsets" xml:space="preserve">
+    <value>Не найдено комплектов по запросу {0}</value>
+  </data>
+  <data name="QuickPlateLink_ToUsePlate" xml:space="preserve">
+    <value>→ Glamour Plate </value>
+  </data>
+  <data name="QuickPlateLink_Usage" xml:space="preserve">
+    <value>Использование: /pgl -j &lt;профессии&gt; -n &lt;номер Plate&gt;
+/pgl -r &lt;роль&gt; -n &lt;номер Plate&gt;
+/pgl -g &lt;названия/номера комплектов&gt; -n &lt;номер Plate&gt;</value>
+  </data>
+  <data name="ResetEnmity_Description" xml:space="preserve">
+    <value>Сбрасывает бой с манекенами. Принимает аргументы t(arget) для цели или a(ll) для всех. По умолчанию для всех.</value>
+  </data>
+  <data name="ResetEnmity_Name" xml:space="preserve">
+    <value>Сброс агро</value>
+  </data>
+  <data name="TestCommand_Description" xml:space="preserve">
+    <value>Это тестовая команда.</value>
+  </data>
+  <data name="TestCommand_ExecutedWithArgument" xml:space="preserve">
+    <value>Тестовая команда выполнена с аргументом {0}.</value>
+  </data>
+  <data name="TestCommand_Name" xml:space="preserve">
+    <value>Тестовая команда</value>
+  </data>
+  <data name="UseItem_Description" xml:space="preserve">
+    <value>Использует предмет из вашего инвентаря.</value>
+  </data>
+  <data name="UseItem_ItemNotFound" xml:space="preserve">
+    <value>Предмет «{0}» не найден.</value>
+  </data>
+  <data name="UseItem_Name" xml:space="preserve">
+    <value>Использовать предмет</value>
+  </data>
+  <data name="UseItem_NoItemNameOrIDProvided" xml:space="preserve">
+    <value>Не указано название или ID предмета.</value>
+  </data>
+</root>

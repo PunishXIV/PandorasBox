@@ -33,6 +33,19 @@ public class FeatureProvider(Assembly assembly) : IDisposable {
         }
     }
 
+    /// <summary>Turns every running feature off and on again.</summary>
+    public void RestartFeatures() {
+        foreach (var feature in Features.Where(x => x.Enabled || x.FeatureType == FeatureType.Commands)) {
+            try {
+                feature.Disable();
+                feature.Enable();
+            }
+            catch (Exception ex) {
+                Svc.Log.Error(ex, $"Couldn't restart {feature.EnglishName}");
+            }
+        }
+    }
+
     public void UnloadFeatures() {
         foreach (var t in Features) {
             if (t.Enabled || t.FeatureType == FeatureType.Commands) {

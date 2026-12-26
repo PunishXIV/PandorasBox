@@ -2,16 +2,17 @@ using ECommons.DalamudServices;
 using FFXIVClientStructs.FFXIV.Client.UI.Misc;
 using PandorasBox.FeaturesSetup;
 using PandorasBox.Helpers;
+using Strings = PandorasBox.Resources.Features.Other.OtherStrings;
 
 namespace PandorasBox.Features.Other;
 
 public unsafe class AutoRecommended : Feature<AutoRecommended.Configs> {
-    public override string Name => "Auto-Equip Recommended Gear";
+    public override string Name => Strings.AutoRecommended_Name;
 
-    public override string Description => "Automatically equip recommended gear upon job changing.";
+    public override string Description => Strings.AutoRecommended_Description;
 
     public class Configs : FeatureConfig {
-        [FeatureConfigOption("Update Gearset")]
+        [FeatureConfigOption(nameof(Strings.AutoRecommended_UpdateGearset))]
         public bool UpdateGearset = false;
     }
 

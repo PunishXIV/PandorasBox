@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AutoOpenCoords_Description" xml:space="preserve">
+    <value>대화창에 올라온 좌표의 지도를 자동으로 엽니다.</value>
+  </data>
+  <data name="AutoOpenCoords_DisableWhileInCombat" xml:space="preserve">
+    <value>전투 중에는 사용 안 함</value>
+  </data>
+  <data name="AutoOpenCoords_Name" xml:space="preserve">
+    <value>지도 좌표 자동 열기</value>
+  </data>
+  <data name="AutoOpenCoords_SetFlagWithoutOpeningTheMap" xml:space="preserve">
+    <value>지도를 열지 않고 &lt;flag&gt; 설정</value>
+  </data>
+  <data name="AutoTPCoords_Description" xml:space="preserve">
+    <value>대화창에 올라온 지도 링크에서 가장 가까운 에테라이트로 자동 텔레포합니다. 'Teleporter' 플러그인이 필요합니다.</value>
+  </data>
+  <data name="AutoTPCoords_DisableInSameZone" xml:space="preserve">
+    <value>같은 지역에서는 사용 안 함</value>
+  </data>
+  <data name="AutoTPCoords_Name" xml:space="preserve">
+    <value>지도 좌표로 자동 텔레포</value>
+  </data>
+  <data name="ChannelFiltersWhitelist" xml:space="preserve">
+    <value>채널 필터(허용 목록)</value>
+  </data>
+  <data name="CoordsToMapLink_Description" xml:space="preserve">
+    <value>지도 링크의 서식을 유지하여 붙여넣은 뒤에도 클릭할 수 있게 합니다.</value>
+  </data>
+  <data name="CoordsToMapLink_Name" xml:space="preserve">
+    <value>클립보드에 지도 링크 유지</value>
+  </data>
+  <data name="IgnorePosFlags" xml:space="preserve">
+    <value>&lt;pos&gt; 깃발 무시</value>
+  </data>
+  <data name="IncludeSonarLinks" xml:space="preserve">
+    <value>Sonar 링크 포함</value>
+  </data>
+</root>

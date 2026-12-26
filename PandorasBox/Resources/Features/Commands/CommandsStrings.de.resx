@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CallbackCommand_Description" xml:space="preserve">
+    <value>Löst beliebige Callbacks für ein Addon deiner Wahl aus. Mit Vorsicht verwenden.</value>
+  </data>
+  <data name="CallbackCommand_Name" xml:space="preserve">
+    <value>Callback</value>
+  </data>
+  <data name="InteractCommand_Description" xml:space="preserve">
+    <value>Interagiert mit deinem aktuellen Ziel.</value>
+  </data>
+  <data name="InteractCommand_Name" xml:space="preserve">
+    <value>Mit Ziel interagieren</value>
+  </data>
+  <data name="ItemLinkCommand_Description" xml:space="preserve">
+    <value>Wie die anderen Befehle für Gegenstandslinks, aber mit Suche.</value>
+  </data>
+  <data name="ItemLinkCommand_Name" xml:space="preserve">
+    <value>Gegenstandslink</value>
+  </data>
+  <data name="LeaveDuty_CannotLeaveDuringCombat" xml:space="preserve">
+    <value>Verlassen ist während des Kampfes nicht möglich.</value>
+  </data>
+  <data name="LeaveDuty_Description" xml:space="preserve">
+    <value>Verlässt schnell den aktuellen Inhalt.</value>
+  </data>
+  <data name="LeaveDuty_Name" xml:space="preserve">
+    <value>Inhalt verlassen</value>
+  </data>
+  <data name="LeaveDuty_NotInADuty" xml:space="preserve">
+    <value>Du befindest dich in keinem Inhalt, den du verlassen könntest.</value>
+  </data>
+  <data name="MSQCountdown_Description" xml:space="preserve">
+    <value>Zeigt im Chat an, wie viele Hauptszenario-Aufträge dir in der aktuellen Erweiterung noch fehlen.</value>
+  </data>
+  <data name="MSQCountdown_ExpansionBeaten" xml:space="preserve">
+    <value>Glückwunsch zum Abschluss von {0}! Auf nach {1}!!!</value>
+  </data>
+  <data name="MSQCountdown_Name" xml:space="preserve">
+    <value>Hauptszenario-Countdown</value>
+  </data>
+  <data name="MSQCountdown_NoQuestsLeft" xml:space="preserve">
+    <value>Glückwunsch! Du hast alle Hauptszenario-Aufträge abgeschlossen ... vorerst!</value>
+  </data>
+  <data name="MSQCountdown_QuestsUntilCompletion" xml:space="preserve">
+    <value>Du befindest dich in {0}. Verbleibende Aufträge bis zum Abschluss: {1}.</value>
+  </data>
+  <data name="MSQCountdown_QuestsUntilNextExpansion" xml:space="preserve">
+    <value>Du befindest dich in {0}. Verbleibende Aufträge bis {2}: {1}</value>
+  </data>
+  <data name="MSQCountdown_UnexpectedQuestCount" xml:space="preserve">
+    <value>Da stimmt etwas nicht: Angeblich fehlen dir noch {0} Aufträge? Das kann nicht sein. Bitte wende dich an den Entwickler.</value>
+  </data>
+  <data name="QuickPlateLink_ChangedGearset" xml:space="preserve">
+    <value>Ausrüstungsset geändert: </value>
+  </data>
+  <data name="QuickPlateLink_Description" xml:space="preserve">
+    <value>Verknüpft schnell mehrere Ausrüstungssets mit einer Projektionsplatte.</value>
+  </data>
+  <data name="QuickPlateLink_InvalidJobNames" xml:space="preserve">
+    <value>Ungültige Jobnamen</value>
+  </data>
+  <data name="QuickPlateLink_InvalidPlateNumber" xml:space="preserve">
+    <value>Ungültige Nummer der Projektionsplatte
+Verwendung: /pgl -j &lt;Jobs&gt; -n &lt;Plattennummer&gt;
+/pgl -r &lt;Rolle&gt; -n &lt;Plattennummer&gt;
+/pgl -g &lt;Namen/Nummern der Ausrüstungssets&gt; -n &lt;Plattennummer&gt;</value>
+  </data>
+  <data name="QuickPlateLink_InvalidRoleArgument" xml:space="preserve">
+    <value>Ungültiger Rollenname als Argument angegeben.
+Rollen: {0}</value>
+  </data>
+  <data name="QuickPlateLink_InvalidRoleNames" xml:space="preserve">
+    <value>Ungültige Rollennamen
+Gültige Rollennamen: {0}</value>
+  </data>
+  <data name="QuickPlateLink_Name" xml:space="preserve">
+    <value>Projektionsplatten verknüpfen</value>
+  </data>
+  <data name="QuickPlateLink_NoMatchingGearsets" xml:space="preserve">
+    <value>Kein passendes Ausrüstungsset für {0} gefunden</value>
+  </data>
+  <data name="QuickPlateLink_ToUsePlate" xml:space="preserve">
+    <value>→ Projektionsplatte </value>
+  </data>
+  <data name="QuickPlateLink_Usage" xml:space="preserve">
+    <value>Verwendung: /pgl -j &lt;Jobs&gt; -n &lt;Plattennummer&gt;
+/pgl -r &lt;Rolle&gt; -n &lt;Plattennummer&gt;
+/pgl -g &lt;Namen/Nummern der Ausrüstungssets&gt; -n &lt;Plattennummer&gt;</value>
+  </data>
+  <data name="ResetEnmity_Description" xml:space="preserve">
+    <value>Beendet den Kampf mit Trainingspuppen. Mögliche Argumente: t(arget) für das Ziel oder a(ll) für alle. Standard ist alle.</value>
+  </data>
+  <data name="ResetEnmity_Name" xml:space="preserve">
+    <value>Feindseligkeit zurücksetzen</value>
+  </data>
+  <data name="TestCommand_Description" xml:space="preserve">
+    <value>Dies ist ein Testbefehl.</value>
+  </data>
+  <data name="TestCommand_ExecutedWithArgument" xml:space="preserve">
+    <value>Testbefehl mit Argument {0} ausgeführt.</value>
+  </data>
+  <data name="TestCommand_Name" xml:space="preserve">
+    <value>Testbefehl</value>
+  </data>
+  <data name="UseItem_Description" xml:space="preserve">
+    <value>Verwendet einen Gegenstand aus deinem Inventar.</value>
+  </data>
+  <data name="UseItem_ItemNotFound" xml:space="preserve">
+    <value>Gegenstand „{0}“ nicht gefunden.</value>
+  </data>
+  <data name="UseItem_Name" xml:space="preserve">
+    <value>Gegenstand verwenden</value>
+  </data>
+  <data name="UseItem_NoItemNameOrIDProvided" xml:space="preserve">
+    <value>Kein Gegenstandsname und keine ID angegeben.</value>
+  </data>
+</root>

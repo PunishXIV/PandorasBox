@@ -6,12 +6,13 @@ using System.Linq;
 using ECommons;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using PandorasBox.Helpers;
+using Strings = PandorasBox.Resources.Features.Targets.TargetsStrings;
 
 namespace PandorasBox.Features.Targets;
 
 internal class FATETargeting : Feature {
-    public override string Name { get; } = "FATE Targeting Mode";
-    public override string Description { get; } = "When in a FATE and able to participate (synced), automatically targets FATE associated enemies.";
+    public override string Name => Strings.FATETargeting_Name;
+    public override string Description => Strings.FATETargeting_Description;
     public override FeatureType FeatureType { get; } = FeatureType.Targeting;
 
     public override void Enable() {

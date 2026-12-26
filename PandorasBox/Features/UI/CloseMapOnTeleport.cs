@@ -3,20 +3,21 @@ using ECommons.DalamudServices;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using PandorasBox.FeaturesSetup;
+using Strings = PandorasBox.Resources.Features.UI.UIStrings;
 
 namespace PandorasBox.Features.UI;
 
 public unsafe class CloseMapOnTeleport : Feature<CloseMapOnTeleport.Configs> {
-    public override string Name => "Close Map When Teleporting";
+    public override string Name => Strings.CloseMapOnTeleport_Name;
 
-    public override string Description => "Closes the map window when you start casting Teleport.";
+    public override string Description => Strings.CloseMapOnTeleport_Description;
 
     public override FeatureType FeatureType => FeatureType.UI;
 
     public override bool UseAutoConfig => true;
 
     public class Configs : FeatureConfig {
-        [FeatureConfigOption("Set delay (seconds)", FloatMin = 0f, FloatMax = 4f, EditorSize = 300, EnforcedLimit = true)]
+        [FeatureConfigOption(nameof(Strings.CloseMapOnTeleport_SetDelaySeconds), FloatMin = 0f, FloatMax = 4f, EditorSize = 300, EnforcedLimit = true)]
         public float Delay = 0f;
     }
 

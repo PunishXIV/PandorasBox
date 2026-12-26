@@ -7,14 +7,15 @@ using System.Linq;
 using Lumina.Excel.Sheets;
 using Dalamud.Game.Text.SeStringHandling.Payloads;
 using ECommons;
+using Strings = PandorasBox.Resources.Features.Commands.CommandsStrings;
 
 namespace PandorasBox.Features.Commands;
 
 public unsafe class ItemLinkCommand : CommandFeature {
-    public override string Name => "Item Link";
+    public override string Name => Strings.ItemLinkCommand_Name;
     public override string Command { get; set; } = "/plink";
     public override List<string> Parameters => ["[<item name>], [<id>]"];
-    public override string Description => "It's like the other item link commands, but allows searching.";
+    public override string Description => Strings.ItemLinkCommand_Description;
 
     public override FeatureType FeatureType => FeatureType.Commands;
 

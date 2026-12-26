@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ActionTargeting_Description" xml:space="preserve">
+    <value>Seleziona automaticamente il bersaglio più vicino nella tua linea di vista e passa da uno all'altro.</value>
+  </data>
+  <data name="ActionTargeting_DontUnsetTarget" xml:space="preserve">
+    <value>Non deselezionare il bersaglio</value>
+  </data>
+  <data name="ActionTargeting_Name" xml:space="preserve">
+    <value>Selezione bersaglio in stile action</value>
+  </data>
+  <data name="ActionTargeting_UnsetTargetOutOfConeAlways" xml:space="preserve">
+    <value>Deseleziona il bersaglio se è fuori dal cono (sempre, usare con cautela)</value>
+  </data>
+  <data name="ActionTargeting_UnsetTargetOutOfConeInCombat" xml:space="preserve">
+    <value>Deseleziona il bersaglio se è fuori dal cono (solo in combattimento)</value>
+  </data>
+  <data name="AutoInteractDungeons_CooldownAfterInteractingSeconds" xml:space="preserve">
+    <value>Attesa dopo l'interazione (secondi)</value>
+  </data>
+  <data name="AutoInteractDungeons_Description" xml:space="preserve">
+    <value>Prova automaticamente a raccogliere chiavi, azionare leve e usare altri aggeggi vari. Prova anche ad aprire porte e simili. (MOLTO SPERIMENTALE)</value>
+  </data>
+  <data name="AutoInteractDungeons_ExcludeCombat" xml:space="preserve">
+    <value>Escludi il combattimento</value>
+  </data>
+  <data name="AutoInteractDungeons_ExcludeExits" xml:space="preserve">
+    <value>Escludi le uscite</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractBothMethods" xml:space="preserve">
+    <value>Prova entrambi i metodi di interazione (problemi con molti oggetti, usare con cautela)</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractMethod1" xml:space="preserve">
+    <value>Prova il metodo di interazione 1 (funziona con quasi tutto)</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractMethod2" xml:space="preserve">
+    <value>Prova il metodo di interazione 2 (funziona dove il metodo 1 non riesce)</value>
+  </data>
+  <data name="AutoInteractDungeons_MaxHeightDifferenceYalms" xml:space="preserve">
+    <value>Differenza di altezza massima (yalm)</value>
+  </data>
+  <data name="AutoInteractDungeons_Name" xml:space="preserve">
+    <value>Interagisci automaticamente con gli oggetti nelle istanze</value>
+  </data>
+  <data name="AutoInteractDungeons_OnlyAttemptWhilstNotMoving" xml:space="preserve">
+    <value>Prova solo quando sei fermo</value>
+  </data>
+  <data name="AutoInteractGathering_CooldownAfterGatheringSeconds" xml:space="preserve">
+    <value>Attesa dopo la raccolta (secondi)</value>
+  </data>
+  <data name="AutoInteractGathering_Description" xml:space="preserve">
+    <value>Interagisce con i nodi di raccolta quando sei abbastanza vicino e con il job giusto.</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeBotanistNodes" xml:space="preserve">
+    <value>Escludi i nodi di Botanist</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeIslandNodes" xml:space="preserve">
+    <value>Escludi i nodi dell'isola</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeMinerNodes" xml:space="preserve">
+    <value>Escludi i nodi di Miner</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeNodesWithoutFullDurability" xml:space="preserve">
+    <value>Escludi i nodi senza integrità massima</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeSpearfishingNodes" xml:space="preserve">
+    <value>Escludi i nodi di pesca con la fiocina</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedEphemeralNodes" xml:space="preserve">
+    <value>Escludi i nodi a tempo Ephemeral</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedLegendaryNodes" xml:space="preserve">
+    <value>Escludi i nodi a tempo Legendary</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedUnspoiledNodes" xml:space="preserve">
+    <value>Escludi i nodi a tempo Unspoiled</value>
+  </data>
+  <data name="AutoInteractGathering_Name" xml:space="preserve">
+    <value>Interagisci automaticamente con i nodi di raccolta</value>
+  </data>
+  <data name="AutoInteractGathering_RequiredGPToInteract" xml:space="preserve">
+    <value>GP richiesti per interagire (&gt;=)</value>
+  </data>
+  <data name="AutoInteractGathering_ZoneWhitelist" xml:space="preserve">
+    <value>Whitelist delle zone</value>
+  </data>
+  <data name="AutoOpenChests_Description" xml:space="preserve">
+    <value>Avvicinati a un forziere per aprirlo automaticamente. (Non funziona con i forzieri dei Deep Dungeon)</value>
+  </data>
+  <data name="AutoOpenChests_ImmediatelyCloseLootWindowAfterOpening" xml:space="preserve">
+    <value>Chiudi subito la finestra del loot dopo l'apertura</value>
+  </data>
+  <data name="AutoOpenChests_Name" xml:space="preserve">
+    <value>Apri forzieri automaticamente</value>
+  </data>
+  <data name="AutoOpenChests_OpenChestsInHighEndDuties" xml:space="preserve">
+    <value>Apri i forzieri nelle istanze High-end</value>
+  </data>
+  <data name="FATETargeting_Description" xml:space="preserve">
+    <value>Quando sei in un FATE e puoi partecipare (sincronizzato), seleziona automaticamente come bersaglio i nemici del FATE.</value>
+  </data>
+  <data name="FATETargeting_Name" xml:space="preserve">
+    <value>Bersagli nei FATE</value>
+  </data>
+  <data name="MaxDistanceYalms" xml:space="preserve">
+    <value>Distanza massima (yalm)</value>
+  </data>
+  <data name="SetDelaySeconds" xml:space="preserve">
+    <value>Ritardo (secondi)</value>
+  </data>
+</root>

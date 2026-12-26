@@ -12,13 +12,14 @@ using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
+using Strings = PandorasBox.Resources.Features.Chat.ChatStrings;
 
 namespace PandorasBox.Features;
 
 public unsafe partial class CoordsToMapLink : Feature {
-    public override string Name => "Preserve Map Links in Clipboard";
+    public override string Name => Strings.CoordsToMapLink_Name;
 
-    public override string Description => "Preserves the formatting for map links so they can be interacted with after pasting.";
+    public override string Description => Strings.CoordsToMapLink_Description;
 
     public override FeatureType FeatureType => FeatureType.ChatFeature;
 

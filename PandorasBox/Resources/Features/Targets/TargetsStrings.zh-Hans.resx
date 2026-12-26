@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ActionTargeting_Description" xml:space="preserve">
+    <value>自动选中视线范围内最近的目标，并随之切换。</value>
+  </data>
+  <data name="ActionTargeting_DontUnsetTarget" xml:space="preserve">
+    <value>不取消选中目标</value>
+  </data>
+  <data name="ActionTargeting_Name" xml:space="preserve">
+    <value>动作战斗式选中</value>
+  </data>
+  <data name="ActionTargeting_UnsetTargetOutOfConeAlways" xml:space="preserve">
+    <value>目标不在锥形范围内时取消选中（始终，请谨慎使用）</value>
+  </data>
+  <data name="ActionTargeting_UnsetTargetOutOfConeInCombat" xml:space="preserve">
+    <value>目标不在锥形范围内时取消选中（仅战斗中）</value>
+  </data>
+  <data name="AutoInteractDungeons_CooldownAfterInteractingSeconds" xml:space="preserve">
+    <value>交互后的冷却时间（秒）</value>
+  </data>
+  <data name="AutoInteractDungeons_Description" xml:space="preserve">
+    <value>自动尝试拾取钥匙、拉动拉杆，以及操作各种机关。也会尝试开门等。（高度实验性）</value>
+  </data>
+  <data name="AutoInteractDungeons_ExcludeCombat" xml:space="preserve">
+    <value>排除战斗中</value>
+  </data>
+  <data name="AutoInteractDungeons_ExcludeExits" xml:space="preserve">
+    <value>排除出口</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractBothMethods" xml:space="preserve">
+    <value>同时尝试两种交互方式（对许多物体有问题，请谨慎使用）</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractMethod1" xml:space="preserve">
+    <value>尝试交互方式 1（适用于大多数物体）</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractMethod2" xml:space="preserve">
+    <value>尝试交互方式 2（适用于方式 1 无效的物体）</value>
+  </data>
+  <data name="AutoInteractDungeons_MaxHeightDifferenceYalms" xml:space="preserve">
+    <value>最大高度差（米）</value>
+  </data>
+  <data name="AutoInteractDungeons_Name" xml:space="preserve">
+    <value>副本中自动与物体交互</value>
+  </data>
+  <data name="AutoInteractDungeons_OnlyAttemptWhilstNotMoving" xml:space="preserve">
+    <value>仅在未移动时尝试</value>
+  </data>
+  <data name="AutoInteractGathering_CooldownAfterGatheringSeconds" xml:space="preserve">
+    <value>采集后的冷却时间（秒）</value>
+  </data>
+  <data name="AutoInteractGathering_Description" xml:space="preserve">
+    <value>职业正确且距离足够近时，自动与采集点交互。</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeBotanistNodes" xml:space="preserve">
+    <value>排除园艺工采集点</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeIslandNodes" xml:space="preserve">
+    <value>排除无人岛采集点</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeMinerNodes" xml:space="preserve">
+    <value>排除采矿工采集点</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeNodesWithoutFullDurability" xml:space="preserve">
+    <value>排除耐久未满的采集点</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeSpearfishingNodes" xml:space="preserve">
+    <value>排除刺鱼采集点</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedEphemeralNodes" xml:space="preserve">
+    <value>排除限时的梦幻采集点</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedLegendaryNodes" xml:space="preserve">
+    <value>排除限时的传说采集点</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedUnspoiledNodes" xml:space="preserve">
+    <value>排除限时的未知采集点</value>
+  </data>
+  <data name="AutoInteractGathering_Name" xml:space="preserve">
+    <value>自动与采集点交互</value>
+  </data>
+  <data name="AutoInteractGathering_RequiredGPToInteract" xml:space="preserve">
+    <value>交互所需采集力（&gt;=）</value>
+  </data>
+  <data name="AutoInteractGathering_ZoneWhitelist" xml:space="preserve">
+    <value>区域白名单</value>
+  </data>
+  <data name="AutoOpenChests_Description" xml:space="preserve">
+    <value>走近宝箱即可自动打开。（对深层迷宫的宝箱无效）</value>
+  </data>
+  <data name="AutoOpenChests_ImmediatelyCloseLootWindowAfterOpening" xml:space="preserve">
+    <value>打开后立即关闭战利品窗口</value>
+  </data>
+  <data name="AutoOpenChests_Name" xml:space="preserve">
+    <value>自动打开宝箱</value>
+  </data>
+  <data name="AutoOpenChests_OpenChestsInHighEndDuties" xml:space="preserve">
+    <value>在高难度副本中打开宝箱</value>
+  </data>
+  <data name="FATETargeting_Description" xml:space="preserve">
+    <value>在危命任务中且可参加（已同步）时，自动选中该危命任务的敌人。</value>
+  </data>
+  <data name="FATETargeting_Name" xml:space="preserve">
+    <value>危命任务选中模式</value>
+  </data>
+  <data name="MaxDistanceYalms" xml:space="preserve">
+    <value>最大距离（米）</value>
+  </data>
+  <data name="SetDelaySeconds" xml:space="preserve">
+    <value>设置延迟（秒）</value>
+  </data>
+</root>

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ATMSolver_Description" xml:space="preserve">
+    <value>Drückt oder hämmert die Taste automatisch für dich, wenn ein kritisches Manöver angezeigt wird.</value>
+  </data>
+  <data name="ATMSolver_Name" xml:space="preserve">
+    <value>Kritische Manöver automatisch ausführen</value>
+  </data>
+  <data name="AfkDummyReset_Description" xml:space="preserve">
+    <value>Setzt die Feindseligkeit von Trainingspuppen automatisch zurück, wenn du eine bestimmte Zeit lang kein Kommando ausführst.</value>
+  </data>
+  <data name="AfkDummyReset_InactivityTimerSeconds" xml:space="preserve">
+    <value>Inaktivitätszeit (Sekunden)</value>
+  </data>
+  <data name="AfkDummyReset_Name" xml:space="preserve">
+    <value>Trainingspuppen bei Inaktivität zurücksetzen</value>
+  </data>
+  <data name="AutoRecommended_Description" xml:space="preserve">
+    <value>Legt beim Jobwechsel automatisch die empfohlene Ausrüstung an.</value>
+  </data>
+  <data name="AutoRecommended_Name" xml:space="preserve">
+    <value>Empfohlene Ausrüstung automatisch anlegen</value>
+  </data>
+  <data name="AutoRecommended_UpdateGearset" xml:space="preserve">
+    <value>Ausrüstungsset aktualisieren</value>
+  </data>
+  <data name="AutoSwitchGatherer_Description" xml:space="preserve">
+    <value>Wechselt zum passenden Sammlerjob, wenn du dich einer Sammelstelle näherst und sowohl Geodäsie als auch Prospektion aktiv sind. Für den Zieljob muss ein Ausrüstungsset vorhanden sein.</value>
+  </data>
+  <data name="AutoSwitchGatherer_Name" xml:space="preserve">
+    <value>Sammler automatisch wechseln</value>
+  </data>
+  <data name="AutoSwitchGatherer_SetDelaySeconds" xml:space="preserve">
+    <value>Verzögerung (Sekunden)</value>
+  </data>
+  <data name="AutoSyncFate_Description" xml:space="preserve">
+    <value>Passt deine Stufe beim Betreten eines FATEs an, wenn sie zu hoch ist.</value>
+  </data>
+  <data name="AutoSyncFate_DontTriggerWhenInCombat" xml:space="preserve">
+    <value>Im Kampf nicht auslösen</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeARealmRebornZones" xml:space="preserve">
+    <value>Gebiete aus „A Realm Reborn“ ausschließen</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeEndwalkerZones" xml:space="preserve">
+    <value>Gebiete aus „Endwalker“ ausschließen</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeHeavenswardZones" xml:space="preserve">
+    <value>Gebiete aus „Heavensward“ ausschließen</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeShadowbringersZones" xml:space="preserve">
+    <value>Gebiete aus „Shadowbringers“ ausschließen</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeStormbloodZones" xml:space="preserve">
+    <value>Gebiete aus „Stormblood“ ausschließen</value>
+  </data>
+  <data name="AutoSyncFate_Name" xml:space="preserve">
+    <value>Stufe in FATEs automatisch anpassen</value>
+  </data>
+  <data name="PandoraGathering_Description" xml:space="preserve">
+    <value>Ersetzt das Kontrollkästchen für vereinfachtes Aufnehmen durch eine verbesserte Version. Funktioniert an allen Sammelstellen und lässt sich jederzeit durch Abwählen des Kästchens unterbrechen. Merkt sich deine Einstellungen auch über Sitzungen hinweg.</value>
+  </data>
+  <data name="PandoraGathering_DisabledReason" xml:space="preserve">
+    <value>Zu Gather &amp; Chill umgezogen.</value>
+  </data>
+  <data name="PandoraGathering_Name" xml:space="preserve">
+    <value>Pandoras vereinfachtes Aufnehmen</value>
+  </data>
+  <data name="QueueGearsetChange_Description" xml:space="preserve">
+    <value>Kann ein Ausrüstungsset noch nicht angelegt werden (im Kampf, beim Wirken oder während der kurzen Jobwechselsperre nach dem Kampf), wird es vorgemerkt und angelegt, sobald es möglich ist. Ein Gebietswechsel verwirft die Vormerkung.</value>
+  </data>
+  <data name="QueueGearsetChange_GearsetQueued" xml:space="preserve">
+    <value>Ausrüstungsset {0} ({1}) vorgemerkt. Es wird angelegt, sobald Setwechsel wieder möglich sind.</value>
+  </data>
+  <data name="QueueGearsetChange_Name" xml:space="preserve">
+    <value>Blockierte Setwechsel vormerken</value>
+  </data>
+  <data name="QueueGearsetChange_OnlyQueueOutOfCombat" xml:space="preserve">
+    <value>Nur außerhalb des Kampfes vormerken</value>
+  </data>
+  <data name="SkipMount_Description" xml:space="preserve">
+    <value>Überspringt in Makros die Zeile mit /mount, wenn du bereits auf einem Reittier sitzt. Funktioniert auch mit Reittier-Roulettes in Makros.</value>
+  </data>
+  <data name="SkipMount_Name" xml:space="preserve">
+    <value>„/mount“ in Makros überspringen, wenn beritten</value>
+  </data>
+  <data name="TurboController_CrossHotbarHelp" xml:space="preserve">
+    <value>Gilt nur, solange ein Set des Kreuz-Kommandomenüs ausgewählt ist. L2 / LT und R2 / RT sind dabei nie betroffen.</value>
+  </data>
+  <data name="TurboController_Description" xml:space="preserve">
+    <value>Halte eine Controller-Taste gedrückt, um sie in schneller Folge auszulösen.</value>
+  </data>
+  <data name="TurboController_ExcludedButtons" xml:space="preserve">
+    <value>Ausgeschlossene Tasten</value>
+  </data>
+  <data name="TurboController_InCombatOnly" xml:space="preserve">
+    <value>Nur im Kampf</value>
+  </data>
+  <data name="TurboController_IntervalMs" xml:space="preserve">
+    <value>Intervall (ms)</value>
+  </data>
+  <data name="TurboController_Name" xml:space="preserve">
+    <value>Controller-Dauerfeuer</value>
+  </data>
+  <data name="TurboController_OnlyWhileCrossHotbarIsActive" xml:space="preserve">
+    <value>Nur bei aktivem Kreuz-Kommandomenü</value>
+  </data>
+</root>

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ATMSolver_Description" xml:space="preserve">
+    <value>Pulsa el botón por ti, repetidamente si hace falta, cuando aparece un Active Time Maneuver en pantalla.</value>
+  </data>
+  <data name="ATMSolver_Name" xml:space="preserve">
+    <value>Active Time Maneuver automático</value>
+  </data>
+  <data name="AfkDummyReset_Description" xml:space="preserve">
+    <value>Restablece automáticamente la enmity de los muñecos de entrenamiento si no realizas ninguna acción durante el tiempo indicado.</value>
+  </data>
+  <data name="AfkDummyReset_InactivityTimerSeconds" xml:space="preserve">
+    <value>Tiempo de inactividad (segundos)</value>
+  </data>
+  <data name="AfkDummyReset_Name" xml:space="preserve">
+    <value>Restablecer muñecos por inactividad</value>
+  </data>
+  <data name="AutoRecommended_Description" xml:space="preserve">
+    <value>Equipa automáticamente el Recommended Gear al cambiar de job.</value>
+  </data>
+  <data name="AutoRecommended_Name" xml:space="preserve">
+    <value>Equipar Recommended Gear automáticamente</value>
+  </data>
+  <data name="AutoRecommended_UpdateGearset" xml:space="preserve">
+    <value>Actualizar gearset</value>
+  </data>
+  <data name="AutoSwitchGatherer_Description" xml:space="preserve">
+    <value>Cambia al job de recolección adecuado cuando te acercas a un punto de recolección y tienes activos tanto Triangulate como Prospect. Necesitas un gearset del job al que se va a cambiar.</value>
+  </data>
+  <data name="AutoSwitchGatherer_Name" xml:space="preserve">
+    <value>Cambiar de gatherer automáticamente</value>
+  </data>
+  <data name="AutoSwitchGatherer_SetDelaySeconds" xml:space="preserve">
+    <value>Retraso (segundos)</value>
+  </data>
+  <data name="AutoSyncFate_Description" xml:space="preserve">
+    <value>Activa Level Sync al entrar en un FATE si tu nivel es demasiado alto.</value>
+  </data>
+  <data name="AutoSyncFate_DontTriggerWhenInCombat" xml:space="preserve">
+    <value>No activar en combate</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeARealmRebornZones" xml:space="preserve">
+    <value>Excluir zonas de "A Realm Reborn"</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeEndwalkerZones" xml:space="preserve">
+    <value>Excluir zonas de "Endwalker"</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeHeavenswardZones" xml:space="preserve">
+    <value>Excluir zonas de "Heavensward"</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeShadowbringersZones" xml:space="preserve">
+    <value>Excluir zonas de "Shadowbringers"</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeStormbloodZones" xml:space="preserve">
+    <value>Excluir zonas de "Stormblood"</value>
+  </data>
+  <data name="AutoSyncFate_Name" xml:space="preserve">
+    <value>Sincronización automática en FATEs</value>
+  </data>
+  <data name="PandoraGathering_Description" xml:space="preserve">
+    <value>Sustituye la casilla Quick Gathering por una nueva que permite una recolección rápida mejor. Funciona en todos los nodos y puedes interrumpirla en cualquier momento desactivando la casilla. También recuerda tus ajustes entre sesiones.</value>
+  </data>
+  <data name="PandoraGathering_DisabledReason" xml:space="preserve">
+    <value>Trasladada a Gather &amp; Chill.</value>
+  </data>
+  <data name="PandoraGathering_Name" xml:space="preserve">
+    <value>Recolección rápida de Pandora</value>
+  </data>
+  <data name="QueueGearsetChange_Description" xml:space="preserve">
+    <value>Si todavía no se puede equipar un gearset (en combate, durante un casteo o en el breve bloqueo de cambio de job tras el combate), se recuerda y se equipa en cuanto sea posible. Cambiar de zona vacía la cola.</value>
+  </data>
+  <data name="QueueGearsetChange_GearsetQueued" xml:space="preserve">
+    <value>Gearset {0} ({1}) en cola. Se equipará cuando se pueda cambiar de gearset.</value>
+  </data>
+  <data name="QueueGearsetChange_Name" xml:space="preserve">
+    <value>Poner en cola los cambios de gearset bloqueados</value>
+  </data>
+  <data name="QueueGearsetChange_OnlyQueueOutOfCombat" xml:space="preserve">
+    <value>Poner en cola solo fuera de combate</value>
+  </data>
+  <data name="SkipMount_Description" xml:space="preserve">
+    <value>Si usas una macro que contiene /mount, esa línea se omite cuando ya vas en montura. También funciona con macros de Mount Roulette</value>
+  </data>
+  <data name="SkipMount_Name" xml:space="preserve">
+    <value>Omitir '/mount' en macros si ya vas en montura</value>
+  </data>
+  <data name="TurboController_CrossHotbarHelp" xml:space="preserve">
+    <value>Solo se aplica mientras hay un conjunto de la cross hotbar seleccionado. Con esta opción activada, L2 / LT y R2 / RT nunca se ven afectados.</value>
+  </data>
+  <data name="TurboController_Description" xml:space="preserve">
+    <value>Permite pulsaciones rápidas en el mando al mantener pulsado un botón.</value>
+  </data>
+  <data name="TurboController_ExcludedButtons" xml:space="preserve">
+    <value>Botones excluidos</value>
+  </data>
+  <data name="TurboController_InCombatOnly" xml:space="preserve">
+    <value>Solo en combate</value>
+  </data>
+  <data name="TurboController_IntervalMs" xml:space="preserve">
+    <value>Intervalo (ms)</value>
+  </data>
+  <data name="TurboController_Name" xml:space="preserve">
+    <value>Turbo para mando</value>
+  </data>
+  <data name="TurboController_OnlyWhileCrossHotbarIsActive" xml:space="preserve">
+    <value>Solo con la cross hotbar activa</value>
+  </data>
+</root>

@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="BaseFeature_CurrentlyDisabled" xml:space="preserve">
+    <value>현재 꺼져 있음</value>
+  </data>
+  <data name="CommandPalette_Command" xml:space="preserve">
+    <value>명령어 · {0}</value>
+  </data>
+  <data name="CommandPalette_Feature" xml:space="preserve">
+    <value>기능 · {0}</value>
+  </data>
+  <data name="CommandPalette_JumpToATabFeatureOrCommand" xml:space="preserve">
+    <value>탭, 기능, 명령어로 이동...</value>
+  </data>
+  <data name="CommandPalette_NothingFound" xml:space="preserve">
+    <value>검색 결과가 없습니다.</value>
+  </data>
+  <data name="CommandPalette_Tab" xml:space="preserve">
+    <value>탭</value>
+  </data>
+  <data name="DisplayNames_About" xml:space="preserve">
+    <value>정보</value>
+  </data>
+  <data name="DisplayNames_Actions" xml:space="preserve">
+    <value>기술</value>
+  </data>
+  <data name="DisplayNames_Chat" xml:space="preserve">
+    <value>대화</value>
+  </data>
+  <data name="DisplayNames_Comfortable" xml:space="preserve">
+    <value>여유롭게</value>
+  </data>
+  <data name="DisplayNames_Commands" xml:space="preserve">
+    <value>명령어</value>
+  </data>
+  <data name="DisplayNames_Compact" xml:space="preserve">
+    <value>좁게</value>
+  </data>
+  <data name="DisplayNames_Debug" xml:space="preserve">
+    <value>디버그</value>
+  </data>
+  <data name="DisplayNames_Dense" xml:space="preserve">
+    <value>촘촘하게</value>
+  </data>
+  <data name="DisplayNames_Other" xml:space="preserve">
+    <value>기타</value>
+  </data>
+  <data name="DisplayNames_Settings" xml:space="preserve">
+    <value>설정</value>
+  </data>
+  <data name="DisplayNames_Targeting" xml:space="preserve">
+    <value>대상 지정</value>
+  </data>
+  <data name="DisplayNames_Targets" xml:space="preserve">
+    <value>대상</value>
+  </data>
+  <data name="DisplayNames_UI" xml:space="preserve">
+    <value>UI</value>
+  </data>
+  <data name="FeatureConfigEditor_ZoneWhitelist" xml:space="preserve">
+    <value>지역 허용 목록({0}개 지역 선택됨)</value>
+  </data>
+  <data name="ItemSearch_Barding" xml:space="preserve">
+    <value>초코보 갑주</value>
+  </data>
+  <data name="ItemSearch_Facewear" xml:space="preserve">
+    <value>얼굴 소품</value>
+  </data>
+  <data name="ItemSearch_FashionAccessory" xml:space="preserve">
+    <value>패션 소품</value>
+  </data>
+  <data name="ItemSearch_FramersKit" xml:space="preserve">
+    <value>초상화 교재</value>
+  </data>
+  <data name="ItemSearch_Minion" xml:space="preserve">
+    <value>꼬마 친구</value>
+  </data>
+  <data name="ItemSearch_Mount" xml:space="preserve">
+    <value>탈것</value>
+  </data>
+  <data name="ItemSearch_OrchestrionRoll" xml:space="preserve">
+    <value>오케스트리온 악보</value>
+  </data>
+  <data name="ItemSearch_TripleTriadCard" xml:space="preserve">
+    <value>트리플 트라이어드 카드</value>
+  </data>
+  <data name="MainWindow_AccentColour" xml:space="preserve">
+    <value>강조 색상</value>
+  </data>
+  <data name="MainWindow_Accessibility" xml:space="preserve">
+    <value>접근성</value>
+  </data>
+  <data name="MainWindow_Aliases" xml:space="preserve">
+    <value>별칭: {0}</value>
+  </data>
+  <data name="MainWindow_AllFeaturesPaused" xml:space="preserve">
+    <value>모든 기능이 일시 정지되었습니다(설정).</value>
+  </data>
+  <data name="MainWindow_AlsoSearchCategoriesAndJobs" xml:space="preserve">
+    <value>분류 및 직업도 검색</value>
+  </data>
+  <data name="MainWindow_AnimationsOff" xml:space="preserve">
+    <value>Dalamud의 "Reduce motions" 설정이 켜져 있어 애니메이션이 꺼져 있습니다.</value>
+  </data>
+  <data name="MainWindow_AnimationsOn" xml:space="preserve">
+    <value>애니메이션을 끄려면 Dalamud 설정에서 "Reduce motions"를 켜십시오.</value>
+  </data>
+  <data name="MainWindow_Appearance" xml:space="preserve">
+    <value>모양</value>
+  </data>
+  <data name="MainWindow_Cancel" xml:space="preserve">
+    <value>취소</value>
+  </data>
+  <data name="MainWindow_ClickToChangeTheKeybind" xml:space="preserve">
+    <value>클릭하여 단축키를 변경합니다.</value>
+  </data>
+  <data name="MainWindow_ClickToCopy" xml:space="preserve">
+    <value>클릭하여 복사</value>
+  </data>
+  <data name="MainWindow_ClickToPickAnyColour" xml:space="preserve">
+    <value>클릭하여 원하는 색상 선택</value>
+  </data>
+  <data name="MainWindow_Custom" xml:space="preserve">
+    <value>사용자 지정</value>
+  </data>
+  <data name="MainWindow_Disabled" xml:space="preserve">
+    <value>꺼짐</value>
+  </data>
+  <data name="MainWindow_Enabled" xml:space="preserve">
+    <value>켜짐</value>
+  </data>
+  <data name="MainWindow_EnabledOnly" xml:space="preserve">
+    <value>켜진 기능만</value>
+  </data>
+  <data name="MainWindow_EndPauseHelp" xml:space="preserve">
+    <value>일시 정지를 끝내고 지금 기능을 다시 켭니다.</value>
+  </data>
+  <data name="MainWindow_FeaturePausedBy" xml:space="preserve">
+    <value>{0}: 일시 정지됨(요청: {1}, {2:0}초 남음)</value>
+  </data>
+  <data name="MainWindow_FeatureTurnedOffBy" xml:space="preserve">
+    <value>{0}: 꺼짐(변경: {1})</value>
+  </data>
+  <data name="MainWindow_FeatureTurnedOnBy" xml:space="preserve">
+    <value>{0}: 켜짐(변경: {1})</value>
+  </data>
+  <data name="MainWindow_Features" xml:space="preserve">
+    <value>기능</value>
+  </data>
+  <data name="MainWindow_HighContrast" xml:space="preserve">
+    <value>고대비</value>
+  </data>
+  <data name="MainWindow_HighContrastHelp" xml:space="preserve">
+    <value>Pandora's Box 창의 회색 글자를 더 밝게, 테두리를 더 뚜렷하게 표시합니다.</value>
+  </data>
+  <data name="MainWindow_Intensity" xml:space="preserve">
+    <value>강도</value>
+  </data>
+  <data name="MainWindow_KeybindRecordingHelp" xml:space="preserve">
+    <value>문자, 숫자 또는 F 키를 누르십시오. Ctrl, Alt, Shift와 조합할 수 있습니다. Escape를 누르면 취소됩니다.</value>
+  </data>
+  <data name="MainWindow_KeybindToJumpToTheSearchBox" xml:space="preserve">
+    <value>검색창으로 이동하는 단축키</value>
+  </data>
+  <data name="MainWindow_Language" xml:space="preserve">
+    <value>언어</value>
+  </data>
+  <data name="MainWindow_LanguageHelp" xml:space="preserve">
+    <value>게임 자체 글꼴은 모든 언어를 지원하지 않으므로, 게임 언어와 다르면 게임 창과 대화창에서 일부 글자가 표시되지 않을 수 있습니다.</value>
+  </data>
+  <data name="MainWindow_LargerControls" xml:space="preserve">
+    <value>큰 조작 요소</value>
+  </data>
+  <data name="MainWindow_LargerControlsHelp" xml:space="preserve">
+    <value>토글과 색상 견본을 키워 더 쉽게 클릭할 수 있게 합니다.</value>
+  </data>
+  <data name="MainWindow_LightTheme" xml:space="preserve">
+    <value>밝은 테마</value>
+  </data>
+  <data name="MainWindow_New" xml:space="preserve">
+    <value>신규</value>
+  </data>
+  <data name="MainWindow_NewAndUpdated" xml:space="preserve">
+    <value>신규 및 업데이트</value>
+  </data>
+  <data name="MainWindow_NewBadgeHelp" xml:space="preserve">
+    <value>지난 업데이트 이후 추가되었습니다. 클릭하면 표시를 없앱니다.</value>
+  </data>
+  <data name="MainWindow_NoCommandsMatchYourSearch" xml:space="preserve">
+    <value>검색과 일치하는 명령어가 없습니다.</value>
+  </data>
+  <data name="MainWindow_NoFeaturesMatchYourFilters" xml:space="preserve">
+    <value>필터와 일치하는 기능이 없습니다.</value>
+  </data>
+  <data name="MainWindow_NoReasonGiven" xml:space="preserve">
+    <value>이유가 제공되지 않았습니다.</value>
+  </data>
+  <data name="MainWindow_NothingHereYet" xml:space="preserve">
+    <value>아직 아무것도 없습니다.</value>
+  </data>
+  <data name="MainWindow_OptionsThatApplyToEveryFeature" xml:space="preserve">
+    <value>모든 기능에 적용되는 설정입니다.</value>
+  </data>
+  <data name="MainWindow_Parameters" xml:space="preserve">
+    <value>매개변수</value>
+  </data>
+  <data name="MainWindow_PauseAllFeatures" xml:space="preserve">
+    <value>모든 기능 일시 정지</value>
+  </data>
+  <data name="MainWindow_PauseAllHelp" xml:space="preserve">
+    <value>어떤 기능을 켜 두었는지는 그대로 두고 모든 기능을 멈춥니다. 이 설정을 끄면 모두 다시 시작됩니다. 끌 때까지는 재시작 후에도 정지 상태가 유지됩니다.</value>
+  </data>
+  <data name="MainWindow_Presets" xml:space="preserve">
+    <value>프리셋</value>
+  </data>
+  <data name="MainWindow_PressAKey" xml:space="preserve">
+    <value>키를 누르십시오...</value>
+  </data>
+  <data name="MainWindow_ResumeAllHelp" xml:space="preserve">
+    <value>켜 둔 모든 기능을 다시 시작합니다.</value>
+  </data>
+  <data name="MainWindow_SameAsDalamud" xml:space="preserve">
+    <value>Dalamud와 동일</value>
+  </data>
+  <data name="MainWindow_SearchBoxes" xml:space="preserve">
+    <value>검색창</value>
+  </data>
+  <data name="MainWindow_SearchBoxesHelp" xml:space="preserve">
+    <value>소지품이나 상점 등 기능이 추가하는 모든 검색창에 적용됩니다. 분류 및 직업 검색을 켜면 "반지" 같은 부위나 "PLD" 같은 직업도 검색됩니다.</value>
+  </data>
+  <data name="MainWindow_SearchFeaturesCtrlPlusF" xml:space="preserve">
+    <value>기능 검색... (Ctrl+F)</value>
+  </data>
+  <data name="MainWindow_SearchKeybindHelp" xml:space="preserve">
+    <value>마우스 아래에 있는 창을 선택하며, 없으면 맨 앞의 창을 선택합니다. 게임에도 같은 단축키가 지정되어 있으면 그 동작도 함께 실행됩니다.</value>
+  </data>
+  <data name="MainWindow_SearchResults" xml:space="preserve">
+    <value>검색 결과</value>
+  </data>
+  <data name="MainWindow_SettingTurnedOffBy" xml:space="preserve">
+    <value>"{0}" 설정 꺼짐(변경: {1})</value>
+  </data>
+  <data name="MainWindow_SettingTurnedOnBy" xml:space="preserve">
+    <value>"{0}" 설정 켜짐(변경: {1})</value>
+  </data>
+  <data name="MainWindow_Spacing" xml:space="preserve">
+    <value>간격</value>
+  </data>
+  <data name="MainWindow_SpacingHelp" xml:space="preserve">
+    <value>'좁게'와 '촘촘하게'는 간격, 여백, 줄 높이를 줄여 화면에 더 많은 내용을 표시합니다. 사이드바 하단에서도 변경할 수 있습니다.</value>
+  </data>
+  <data name="MainWindow_SwitchToTheDarkTheme" xml:space="preserve">
+    <value>어두운 테마로 전환</value>
+  </data>
+  <data name="MainWindow_SwitchToTheLightTheme" xml:space="preserve">
+    <value>밝은 테마로 전환</value>
+  </data>
+  <data name="MainWindow_TurnFeatureBackOff" xml:space="preserve">
+    <value>저장된 설정대로 기능을 다시 끕니다.</value>
+  </data>
+  <data name="MainWindow_TurnFeatureBackOn" xml:space="preserve">
+    <value>저장된 설정대로 기능을 다시 켭니다.</value>
+  </data>
+  <data name="MainWindow_TurnSettingBackOff" xml:space="preserve">
+    <value>저장된 설정대로 다시 끕니다.</value>
+  </data>
+  <data name="MainWindow_TurnSettingBackOn" xml:space="preserve">
+    <value>저장된 설정대로 다시 켭니다.</value>
+  </data>
+  <data name="MainWindow_UISpacing" xml:space="preserve">
+    <value>UI 간격</value>
+  </data>
+  <data name="MainWindow_UISpacingHelp" xml:space="preserve">
+    <value>창을 얼마나 촘촘하게 배치할지 정합니다. '좁게'와 '촘촘하게'는
+간격, 여백, 줄 높이를 줄여 화면에 더 많은 내용을 표시합니다.</value>
+  </data>
+  <data name="MainWindow_UISpacingValue" xml:space="preserve">
+    <value>UI 간격: {0}</value>
+  </data>
+  <data name="MainWindow_Unavailable" xml:space="preserve">
+    <value>사용 불가</value>
+  </data>
+  <data name="MainWindow_Updated" xml:space="preserve">
+    <value>업데이트</value>
+  </data>
+  <data name="MainWindow_UpdatedBadgeHelp" xml:space="preserve">
+    <value>지난 업데이트 이후 새 설정이 추가되었습니다. 클릭하면 표시를 없앱니다.</value>
+  </data>
+  <data name="MainWindow_UseRegularExpressions" xml:space="preserve">
+    <value>정규식 사용</value>
+  </data>
+  <data name="PandoraIPC_AnotherPlugin" xml:space="preserve">
+    <value>다른 플러그인</value>
+  </data>
+  <data name="PandorasBox_MenuCommandHelp" xml:space="preserve">
+    <value>Pandora 메뉴를 엽니다.</value>
+  </data>
+  <data name="SearchBarNodes_Search" xml:space="preserve">
+    <value>검색</value>
+  </data>
+</root>

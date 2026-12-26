@@ -15,13 +15,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using Strings = PandorasBox.Resources.Features.Actions.ActionsStrings;
 
 namespace PandorasBox.Features.Actions;
 
 public unsafe class AutoConsumables : Feature<AutoConsumables.Configs> {
-    public override string Name => "Auto-Use Food and Manuals";
+    public override string Name => Strings.AutoConsumables_Name;
 
-    public override string Description => "Uses your chosen food, and Engineering or Survival Manuals, when their effect has run out or has less than 10 seconds left. Only does so while you are actively playing (an input within the last 5 seconds).";
+    public override string Description => Strings.AutoConsumables_Description;
 
     public override FeatureType FeatureType => FeatureType.Actions;
 
@@ -64,7 +65,7 @@ public unsafe class AutoConsumables : Feature<AutoConsumables.Configs> {
     private static string BuildLabel(Item item, bool hq) {
         var name = hq ? $"{item.Name.ExtractText()} {HqIcon}" : item.Name.ExtractText();
         var stats = GetFoodStats(item, hq);
-        return stats.Length > 0 ? $"{name} (iLvl {item.LevelItem.RowId}) - {stats}" : $"{name} (iLvl {item.LevelItem.RowId})";
+        return stats.Length > 0 ? string.Format(Strings.AutoConsumables_FoodWithStats, name, item.LevelItem.RowId, stats) : string.Format(Strings.AutoConsumables_FoodWithItemLevel, name, item.LevelItem.RowId);
     }
 
     private static List<Food>? foods;
@@ -241,7 +242,7 @@ public unsafe class AutoConsumables : Feature<AutoConsumables.Configs> {
         var changed = false;
         var current = selected;
         var currentFood = Foods.FirstOrDefault(x => x.Id == current);
-        var preview = currentFood.Id == 0 ? "None" : currentFood.Label;
+        var preview = currentFood.Id == 0 ? Strings.AutoConsumables_None : currentFood.Label;
 
         // Left to itself the popup eases towards its new size over several frames as the search narrows
         // the list. Giving it an exact size, worked out from how many entries the last frame drew, makes
@@ -259,11 +260,11 @@ public unsafe class AutoConsumables : Feature<AutoConsumables.Configs> {
         if (!combo) return false;
 
         ImGui.SetNextItemWidth(-1);
-        ImGui.InputTextWithHint("##Filter", "Search...", ref foodFilter, 64);
-        ImGui.Checkbox("Only show food in my inventory", ref onlyInInventory);
+        ImGui.InputTextWithHint("##Filter", Strings.AutoConsumables_Search, ref foodFilter, 64);
+        ImGui.Checkbox(Strings.AutoConsumables_OnlyShowFoodInMyInventory, ref onlyInInventory);
         ImGui.Separator();
 
-        if (ImGui.Selectable("None", selected == 0)) {
+        if (ImGui.Selectable(Strings.AutoConsumables_None, selected == 0)) {
             selected = 0;
             changed = true;
         }
@@ -293,7 +294,7 @@ public unsafe class AutoConsumables : Feature<AutoConsumables.Configs> {
         using var _ = ImRaii.PushIndent();
 
         foreach (var itemId in manuals) {
-            var name = Svc.Data.GetExcelSheet<Item>().TryGetRow(itemId, out var item) ? item.Name.ExtractText() : $"Item {itemId}";
+            var name = Svc.Data.GetExcelSheet<Item>().TryGetRow(itemId, out var item) ? item.Name.ExtractText() : string.Format(Strings.AutoConsumables_UnknownItem, itemId);
             var allowed = !Config.DisabledManuals.Contains(itemId);
             if (!ImGui.Checkbox($"{name}##{itemId}", ref allowed)) continue;
 
@@ -309,21 +310,21 @@ public unsafe class AutoConsumables : Feature<AutoConsumables.Configs> {
 
     protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) => {
         using (ImRaii.PushColor(ImGuiCol.Text, global::PandorasBox.UI.Theme.Readable(ImGuiColors.DalamudYellow)))
-            ImGui.TextWrapped("Do not use this alongside other plugins that manage your food or manuals for you. They will both try to use items and can waste them.");
+            ImGui.TextWrapped(Strings.AutoConsumables_OtherPluginsWarning);
 
         ImGui.PushItemWidth(300);
-        hasChanged |= DrawFoodCombo("Food for combat jobs", ref Config.CombatFood);
-        hasChanged |= DrawFoodCombo("Food for crafters", ref Config.CrafterFood);
-        hasChanged |= DrawFoodCombo("Food for gatherers", ref Config.GathererFood);
+        hasChanged |= DrawFoodCombo(Strings.AutoConsumables_FoodForCombatJobs, ref Config.CombatFood);
+        hasChanged |= DrawFoodCombo(Strings.AutoConsumables_FoodForCrafters, ref Config.CrafterFood);
+        hasChanged |= DrawFoodCombo(Strings.AutoConsumables_FoodForGatherers, ref Config.GathererFood);
         ImGui.PopItemWidth();
 
-        hasChanged |= ImGui.Checkbox("Use Engineering Manuals on crafters", ref Config.UseEngineeringManuals);
+        hasChanged |= ImGui.Checkbox(Strings.AutoConsumables_UseEngineeringManualsOnCrafters, ref Config.UseEngineeringManuals);
         if (Config.UseEngineeringManuals)
             hasChanged |= DrawManualChoices(EngineeringManuals);
 
-        hasChanged |= ImGui.Checkbox("Use Survival Manuals on gatherers", ref Config.UseSurvivalManuals);
+        hasChanged |= ImGui.Checkbox(Strings.AutoConsumables_UseSurvivalManualsOnGatherers, ref Config.UseSurvivalManuals);
         if (Config.UseSurvivalManuals)
             hasChanged |= DrawManualChoices(SurvivalManuals);
-        hasChanged |= ImGui.Checkbox("Also use in combat", ref Config.UseInCombat);
+        hasChanged |= ImGui.Checkbox(Strings.AutoConsumables_AlsoUseInCombat, ref Config.UseInCombat);
     };
 }

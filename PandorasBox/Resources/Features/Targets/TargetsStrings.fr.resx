@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ActionTargeting_Description" xml:space="preserve">
+    <value>Cible automatiquement l'ennemi le plus proche dans votre champ de vision et change de cible au besoin.</value>
+  </data>
+  <data name="ActionTargeting_DontUnsetTarget" xml:space="preserve">
+    <value>Ne pas annuler la cible</value>
+  </data>
+  <data name="ActionTargeting_Name" xml:space="preserve">
+    <value>Ciblage dynamique</value>
+  </data>
+  <data name="ActionTargeting_UnsetTargetOutOfConeAlways" xml:space="preserve">
+    <value>Annuler la cible hors du cône de vision (en permanence, à utiliser avec prudence)</value>
+  </data>
+  <data name="ActionTargeting_UnsetTargetOutOfConeInCombat" xml:space="preserve">
+    <value>Annuler la cible hors du cône de vision (en combat uniquement)</value>
+  </data>
+  <data name="AutoInteractDungeons_CooldownAfterInteractingSeconds" xml:space="preserve">
+    <value>Pause après une interaction (secondes)</value>
+  </data>
+  <data name="AutoInteractDungeons_Description" xml:space="preserve">
+    <value>Essaie automatiquement d'actionner les clés, leviers et autres bidules. Tente aussi d'ouvrir les portes et ce genre de choses. (TRÈS EXPÉRIMENTAL)</value>
+  </data>
+  <data name="AutoInteractDungeons_ExcludeCombat" xml:space="preserve">
+    <value>Exclure en combat</value>
+  </data>
+  <data name="AutoInteractDungeons_ExcludeExits" xml:space="preserve">
+    <value>Exclure les sorties</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractBothMethods" xml:space="preserve">
+    <value>Essayer les deux méthodes d'interaction (instable avec de nombreux objets, à utiliser avec prudence)</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractMethod1" xml:space="preserve">
+    <value>Méthode d'interaction 1 (fonctionne avec la plupart des objets)</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractMethod2" xml:space="preserve">
+    <value>Méthode d'interaction 2 (pour les objets où la méthode 1 échoue)</value>
+  </data>
+  <data name="AutoInteractDungeons_MaxHeightDifferenceYalms" xml:space="preserve">
+    <value>Différence de hauteur maximale (yalms)</value>
+  </data>
+  <data name="AutoInteractDungeons_Name" xml:space="preserve">
+    <value>Interaction automatique avec les objets en instance</value>
+  </data>
+  <data name="AutoInteractDungeons_OnlyAttemptWhilstNotMoving" xml:space="preserve">
+    <value>Uniquement à l'arrêt</value>
+  </data>
+  <data name="AutoInteractGathering_CooldownAfterGatheringSeconds" xml:space="preserve">
+    <value>Pause après une récolte (secondes)</value>
+  </data>
+  <data name="AutoInteractGathering_Description" xml:space="preserve">
+    <value>Interagit avec les points de récolte lorsque vous êtes assez proche et avez le bon job.</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeBotanistNodes" xml:space="preserve">
+    <value>Exclure les points de botaniste</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeIslandNodes" xml:space="preserve">
+    <value>Exclure les points de la Félicité insulaire</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeMinerNodes" xml:space="preserve">
+    <value>Exclure les points de mineur</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeNodesWithoutFullDurability" xml:space="preserve">
+    <value>Exclure les points dont les récoltes restantes ne sont pas au maximum</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeSpearfishingNodes" xml:space="preserve">
+    <value>Exclure les points de pêche au harpon</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedEphemeralNodes" xml:space="preserve">
+    <value>Exclure les points éphémères à horaires limités</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedLegendaryNodes" xml:space="preserve">
+    <value>Exclure les points légendaires à horaires limités</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedUnspoiledNodes" xml:space="preserve">
+    <value>Exclure les points intacts à horaires limités</value>
+  </data>
+  <data name="AutoInteractGathering_Name" xml:space="preserve">
+    <value>Interaction automatique avec les points de récolte</value>
+  </data>
+  <data name="AutoInteractGathering_RequiredGPToInteract" xml:space="preserve">
+    <value>PR requis pour interagir (&gt;=)</value>
+  </data>
+  <data name="AutoInteractGathering_ZoneWhitelist" xml:space="preserve">
+    <value>Zones autorisées</value>
+  </data>
+  <data name="AutoOpenChests_Description" xml:space="preserve">
+    <value>Approchez-vous d'un coffre pour l'ouvrir automatiquement. (Ne fonctionne pas avec les coffres des donjons sans fond)</value>
+  </data>
+  <data name="AutoOpenChests_ImmediatelyCloseLootWindowAfterOpening" xml:space="preserve">
+    <value>Fermer aussitôt la fenêtre de butin après l'ouverture</value>
+  </data>
+  <data name="AutoOpenChests_Name" xml:space="preserve">
+    <value>Ouverture automatique des coffres</value>
+  </data>
+  <data name="AutoOpenChests_OpenChestsInHighEndDuties" xml:space="preserve">
+    <value>Ouvrir les coffres dans les missions à difficulté élevée</value>
+  </data>
+  <data name="FATETargeting_Description" xml:space="preserve">
+    <value>Dans un ALÉA auquel vous pouvez participer (niveau synchronisé), cible automatiquement les ennemis qui y sont liés.</value>
+  </data>
+  <data name="FATETargeting_Name" xml:space="preserve">
+    <value>Mode de ciblage des ALÉA</value>
+  </data>
+  <data name="MaxDistanceYalms" xml:space="preserve">
+    <value>Distance maximale (yalms)</value>
+  </data>
+  <data name="SetDelaySeconds" xml:space="preserve">
+    <value>Délai (secondes)</value>
+  </data>
+</root>

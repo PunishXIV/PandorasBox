@@ -1,0 +1,513 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Above" xml:space="preserve">
+    <value>Above</value>
+  </data>
+  <data name="AutoJoinPF_Description" xml:space="preserve">
+    <value>Whenever you click a Party Finder listing, this will bypass the description window and auto click the join button.</value>
+  </data>
+  <data name="AutoJoinPF_Name" xml:space="preserve">
+    <value>Auto-Join Party Finder Groups</value>
+  </data>
+  <data name="AutoSelectTurnin_AutomaticallyConfirm" xml:space="preserve">
+    <value>Automatically Confirm</value>
+  </data>
+  <data name="AutoSelectTurnin_Description" xml:space="preserve">
+    <value>Whenever you have to select an item to turn in, it will automatically fill in the interface.</value>
+  </data>
+  <data name="AutoSelectTurnin_Name" xml:space="preserve">
+    <value>Auto-select Turn-ins</value>
+  </data>
+  <data name="AutoVoteMvp_CommendGivenTo" xml:space="preserve">
+    <value>Commend given to </value>
+  </data>
+  <data name="AutoVoteMvp_Description" xml:space="preserve">
+    <value>Automatically give a commendation to a random player in your party at the end of a duty.</value>
+  </data>
+  <data name="AutoVoteMvp_ExcludePartyMembersThatDie" xml:space="preserve">
+    <value>Exclude Party Members That Die</value>
+  </data>
+  <data name="AutoVoteMvp_HideChatMessage" xml:space="preserve">
+    <value>Hide Chat Message</value>
+  </data>
+  <data name="AutoVoteMvp_HowManyTimes" xml:space="preserve">
+    <value>How Many Times?</value>
+  </data>
+  <data name="AutoVoteMvp_Name" xml:space="preserve">
+    <value>Auto-Commendation after Duty</value>
+  </data>
+  <data name="AutoVoteMvp_NoPriority" xml:space="preserve">
+    <value>No Priority</value>
+  </data>
+  <data name="AutoVoteMvp_PrioritizeDPSVote" xml:space="preserve">
+    <value>Prioritize DPS Vote</value>
+  </data>
+  <data name="AutoVoteMvp_PrioritizeHealerVote" xml:space="preserve">
+    <value>Prioritize Healer Vote</value>
+  </data>
+  <data name="AutoVoteMvp_PrioritizeTankVote" xml:space="preserve">
+    <value>Prioritize Tank Vote</value>
+  </data>
+  <data name="AutoVoteMvp_ResetDeathTrackerOnWipe" xml:space="preserve">
+    <value>Reset Death Tracker on Wipe</value>
+  </data>
+  <data name="Below" xml:space="preserve">
+    <value>Below</value>
+  </data>
+  <data name="CloseMapOnTeleport_Description" xml:space="preserve">
+    <value>Closes the map window when you start casting Teleport.</value>
+  </data>
+  <data name="CloseMapOnTeleport_Name" xml:space="preserve">
+    <value>Close Map When Teleporting</value>
+  </data>
+  <data name="CloseMapOnTeleport_SetDelaySeconds" xml:space="preserve">
+    <value>Set delay (seconds)</value>
+  </data>
+  <data name="Columns" xml:space="preserve">
+    <value>Columns</value>
+  </data>
+  <data name="DefaultVendorValue_DefaultValue" xml:space="preserve">
+    <value>Default Value</value>
+  </data>
+  <data name="DefaultVendorValue_Description" xml:space="preserve">
+    <value>Sets the default amount for items to buy from vendors</value>
+  </data>
+  <data name="DefaultVendorValue_Name" xml:space="preserve">
+    <value>Default Vendor Buy Amount</value>
+  </data>
+  <data name="Desynth_AllItemsExcluded" xml:space="preserve">
+    <value>Nothing to desynthesise: every item in this list is blocked, in a gearset or excluded by the quality option.</value>
+  </data>
+  <data name="Desynth_Auto" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="Desynth_AutoColumnHelp" xml:space="preserve">
+    <value>Items with a tick will be desynthesised when you click Desynth All. Items with a cross are skipped (blocked, in a gearset, or the wrong quality).</value>
+  </data>
+  <data name="Desynth_BlockFromDesynthAll" xml:space="preserve">
+    <value>Block {0} from Desynth All</value>
+  </data>
+  <data name="Desynth_BlockListSettingHelp" xml:space="preserve">
+    <value>Right click an item in the desynthesis window to add it to the block list. Blocked items are never desynthed by Desynth All.</value>
+  </data>
+  <data name="Desynth_BlockListWindowHelp" xml:space="preserve">
+    <value>Desynth All skips these items. Right click an item in the desynthesis window to add it.</value>
+  </data>
+  <data name="Desynth_Description" xml:space="preserve">
+    <value>Adds a button to the desynthesis window to desynth all from the current dropdown. (Disclaimer: Pandora takes no responsibility for the loss of any Ultimate weapons or other rare items. Please use responsibly.)</value>
+  </data>
+  <data name="Desynth_DesynthAll" xml:space="preserve">
+    <value>Desynth All</value>
+  </data>
+  <data name="Desynth_DesynthAllBlockList" xml:space="preserve">
+    <value>Desynth All Block List</value>
+  </data>
+  <data name="Desynth_DesynthesisComplete" xml:space="preserve">
+    <value>Desynthesis complete.</value>
+  </data>
+  <data name="Desynth_DesynthesisStopped" xml:space="preserve">
+    <value>Desynthesis stopped.</value>
+  </data>
+  <data name="Desynth_DesynthingClickToAbort" xml:space="preserve">
+    <value>Desynthing. Click to Abort.</value>
+  </data>
+  <data name="Desynth_DismountToDesynth" xml:space="preserve">
+    <value>Dismount to Desynth</value>
+  </data>
+  <data name="Desynth_EndDesynthesis" xml:space="preserve">
+    <value>End Desynthesis</value>
+  </data>
+  <data name="Desynth_GuaranteeNQHelp" xml:space="preserve">
+    <value>Ticks the game's own "Guarantee NQ item results." option in the desynthesis dialog for every item, so nothing you get back is high quality.</value>
+  </data>
+  <data name="Desynth_GuaranteeNQItemResults" xml:space="preserve">
+    <value>Guarantee NQ item results</value>
+  </data>
+  <data name="Desynth_HighQualityOnly" xml:space="preserve">
+    <value>High quality only</value>
+  </data>
+  <data name="Desynth_ItemQualityToDesynth" xml:space="preserve">
+    <value>Item quality to desynth</value>
+  </data>
+  <data name="Desynth_Name" xml:space="preserve">
+    <value>Desynth All</value>
+  </data>
+  <data name="Desynth_NoItemsBlocked" xml:space="preserve">
+    <value>No items blocked.</value>
+  </data>
+  <data name="Desynth_NoItemsInList" xml:space="preserve">
+    <value>There are no items in this list to desynthesise.</value>
+  </data>
+  <data name="Desynth_NormalAndHighQuality" xml:space="preserve">
+    <value>Normal and high quality</value>
+  </data>
+  <data name="Desynth_NormalQualityOnly" xml:space="preserve">
+    <value>Normal quality only</value>
+  </data>
+  <data name="Desynth_OpenBlockList" xml:space="preserve">
+    <value>Open block list ({0})</value>
+  </data>
+  <data name="Desynth_OpenDesynthAllBlockList" xml:space="preserve">
+    <value>Open Desynth All block list</value>
+  </data>
+  <data name="Desynth_Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Desynth_SkipGearsetItems" xml:space="preserve">
+    <value>Don't desynth items that are in a gearset</value>
+  </data>
+  <data name="Desynth_UnblockFromDesynthAll" xml:space="preserve">
+    <value>Unblock {0} from Desynth All</value>
+  </data>
+  <data name="Desynth_UnknownItem" xml:space="preserve">
+    <value>Item {0}</value>
+  </data>
+  <data name="DisableKnownGlam_Description" xml:space="preserve">
+    <value>Disables items from being transferred to the glamour dresser if it already exists in it</value>
+  </data>
+  <data name="DisableKnownGlam_Name" xml:space="preserve">
+    <value>Disable Known Glamours in Glamour Creation</value>
+  </data>
+  <data name="EnableYesButtons_Description" xml:space="preserve">
+    <value>Sets the Yes button on Yes/No prompts to automatically be enabled if normally a checkbox needed checked.</value>
+  </data>
+  <data name="EnableYesButtons_Name" xml:space="preserve">
+    <value>Automatically Enabled Yes Buttons</value>
+  </data>
+  <data name="EntrustChocoboDuplicates_Description" xml:space="preserve">
+    <value>Adds a button to the bottom of the saddlebag to entrust duplicates.</value>
+  </data>
+  <data name="EntrustChocoboDuplicates_EntrustDuplicates" xml:space="preserve">
+    <value>Entrust Duplicates</value>
+  </data>
+  <data name="EntrustChocoboDuplicates_Name" xml:space="preserve">
+    <value>Saddlebag Entrust Duplicates</value>
+  </data>
+  <data name="EntrustChocoboDuplicates_NoDuplicates" xml:space="preserve">
+    <value>Nothing in your inventory matches an item already in the saddlebag.</value>
+  </data>
+  <data name="EqualInventories" xml:space="preserve">
+    <value>{0} inventories of {1}</value>
+  </data>
+  <data name="ExtractAll_Description" xml:space="preserve">
+    <value>Adds a button to the extract materia window to start extracting all.</value>
+  </data>
+  <data name="ExtractAll_EarsNeck" xml:space="preserve">
+    <value>Ears / Neck</value>
+  </data>
+  <data name="ExtractAll_EndExtraction" xml:space="preserve">
+    <value>End Extraction</value>
+  </data>
+  <data name="ExtractAll_Equipped" xml:space="preserve">
+    <value>Equipped</value>
+  </data>
+  <data name="ExtractAll_ExtractAll" xml:space="preserve">
+    <value>Extract All</value>
+  </data>
+  <data name="ExtractAll_Extracting" xml:space="preserve">
+    <value>Extracting: {0}</value>
+  </data>
+  <data name="ExtractAll_ExtractingClickToAbort" xml:space="preserve">
+    <value>Extracting.
+Click to abort.</value>
+  </data>
+  <data name="ExtractAll_HeadBodyHands" xml:space="preserve">
+    <value>Head / Body / Hands</value>
+  </data>
+  <data name="ExtractAll_Inventory" xml:space="preserve">
+    <value>Inventory</value>
+  </data>
+  <data name="ExtractAll_LegsFeet" xml:space="preserve">
+    <value>Legs / Feet</value>
+  </data>
+  <data name="ExtractAll_MainHandOffHand" xml:space="preserve">
+    <value>Main Hand / Off Hand</value>
+  </data>
+  <data name="ExtractAll_MateriaExtraction" xml:space="preserve">
+    <value>Materia Extraction</value>
+  </data>
+  <data name="ExtractAll_MateriaExtractionComplete" xml:space="preserve">
+    <value>Materia extraction complete.</value>
+  </data>
+  <data name="ExtractAll_MateriaExtractionStopped" xml:space="preserve">
+    <value>Materia extraction stopped.</value>
+  </data>
+  <data name="ExtractAll_Name" xml:space="preserve">
+    <value>Extract All Materia</value>
+  </data>
+  <data name="ExtractAll_NothingToExtract" xml:space="preserve">
+    <value>None of your gear is fully spiritbonded, so there is nothing to extract.</value>
+  </data>
+  <data name="ExtractAll_WristsRings" xml:space="preserve">
+    <value>Wrists / Rings</value>
+  </data>
+  <data name="FCChestQuickDeposit_CtrlPlusRightClickShortcut" xml:space="preserve">
+    <value>Ctrl + Right Click Shortcut</value>
+  </data>
+  <data name="FCChestQuickDeposit_DepositIntoFCChest" xml:space="preserve">
+    <value>Deposit into FC Chest</value>
+  </data>
+  <data name="FCChestQuickDeposit_Description" xml:space="preserve">
+    <value>Adds a context menu to items whilst the FC chest is open to quickly deposit them, or withdraw them from the chest.</value>
+  </data>
+  <data name="FCChestQuickDeposit_Name" xml:space="preserve">
+    <value>FC Chest Quick Deposit &amp; Withdraw</value>
+  </data>
+  <data name="FCChestQuickDeposit_WithdrawFromFCChest" xml:space="preserve">
+    <value>Withdraw from FC Chest</value>
+  </data>
+  <data name="GCVendorDefault_BottomTab" xml:space="preserve">
+    <value>Bottom Tab</value>
+  </data>
+  <data name="GCVendorDefault_Description" xml:space="preserve">
+    <value>Sets the default tab in the grand company menu when you open it.</value>
+  </data>
+  <data name="GCVendorDefault_MiddleTab" xml:space="preserve">
+    <value>Middle Tab</value>
+  </data>
+  <data name="GCVendorDefault_Name" xml:space="preserve">
+    <value>Default Grand Company Shop Menu</value>
+  </data>
+  <data name="GCVendorDefault_SelectCategory" xml:space="preserve">
+    <value>Select Category</value>
+  </data>
+  <data name="GCVendorDefault_SelectRank" xml:space="preserve">
+    <value>Select Rank</value>
+  </data>
+  <data name="GCVendorDefault_TopTab" xml:space="preserve">
+    <value>Top Tab</value>
+  </data>
+  <data name="GameFunctionsNotFound" xml:space="preserve">
+    <value>Game functions not found for this patch.</value>
+  </data>
+  <data name="InventoriesWithSmallerLast" xml:space="preserve">
+    <value>{0} inventories: {1} of {2} and 1 of {3}</value>
+  </data>
+  <data name="InventoryLargerPages_CrystalsNextToInventory" xml:space="preserve">
+    <value>Crystals next to inventory</value>
+  </data>
+  <data name="InventoryLargerPages_Description" xml:space="preserve">
+    <value>Lays out your 140 inventory slots in as many columns as you like, and optionally in fewer, larger inventories, in the normal, large and expanded inventory windows.</value>
+  </data>
+  <data name="InventoryLargerPages_KeepCrystalsWithKeyItems" xml:space="preserve">
+    <value>Keep the crystals beside the key items, on their tab (expanded window, key items not under the bags)</value>
+  </data>
+  <data name="InventoryLargerPages_Name" xml:space="preserve">
+    <value>Larger Inventory View</value>
+  </data>
+  <data name="InventoryLargerPages_ShowKeyItemsUnderBags" xml:space="preserve">
+    <value>Show key items under the bags, without their own tab (large and expanded windows)</value>
+  </data>
+  <data name="InventorySearch_Description" xml:space="preserve">
+    <value>Adds a search box to the inventory, chocobo saddlebag, retainer inventory and armoury chest. Items that don't match are greyed out. Optional regex and category or job matching.</value>
+  </data>
+  <data name="InventorySearch_Name" xml:space="preserve">
+    <value>Inventory Search Bar</value>
+  </data>
+  <data name="InventorySearch_StrongerDimming" xml:space="preserve">
+    <value>Stronger dimming (fade items that don't match further)</value>
+  </data>
+  <data name="LayoutWithRows" xml:space="preserve">
+    <value>{0}, {1} rows of {2}</value>
+  </data>
+  <data name="Left" xml:space="preserve">
+    <value>Left</value>
+  </data>
+  <data name="LockWindowSize" xml:space="preserve">
+    <value>Lock Window Size</value>
+  </data>
+  <data name="LockWindowSizeSetting" xml:space="preserve">
+    <value>Lock the window size (no resizing by dragging its corner; also from right-clicking the window)</value>
+  </data>
+  <data name="OnIts" xml:space="preserve">
+    <value>On its</value>
+  </data>
+  <data name="OneInventory" xml:space="preserve">
+    <value>1 inventory of {0}</value>
+  </data>
+  <data name="OpenAllCoffers_Description" xml:space="preserve">
+    <value>Adds an "Open All" option to the right click menu of various items that stack and can be opened from the inventory.</value>
+  </data>
+  <data name="OpenAllCoffers_Name" xml:space="preserve">
+    <value>Add "Open All" to Coffers</value>
+  </data>
+  <data name="OpenAllCoffers_OpenAll" xml:space="preserve">
+    <value>Open All</value>
+  </data>
+  <data name="PartyFinderShowMore_Description" xml:space="preserve">
+    <value>Raise the display limit from 50 to the 100 limit actually allowed by the game.</value>
+  </data>
+  <data name="PartyFinderShowMore_Name" xml:space="preserve">
+    <value>Party Finder Show More</value>
+  </data>
+  <data name="QuickLowerQuality_Description" xml:space="preserve">
+    <value>Automatically confirms the lower quality popup menu.</value>
+  </data>
+  <data name="QuickLowerQuality_Name" xml:space="preserve">
+    <value>Quick Lower Quality</value>
+  </data>
+  <data name="ReduceAll_AetherialReduction" xml:space="preserve">
+    <value>Aetherial Reduction</value>
+  </data>
+  <data name="ReduceAll_AetherialReductionComplete" xml:space="preserve">
+    <value>Aetherial reduction complete.</value>
+  </data>
+  <data name="ReduceAll_AetherialReductionStopped" xml:space="preserve">
+    <value>Aetherial reduction stopped.</value>
+  </data>
+  <data name="ReduceAll_Description" xml:space="preserve">
+    <value>Adds a button to Aetherial Reduction to process all items.</value>
+  </data>
+  <data name="ReduceAll_DismountToReduce" xml:space="preserve">
+    <value>Dismount to Reduce</value>
+  </data>
+  <data name="ReduceAll_EndReduction" xml:space="preserve">
+    <value>End Reduction</value>
+  </data>
+  <data name="ReduceAll_Name" xml:space="preserve">
+    <value>Reduce All Items</value>
+  </data>
+  <data name="ReduceAll_NoItemsInList" xml:space="preserve">
+    <value>There are no items in this list to reduce.</value>
+  </data>
+  <data name="ReduceAll_ReduceAll" xml:space="preserve">
+    <value>Reduce All</value>
+  </data>
+  <data name="ReduceAll_ReducingClickToAbort" xml:space="preserve">
+    <value>Reducing.
+Click to abort.</value>
+  </data>
+  <data name="RefreshPF_Description" xml:space="preserve">
+    <value>Refreshes the Party Finder at set intervals</value>
+  </data>
+  <data name="RefreshPF_Name" xml:space="preserve">
+    <value>Automatically Refresh Party Finder</value>
+  </data>
+  <data name="RefreshPF_RefreshIntervalSeconds" xml:space="preserve">
+    <value>Refresh Interval (seconds)</value>
+  </data>
+  <data name="ResizeLabel" xml:space="preserve">
+    <value>{0} columns, {1} slots each</value>
+  </data>
+  <data name="RetainerLargerPages_CrystalsInTheExpandedRetainerInventory" xml:space="preserve">
+    <value>Crystals in the expanded retainer inventory</value>
+  </data>
+  <data name="RetainerLargerPages_Description" xml:space="preserve">
+    <value>Shows a retainer's 175 inventory slots in inventories of the size and number of columns you choose, instead of 5 inventories of 35, in both the normal and the expanded retainer inventory. Works best with the expanded retainer inventory view.</value>
+  </data>
+  <data name="RetainerLargerPages_Expand" xml:space="preserve">
+    <value>Expand</value>
+  </data>
+  <data name="RetainerLargerPages_ExpandHelp" xml:space="preserve">
+    <value>Switch to the expanded retainer inventory (also changes the game's own setting for it)</value>
+  </data>
+  <data name="RetainerLargerPages_Name" xml:space="preserve">
+    <value>Larger Retainer Inventory View</value>
+  </data>
+  <data name="RetainerLargerPages_NextToInventory" xml:space="preserve">
+    <value>Next to inventory</value>
+  </data>
+  <data name="Right" xml:space="preserve">
+    <value>Right</value>
+  </data>
+  <data name="ShopSearch_AffordableOnly" xml:space="preserve">
+    <value>Affordable only</value>
+  </data>
+  <data name="ShopSearch_BestGear" xml:space="preserve">
+    <value>Best gear</value>
+  </data>
+  <data name="ShopSearch_Description" xml:space="preserve">
+    <value>Adds a search box to gil shop, currency exchange, item exchange and Grand Company exchange windows. Filters by item name, with optional regex and category or job matching, and can hide items you own or have already registered. Item exchange windows can also show only what you can afford. </value>
+  </data>
+  <data name="ShopSearch_DescriptionItemExchange" xml:space="preserve">
+    <value>In the Sundry Splendors and scrip Item Exchange window it can also hide items you own or can't afford, filter by item level (type e.g. "il 130", "il 120-140" or "il 130+"), jump to the next page with matches, and go back to your job's category.</value>
+  </data>
+  <data name="ShopSearch_HideOwned" xml:space="preserve">
+    <value>Hide owned</value>
+  </data>
+  <data name="ShopSearch_HideOwnedCountsRetainers" xml:space="preserve">
+    <value>"Hide owned" also counts your retainers, via MogVault if installed</value>
+  </data>
+  <data name="ShopSearch_MyJob" xml:space="preserve">
+    <value>My job</value>
+  </data>
+  <data name="ShopSearch_Name" xml:space="preserve">
+    <value>Shop Search Bar</value>
+  </data>
+  <data name="ShopSearch_NextMatch" xml:space="preserve">
+    <value>Next match ({0})</value>
+  </data>
+  <data name="ShopSearch_SearchHelpCategories" xml:space="preserve">
+    <value>A slot, job or category, e.g. ring, PLD or Disciple of the Land</value>
+  </data>
+  <data name="ShopSearch_SearchHelpCategoriesOff" xml:space="preserve">
+    <value>Turn on "Also search categories and jobs" in Pandora's Box Settings to search by slot or job too.</value>
+  </data>
+  <data name="ShopSearch_SearchHelpIntro" xml:space="preserve">
+    <value>Searches item names. You can also type:</value>
+  </data>
+  <data name="ShopSearch_SearchHelpItemLevel" xml:space="preserve">
+    <value>il 130 - item level 130</value>
+  </data>
+  <data name="ShopSearch_SearchHelpItemLevelMinimum" xml:space="preserve">
+    <value>il 130+ - item level 130 and above</value>
+  </data>
+  <data name="ShopSearch_SearchHelpItemLevelRange" xml:space="preserve">
+    <value>il 120-140 - item levels 120 to 140</value>
+  </data>
+  <data name="ShopSearch_SearchHelpNextMatch" xml:space="preserve">
+    <value>Next match jumps to another page with matches.</value>
+  </data>
+  <data name="ShopSearch_SearchHelpRegex" xml:space="preserve">
+    <value>Regular expressions are on, e.g. ^Augmented|Choker$</value>
+  </data>
+  <data name="ShopSearch_ShowHideOwnedCheckbox" xml:space="preserve">
+    <value>Also show the "Hide owned" checkbox in gil shops, currency exchanges and Grand Company exchanges</value>
+  </data>
+  <data name="SlotsPerInventory" xml:space="preserve">
+    <value>Slots per inventory</value>
+  </data>
+  <data name="StickyQuickPanel_Description" xml:space="preserve">
+    <value>Prevents the Command Panel from closing during load screens.</value>
+  </data>
+  <data name="StickyQuickPanel_Name" xml:space="preserve">
+    <value>Sticky Command Panel</value>
+  </data>
+  <data name="TitleSearch_Description" xml:space="preserve">
+    <value>Adds a search box to the title selection window, listing only titles whose name contains what's typed.</value>
+  </data>
+  <data name="TitleSearch_Name" xml:space="preserve">
+    <value>Title Search</value>
+  </data>
+  <data name="TradeAllCollectibles_Description" xml:space="preserve">
+    <value>Adds a Trade All button to the collectables interface for the selected collectable.</value>
+  </data>
+  <data name="TradeAllCollectibles_Name" xml:space="preserve">
+    <value>Trade All Collectables</value>
+  </data>
+  <data name="TradeAllCollectibles_NothingToTrade" xml:space="preserve">
+    <value>You have nothing to trade in for the selected item.</value>
+  </data>
+  <data name="TradeAllCollectibles_TradeAll" xml:space="preserve">
+    <value>Trade All</value>
+  </data>
+  <data name="TradeAllCollectibles_TradingClickToAbort" xml:space="preserve">
+    <value>Trading.
+Click to abort.</value>
+  </data>
+  <data name="UnlockWindowSize" xml:space="preserve">
+    <value>Unlock Window Size</value>
+  </data>
+</root>

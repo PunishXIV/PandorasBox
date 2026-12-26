@@ -7,13 +7,14 @@ using PandorasBox.FeaturesSetup;
 using PandorasBox.Helpers;
 using PandorasBox.UI;
 using static ECommons.GenericHelpers;
+using Strings = PandorasBox.Resources.Features.UI.UIStrings;
 
 namespace PandorasBox.Features.UI;
 
 public unsafe class ReduceAll : Feature {
-    public override string Name => "Reduce All Items";
+    public override string Name => Strings.ReduceAll_Name;
 
-    public override string Description => "Adds a button to Aetherial Reduction to process all items.";
+    public override string Description => Strings.ReduceAll_Description;
 
     public override FeatureType FeatureType => FeatureType.UI;
 
@@ -43,13 +44,13 @@ public unsafe class ReduceAll : Feature {
     public override void Enable() {
         button?.Dispose();
         button = new AddonButton(SelectorAddon, addon => addon->GetNodeById(HeaderRowNodeId), AddonButton.Placement.ReplaceAnchor,
-            label: () => IsMounted ? "Dismount to Reduce" : NeedsFallbackAbort ? "Reducing.\nClick to abort." : "Reduce All",
+            label: () => IsMounted ? Strings.ReduceAll_DismountToReduce : NeedsFallbackAbort ? Strings.ReduceAll_ReducingClickToAbort : Strings.ReduceAll_ReduceAll,
             onClick: ToggleReduce,
             enabled: () => !IsMounted && (!Reducing || NeedsFallbackAbort),
             onUpdate: AbortIfHidden,
             pressThroughWhen: () => NeedsFallbackAbort);
         button.Enable();
-        progressWindow = new GameProgressWindow("Reduce All", "End Reduction", StopReducing);
+        progressWindow = new GameProgressWindow(Strings.ReduceAll_ReduceAll, Strings.ReduceAll_EndReduction, StopReducing);
         Svc.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, SelectorAddon, OnSelectorSetup);
         Svc.AddonLifecycle.RegisterListener(AddonEvent.PreFinalize, SelectorAddon, OnSelectorFinalize);
         if (TryGetAddonByName<AtkUnitBase>(SelectorAddon, out var openAddon) && openAddon->IsReady)
@@ -108,7 +109,7 @@ public unsafe class ReduceAll : Feature {
         if (addon->IsVisible)
             return;
 
-        if (Reducing) progressWindow?.ShowFinished(reducedCount, "Aetherial reduction stopped.");
+        if (Reducing) progressWindow?.ShowFinished(reducedCount, Strings.ReduceAll_AetherialReductionStopped);
         Reducing = false;
         TaskManager.Abort();
         TaskManager.Enqueue(YesAlready.Unlock);
@@ -119,13 +120,13 @@ public unsafe class ReduceAll : Feature {
             // Don't start a run that has nothing to do; say so instead.
             if (!TryGetAddonByName<AtkUnitBase>("PurifyItemSelector", out var addon)) return;
             if (GetItemCount(addon) == 0) {
-                PrintModuleMessage("There are no items in this list to reduce.");
+                PrintModuleMessage(Strings.ReduceAll_NoItemsInList);
                 return;
             }
 
             reducedCount = 0;
             totalToReduce = GetItemCount(addon);
-            progressWindow?.ShowProgress(0, totalToReduce, "Aetherial Reduction");
+            progressWindow?.ShowProgress(0, totalToReduce, Strings.ReduceAll_AetherialReduction);
             Reducing = true;
             TaskManager.Enqueue(YesAlready.Lock);
             TaskManager.Enqueue(TryReduceAll);
@@ -140,7 +141,7 @@ public unsafe class ReduceAll : Feature {
         Reducing = false;
         TaskManager.Abort();
         TaskManager.Enqueue(YesAlready.Unlock);
-        progressWindow?.ShowFinished(reducedCount, "Aetherial reduction stopped.");
+        progressWindow?.ShowFinished(reducedCount, Strings.ReduceAll_AetherialReductionStopped);
     }
 
     // How many items the window's list is offering.
@@ -161,7 +162,7 @@ public unsafe class ReduceAll : Feature {
             // while the reduction is still going, turning the abort click into a second start.
             TaskManager.Enqueue(() => {
                 Reducing = false;
-                progressWindow?.ShowFinished(reducedCount, "Aetherial reduction complete.");
+                progressWindow?.ShowFinished(reducedCount, Strings.ReduceAll_AetherialReductionComplete);
             });
         }
     }
@@ -172,7 +173,7 @@ public unsafe class ReduceAll : Feature {
             addon->Close(true);
             reducedCount++;
             if (reducedCount < totalToReduce)
-                progressWindow?.ShowProgress(reducedCount, totalToReduce, "Aetherial Reduction");
+                progressWindow?.ShowProgress(reducedCount, totalToReduce, Strings.ReduceAll_AetherialReduction);
             return true;
         }
 

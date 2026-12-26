@@ -4,15 +4,16 @@ using FFXIVClientStructs.FFXIV.Component.GUI;
 using PandorasBox.FeaturesSetup;
 using System;
 using static ECommons.GenericHelpers;
+using Strings = PandorasBox.Resources.Features.UI.UIStrings;
 
 namespace PandorasBox.Features.UI;
 
 internal class RefreshPF : Feature<RefreshPF.Configs> {
-    public override string Name { get; } = "Automatically Refresh Party Finder";
-    public override string Description { get; } = "Refreshes the Party Finder at set intervals";
+    public override string Name => Strings.RefreshPF_Name;
+    public override string Description => Strings.RefreshPF_Description;
 
     public class Configs : FeatureConfig {
-        [FeatureConfigOption("Refresh Interval (seconds)", IntMin = 2, IntMax = 60, EditorSize = 300)]
+        [FeatureConfigOption(nameof(Strings.RefreshPF_RefreshIntervalSeconds), IntMin = 2, IntMax = 60, EditorSize = 300)]
         public int Refresh = 10;
     }
 

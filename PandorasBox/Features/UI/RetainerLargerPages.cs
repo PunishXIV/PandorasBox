@@ -23,6 +23,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using ChildAddonInfo = FFXIVClientStructs.FFXIV.Component.GUI.AtkAddonControl.ChildAddonInfo;
 using GameInventoryType = FFXIVClientStructs.FFXIV.Client.Game.InventoryType;
+using Strings = PandorasBox.Resources.Features.UI.UIStrings;
 
 namespace PandorasBox.Features.UI;
 
@@ -46,38 +47,38 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs>, 
 
     private const int MaxColumns = 15;
 
-    private static readonly (CrystalSide Side, string Label)[] SideChoices = [
-        (CrystalSide.Above, "Above"),
-        (CrystalSide.Below, "Below"),
-        (CrystalSide.Left, "Left"),
-        (CrystalSide.Right, "Right"),
+    private static (CrystalSide Side, string Label)[] SideChoices => [
+        (CrystalSide.Above, Strings.Above),
+        (CrystalSide.Below, Strings.Below),
+        (CrystalSide.Left, Strings.Left),
+        (CrystalSide.Right, Strings.Right),
     ];
 
     protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) => {
         // Apply on release, not on every step of a drag.
         ImGui.PushItemWidth(300);
         var slots = Math.Clamp(Config.SlotsPerInventory, NativeSlotsPerPage, TotalSlots);
-        if (ImGui.SliderInt("Slots per inventory", ref slots, NativeSlotsPerPage, TotalSlots))
+        if (ImGui.SliderInt(Strings.SlotsPerInventory, ref slots, NativeSlotsPerPage, TotalSlots))
             Config.SlotsPerInventory = slots;
         if (ImGui.IsItemDeactivatedAfterEdit()) hasChanged = true;
 
         var columns = Math.Clamp(Config.Columns, NativeColumns, MaxColumns);
-        if (ImGui.SliderInt("Columns", ref columns, NativeColumns, MaxColumns))
+        if (ImGui.SliderInt(Strings.Columns, ref columns, NativeColumns, MaxColumns))
             Config.Columns = columns;
         if (ImGui.IsItemDeactivatedAfterEdit()) hasChanged = true;
         ImGui.PopItemWidth();
 
         var pages = PagesFor(slots);
         var lastPageSlots = TotalSlots - (pages - 1) * slots;
-        var shape = pages == 1 ? $"1 inventory of {slots}"
-            : lastPageSlots == slots ? $"{pages} inventories of {slots}"
-            : $"{pages} inventories: {pages - 1} of {slots} and 1 of {lastPageSlots}";
-        ImGui.TextUnformatted($"{shape}, {RowsFor(slots, columns)} rows of {columns}");
+        var shape = pages == 1 ? string.Format(Strings.OneInventory, slots)
+            : lastPageSlots == slots ? string.Format(Strings.EqualInventories, pages, slots)
+            : string.Format(Strings.InventoriesWithSmallerLast, pages, pages - 1, slots, lastPageSlots);
+        ImGui.TextUnformatted(string.Format(Strings.LayoutWithRows, shape, RowsFor(slots, columns), columns));
 
         ImGui.Spacing();
-        ImGui.TextUnformatted("Crystals in the expanded retainer inventory");
+        ImGui.TextUnformatted(Strings.RetainerLargerPages_CrystalsInTheExpandedRetainerInventory);
 
-        ImGui.TextUnformatted("Next to inventory");
+        ImGui.TextUnformatted(Strings.RetainerLargerPages_NextToInventory);
         var chosenInventory = Math.Clamp(Config.CrystalInventory, 1, pages);
         for (var inventory = 1; inventory <= pages; inventory++) {
             ImGui.SameLine();
@@ -87,7 +88,7 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs>, 
             }
         }
 
-        ImGui.TextUnformatted("On its");
+        ImGui.TextUnformatted(Strings.OnIts);
         foreach (var (side, label) in SideChoices) {
             ImGui.SameLine();
             if (Widgets.Chip($"###CrystalSide{side}", label, Config.CrystalPosition == side)) {
@@ -97,7 +98,7 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs>, 
         }
 
         ImGui.Spacing();
-        if (Widgets.ToggleSwitchLabeled("Lock the window size (no resizing by dragging its corner; also from right-clicking the window)", ref Config.LockSize, wrap: true))
+        if (Widgets.ToggleSwitchLabeled(Strings.LockWindowSizeSetting, ref Config.LockSize, wrap: true))
             hasChanged = true;
     };
 
@@ -107,9 +108,9 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs>, 
         if (Active) Unpatch(restoreLayout: true);
     }
 
-    public override string Name => "Larger Retainer Inventory View";
+    public override string Name => Strings.RetainerLargerPages_Name;
 
-    public override string Description => "Shows a retainer's 175 inventory slots in inventories of the size and number of columns you choose, instead of 5 inventories of 35, in both the normal and the expanded retainer inventory. Works best with the expanded retainer inventory view.";
+    public override string Description => Strings.RetainerLargerPages_Description;
 
     public override FeatureType FeatureType => FeatureType.UI;
 
@@ -285,7 +286,7 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs>, 
         catch (Exception ex) {
             Svc.Log.Error(ex, $"[{Name}] Couldn't find the game functions this needs; it may need updating for this patch.");
             FeatureDisabled = true;
-            DisabledReason = "Game functions not found for this patch.";
+            DisabledReason = Strings.GameFunctionsNotFound;
             return;
         }
 
@@ -848,10 +849,10 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs>, 
         var anchorNode = (AtkResNode*)footerButton->OwnerNode;
 
         expandButton = new TextButtonNode {
-            String = "Expand",
+            String = Strings.RetainerLargerPages_Expand,
             Size = new Vector2(80, anchorNode->Height),
             Position = new Vector2(anchorNode->X + anchorNode->Width + 4, anchorNode->Y),
-            TextTooltip = "Switch to the expanded retainer inventory (also changes the game's own setting for it)",
+            TextTooltip = Strings.RetainerLargerPages_ExpandHelp,
             OnClick = () => switchToExpanded = true,
         };
         expandButton.AttachNode(anchorNode->ParentNode, NodePosition.AsLastChild);
@@ -1329,7 +1330,7 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs>, 
 
         var item = new MenuItem {
             Prefix = Dalamud.Game.Text.SeIconChar.BoxedLetterP,
-            Name = Config.LockSize ? "Unlock Window Size" : "Lock Window Size",
+            Name = Config.LockSize ? Strings.UnlockWindowSize : Strings.LockWindowSize,
         };
         item.OnClicked += _ => {
             Config.LockSize = !Config.LockSize;
@@ -1365,7 +1366,7 @@ public unsafe class RetainerLargerPages : Feature<RetainerLargerPages.Configs>, 
 
         // Layouts of nearly the same size can be arranged quite differently, so it only changes for a clearly closer one.
         if (bestDistance > currentDistance - slotColumnPitch / 2f) (bestSlots, bestColumns) = current;
-        resizeCorner?.ShowSizeLabel($"{bestColumns} columns, {bestSlots} slots each");
+        resizeCorner?.ShowSizeLabel(string.Format(Strings.ResizeLabel, bestColumns, bestSlots));
         if ((bestSlots, bestColumns) == current) return;
 
         Config.SlotsPerInventory = bestSlots;

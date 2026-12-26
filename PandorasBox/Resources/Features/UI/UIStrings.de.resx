@@ -1,0 +1,513 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Above" xml:space="preserve">
+    <value>Oben</value>
+  </data>
+  <data name="AutoJoinPF_Description" xml:space="preserve">
+    <value>Klickst du auf einen Eintrag in der Gruppensuche, wird das Beschreibungsfenster übersprungen und automatisch auf „Beitreten“ geklickt.</value>
+  </data>
+  <data name="AutoJoinPF_Name" xml:space="preserve">
+    <value>Gruppen in der Gruppensuche automatisch beitreten</value>
+  </data>
+  <data name="AutoSelectTurnin_AutomaticallyConfirm" xml:space="preserve">
+    <value>Automatisch bestätigen</value>
+  </data>
+  <data name="AutoSelectTurnin_Description" xml:space="preserve">
+    <value>Füllt das Fenster automatisch aus, wenn du einen Gegenstand zum Abgeben auswählen musst.</value>
+  </data>
+  <data name="AutoSelectTurnin_Name" xml:space="preserve">
+    <value>Abzugebende Gegenstände automatisch auswählen</value>
+  </data>
+  <data name="AutoVoteMvp_CommendGivenTo" xml:space="preserve">
+    <value>Ehrung vergeben an </value>
+  </data>
+  <data name="AutoVoteMvp_Description" xml:space="preserve">
+    <value>Gibt am Ende eines Inhalts automatisch einem zufälligen Gruppenmitglied eine Ehrung.</value>
+  </data>
+  <data name="AutoVoteMvp_ExcludePartyMembersThatDie" xml:space="preserve">
+    <value>Gestorbene Gruppenmitglieder ausschließen</value>
+  </data>
+  <data name="AutoVoteMvp_HideChatMessage" xml:space="preserve">
+    <value>Chatnachricht ausblenden</value>
+  </data>
+  <data name="AutoVoteMvp_HowManyTimes" xml:space="preserve">
+    <value>Wie oft?</value>
+  </data>
+  <data name="AutoVoteMvp_Name" xml:space="preserve">
+    <value>Nach Inhalten automatisch ehren</value>
+  </data>
+  <data name="AutoVoteMvp_NoPriority" xml:space="preserve">
+    <value>Keine Bevorzugung</value>
+  </data>
+  <data name="AutoVoteMvp_PrioritizeDPSVote" xml:space="preserve">
+    <value>DPS bevorzugen</value>
+  </data>
+  <data name="AutoVoteMvp_PrioritizeHealerVote" xml:space="preserve">
+    <value>Heiler bevorzugen</value>
+  </data>
+  <data name="AutoVoteMvp_PrioritizeTankVote" xml:space="preserve">
+    <value>Verteidiger bevorzugen</value>
+  </data>
+  <data name="AutoVoteMvp_ResetDeathTrackerOnWipe" xml:space="preserve">
+    <value>Todeszähler nach einem Wipe zurücksetzen</value>
+  </data>
+  <data name="Below" xml:space="preserve">
+    <value>Unten</value>
+  </data>
+  <data name="CloseMapOnTeleport_Description" xml:space="preserve">
+    <value>Schließt das Kartenfenster, sobald du Teleport wirkst.</value>
+  </data>
+  <data name="CloseMapOnTeleport_Name" xml:space="preserve">
+    <value>Karte beim Teleportieren schließen</value>
+  </data>
+  <data name="CloseMapOnTeleport_SetDelaySeconds" xml:space="preserve">
+    <value>Verzögerung (Sekunden)</value>
+  </data>
+  <data name="Columns" xml:space="preserve">
+    <value>Spalten</value>
+  </data>
+  <data name="DefaultVendorValue_DefaultValue" xml:space="preserve">
+    <value>Standardwert</value>
+  </data>
+  <data name="DefaultVendorValue_Description" xml:space="preserve">
+    <value>Legt fest, welche Menge beim Kauf bei Händlern voreingestellt ist.</value>
+  </data>
+  <data name="DefaultVendorValue_Name" xml:space="preserve">
+    <value>Standard-Kaufmenge bei Händlern</value>
+  </data>
+  <data name="Desynth_AllItemsExcluded" xml:space="preserve">
+    <value>Nichts zu verwerten: Alle Gegenstände in dieser Liste sind blockiert, Teil eines Ausrüstungssets oder durch die Qualitätsoption ausgeschlossen.</value>
+  </data>
+  <data name="Desynth_Auto" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="Desynth_AutoColumnHelp" xml:space="preserve">
+    <value>Gegenstände mit Häkchen werden verwertet, wenn du auf „Alles verwerten“ klickst. Gegenstände mit Kreuz werden übersprungen (blockiert, Teil eines Ausrüstungssets oder falsche Qualität).</value>
+  </data>
+  <data name="Desynth_BlockFromDesynthAll" xml:space="preserve">
+    <value>{0} für „Alles verwerten“ blockieren</value>
+  </data>
+  <data name="Desynth_BlockListSettingHelp" xml:space="preserve">
+    <value>Rechtsklicke im Fenster der Materialverwertung auf einen Gegenstand, um ihn auf die Blockierliste zu setzen. Blockierte Gegenstände werden von „Alles verwerten“ nie verwertet.</value>
+  </data>
+  <data name="Desynth_BlockListWindowHelp" xml:space="preserve">
+    <value>„Alles verwerten“ überspringt diese Gegenstände. Rechtsklicke im Fenster der Materialverwertung auf einen Gegenstand, um ihn hinzuzufügen.</value>
+  </data>
+  <data name="Desynth_Description" xml:space="preserve">
+    <value>Fügt dem Fenster der Materialverwertung eine Schaltfläche hinzu, die alles aus der aktuellen Auswahlliste verwertet. (Hinweis: Pandora übernimmt keine Verantwortung für den Verlust von Ultimate-Waffen oder anderen seltenen Gegenständen. Bitte mit Bedacht verwenden.)</value>
+  </data>
+  <data name="Desynth_DesynthAll" xml:space="preserve">
+    <value>Alles verwerten</value>
+  </data>
+  <data name="Desynth_DesynthAllBlockList" xml:space="preserve">
+    <value>Blockierliste von „Alles verwerten“</value>
+  </data>
+  <data name="Desynth_DesynthesisComplete" xml:space="preserve">
+    <value>Materialverwertung abgeschlossen.</value>
+  </data>
+  <data name="Desynth_DesynthesisStopped" xml:space="preserve">
+    <value>Materialverwertung gestoppt.</value>
+  </data>
+  <data name="Desynth_DesynthingClickToAbort" xml:space="preserve">
+    <value>Läuft. Klick bricht ab.</value>
+  </data>
+  <data name="Desynth_DismountToDesynth" xml:space="preserve">
+    <value>Erst absteigen</value>
+  </data>
+  <data name="Desynth_EndDesynthesis" xml:space="preserve">
+    <value>Verwertung beenden</value>
+  </data>
+  <data name="Desynth_GuaranteeNQHelp" xml:space="preserve">
+    <value>Aktiviert im Dialog der Materialverwertung für jeden Gegenstand die Spieloption „Nur als NQ-Gegenstände verwerten“, sodass du nichts in hoher Qualität zurückerhältst.</value>
+  </data>
+  <data name="Desynth_GuaranteeNQItemResults" xml:space="preserve">
+    <value>Nur als NQ-Gegenstände verwerten</value>
+  </data>
+  <data name="Desynth_HighQualityOnly" xml:space="preserve">
+    <value>Nur hohe Qualität</value>
+  </data>
+  <data name="Desynth_ItemQualityToDesynth" xml:space="preserve">
+    <value>Zu verwertende Qualität</value>
+  </data>
+  <data name="Desynth_Name" xml:space="preserve">
+    <value>Alles verwerten</value>
+  </data>
+  <data name="Desynth_NoItemsBlocked" xml:space="preserve">
+    <value>Keine Gegenstände blockiert.</value>
+  </data>
+  <data name="Desynth_NoItemsInList" xml:space="preserve">
+    <value>In dieser Liste gibt es keine Gegenstände zum Verwerten.</value>
+  </data>
+  <data name="Desynth_NormalAndHighQuality" xml:space="preserve">
+    <value>Normale und hohe Qualität</value>
+  </data>
+  <data name="Desynth_NormalQualityOnly" xml:space="preserve">
+    <value>Nur normale Qualität</value>
+  </data>
+  <data name="Desynth_OpenBlockList" xml:space="preserve">
+    <value>Blockierliste öffnen ({0})</value>
+  </data>
+  <data name="Desynth_OpenDesynthAllBlockList" xml:space="preserve">
+    <value>Blockierliste von „Alles verwerten“ öffnen</value>
+  </data>
+  <data name="Desynth_Remove" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="Desynth_SkipGearsetItems" xml:space="preserve">
+    <value>Gegenstände aus Ausrüstungssets nicht verwerten</value>
+  </data>
+  <data name="Desynth_UnblockFromDesynthAll" xml:space="preserve">
+    <value>{0} für „Alles verwerten“ freigeben</value>
+  </data>
+  <data name="Desynth_UnknownItem" xml:space="preserve">
+    <value>Gegenstand {0}</value>
+  </data>
+  <data name="DisableKnownGlam_Description" xml:space="preserve">
+    <value>Verhindert, dass Gegenstände in Projektionen verwandelt werden, die bereits in der Projektionskommode liegen.</value>
+  </data>
+  <data name="DisableKnownGlam_Name" xml:space="preserve">
+    <value>Bekannte Projektionen beim Verwandeln sperren</value>
+  </data>
+  <data name="EnableYesButtons_Description" xml:space="preserve">
+    <value>Gibt bei Ja/Nein-Abfragen die Schaltfläche „Ja“ automatisch frei, auch wenn sonst erst ein Kästchen angehakt werden müsste.</value>
+  </data>
+  <data name="EnableYesButtons_Name" xml:space="preserve">
+    <value>„Ja“-Schaltflächen automatisch freigeben</value>
+  </data>
+  <data name="EntrustChocoboDuplicates_Description" xml:space="preserve">
+    <value>Fügt unten in der Chocobo-Satteltasche eine Schaltfläche hinzu, die bereits enthaltene Gegenstände gesammelt hineingibt.</value>
+  </data>
+  <data name="EntrustChocoboDuplicates_EntrustDuplicates" xml:space="preserve">
+    <value>Gesammelt geben</value>
+  </data>
+  <data name="EntrustChocoboDuplicates_Name" xml:space="preserve">
+    <value>Gesammelt in die Satteltasche geben</value>
+  </data>
+  <data name="EntrustChocoboDuplicates_NoDuplicates" xml:space="preserve">
+    <value>Nichts in deinem Inventar entspricht einem Gegenstand in der Satteltasche.</value>
+  </data>
+  <data name="EqualInventories" xml:space="preserve">
+    <value>{0} Inventare zu je {1}</value>
+  </data>
+  <data name="ExtractAll_Description" xml:space="preserve">
+    <value>Fügt dem Fenster der Materia-Extraktion eine Schaltfläche hinzu, die alles extrahiert.</value>
+  </data>
+  <data name="ExtractAll_EarsNeck" xml:space="preserve">
+    <value>Ohren / Hals</value>
+  </data>
+  <data name="ExtractAll_EndExtraction" xml:space="preserve">
+    <value>Extraktion beenden</value>
+  </data>
+  <data name="ExtractAll_Equipped" xml:space="preserve">
+    <value>Ausgerüstet</value>
+  </data>
+  <data name="ExtractAll_ExtractAll" xml:space="preserve">
+    <value>Alles extrahieren</value>
+  </data>
+  <data name="ExtractAll_Extracting" xml:space="preserve">
+    <value>Extrahiere: {0}</value>
+  </data>
+  <data name="ExtractAll_ExtractingClickToAbort" xml:space="preserve">
+    <value>Läuft.
+Klick bricht ab.</value>
+  </data>
+  <data name="ExtractAll_HeadBodyHands" xml:space="preserve">
+    <value>Kopf / Rumpf / Hände</value>
+  </data>
+  <data name="ExtractAll_Inventory" xml:space="preserve">
+    <value>Inventar</value>
+  </data>
+  <data name="ExtractAll_LegsFeet" xml:space="preserve">
+    <value>Beine / Füße</value>
+  </data>
+  <data name="ExtractAll_MainHandOffHand" xml:space="preserve">
+    <value>Haupthand / Nebenhand</value>
+  </data>
+  <data name="ExtractAll_MateriaExtraction" xml:space="preserve">
+    <value>Materia-Extraktion</value>
+  </data>
+  <data name="ExtractAll_MateriaExtractionComplete" xml:space="preserve">
+    <value>Materia-Extraktion abgeschlossen.</value>
+  </data>
+  <data name="ExtractAll_MateriaExtractionStopped" xml:space="preserve">
+    <value>Materia-Extraktion gestoppt.</value>
+  </data>
+  <data name="ExtractAll_Name" xml:space="preserve">
+    <value>Alle Materia extrahieren</value>
+  </data>
+  <data name="ExtractAll_NothingToExtract" xml:space="preserve">
+    <value>Keines deiner Ausrüstungsteile hat volle Bindung, daher gibt es nichts zu extrahieren.</value>
+  </data>
+  <data name="ExtractAll_WristsRings" xml:space="preserve">
+    <value>Handgelenke / Ringe</value>
+  </data>
+  <data name="FCChestQuickDeposit_CtrlPlusRightClickShortcut" xml:space="preserve">
+    <value>Kurzbefehl: Ctrl + Rechtsklick</value>
+  </data>
+  <data name="FCChestQuickDeposit_DepositIntoFCChest" xml:space="preserve">
+    <value>In Gesellschaftstruhe einlagern</value>
+  </data>
+  <data name="FCChestQuickDeposit_Description" xml:space="preserve">
+    <value>Fügt Gegenständen bei geöffneter Gesellschaftstruhe Kontextmenü-Einträge hinzu, um sie schnell einzulagern oder zu entnehmen.</value>
+  </data>
+  <data name="FCChestQuickDeposit_Name" xml:space="preserve">
+    <value>Gesellschaftstruhe: schnell einlagern &amp; entnehmen</value>
+  </data>
+  <data name="FCChestQuickDeposit_WithdrawFromFCChest" xml:space="preserve">
+    <value>Aus Gesellschaftstruhe entnehmen</value>
+  </data>
+  <data name="GCVendorDefault_BottomTab" xml:space="preserve">
+    <value>Unterer Reiter</value>
+  </data>
+  <data name="GCVendorDefault_Description" xml:space="preserve">
+    <value>Legt fest, welcher Reiter beim Öffnen des Menüs der Staatlichen Gesellschaft angezeigt wird.</value>
+  </data>
+  <data name="GCVendorDefault_MiddleTab" xml:space="preserve">
+    <value>Mittlerer Reiter</value>
+  </data>
+  <data name="GCVendorDefault_Name" xml:space="preserve">
+    <value>Standardmenü beim Staatstaler-Tausch</value>
+  </data>
+  <data name="GCVendorDefault_SelectCategory" xml:space="preserve">
+    <value>Kategorie auswählen</value>
+  </data>
+  <data name="GCVendorDefault_SelectRank" xml:space="preserve">
+    <value>Rang auswählen</value>
+  </data>
+  <data name="GCVendorDefault_TopTab" xml:space="preserve">
+    <value>Oberer Reiter</value>
+  </data>
+  <data name="GameFunctionsNotFound" xml:space="preserve">
+    <value>Spielfunktionen für diesen Patch nicht gefunden.</value>
+  </data>
+  <data name="InventoriesWithSmallerLast" xml:space="preserve">
+    <value>{0} Inventare: {1} zu {2} und 1 zu {3}</value>
+  </data>
+  <data name="InventoryLargerPages_CrystalsNextToInventory" xml:space="preserve">
+    <value>Kristalle neben Inventar</value>
+  </data>
+  <data name="InventoryLargerPages_Description" xml:space="preserve">
+    <value>Ordnet deine 140 Inventarplätze in beliebig vielen Spalten an, auf Wunsch auch in weniger, dafür größeren Inventaren. Gilt für das normale, große und erweiterte Inventarfenster.</value>
+  </data>
+  <data name="InventoryLargerPages_KeepCrystalsWithKeyItems" xml:space="preserve">
+    <value>Kristalle neben den Schlüsselgegenständen in deren Reiter lassen (erweitertes Fenster, Schlüsselgegenstände nicht unter den Taschen)</value>
+  </data>
+  <data name="InventoryLargerPages_Name" xml:space="preserve">
+    <value>Größere Inventaransicht</value>
+  </data>
+  <data name="InventoryLargerPages_ShowKeyItemsUnderBags" xml:space="preserve">
+    <value>Schlüsselgegenstände unter den Taschen anzeigen, ohne eigenen Reiter (großes und erweitertes Fenster)</value>
+  </data>
+  <data name="InventorySearch_Description" xml:space="preserve">
+    <value>Fügt dem Inventar, der Chocobo-Satteltasche, dem Gehilfeninventar und dem Arsenal ein Suchfeld hinzu. Nicht passende Gegenstände werden ausgegraut. Optional mit Regex sowie Suche nach Kategorie oder Job.</value>
+  </data>
+  <data name="InventorySearch_Name" xml:space="preserve">
+    <value>Suchleiste im Inventar</value>
+  </data>
+  <data name="InventorySearch_StrongerDimming" xml:space="preserve">
+    <value>Stärker abdunkeln (nicht passende Gegenstände weiter ausblenden)</value>
+  </data>
+  <data name="LayoutWithRows" xml:space="preserve">
+    <value>{0}, Reihen: {1} zu je {2}</value>
+  </data>
+  <data name="Left" xml:space="preserve">
+    <value>Links</value>
+  </data>
+  <data name="LockWindowSize" xml:space="preserve">
+    <value>Fenstergröße sperren</value>
+  </data>
+  <data name="LockWindowSizeSetting" xml:space="preserve">
+    <value>Fenstergröße sperren (kein Ziehen an der Ecke; auch per Rechtsklick auf das Fenster)</value>
+  </data>
+  <data name="OnIts" xml:space="preserve">
+    <value>Position:</value>
+  </data>
+  <data name="OneInventory" xml:space="preserve">
+    <value>1 Inventar zu {0}</value>
+  </data>
+  <data name="OpenAllCoffers_Description" xml:space="preserve">
+    <value>Fügt dem Kontextmenü verschiedener stapelbarer Gegenstände, die sich im Inventar öffnen lassen, die Option „Alle öffnen“ hinzu.</value>
+  </data>
+  <data name="OpenAllCoffers_Name" xml:space="preserve">
+    <value>„Alle öffnen“ für Truhen</value>
+  </data>
+  <data name="OpenAllCoffers_OpenAll" xml:space="preserve">
+    <value>Alle öffnen</value>
+  </data>
+  <data name="PartyFinderShowMore_Description" xml:space="preserve">
+    <value>Erhöht das Anzeigelimit von 50 auf die 100 Einträge, die das Spiel tatsächlich erlaubt.</value>
+  </data>
+  <data name="PartyFinderShowMore_Name" xml:space="preserve">
+    <value>Mehr Einträge in der Gruppensuche</value>
+  </data>
+  <data name="QuickLowerQuality_Description" xml:space="preserve">
+    <value>Bestätigt die Abfrage zum Mindern der Qualität automatisch.</value>
+  </data>
+  <data name="QuickLowerQuality_Name" xml:space="preserve">
+    <value>Qualität schnell mindern</value>
+  </data>
+  <data name="ReduceAll_AetherialReduction" xml:space="preserve">
+    <value>Raffinieren</value>
+  </data>
+  <data name="ReduceAll_AetherialReductionComplete" xml:space="preserve">
+    <value>Raffinieren abgeschlossen.</value>
+  </data>
+  <data name="ReduceAll_AetherialReductionStopped" xml:space="preserve">
+    <value>Raffinieren gestoppt.</value>
+  </data>
+  <data name="ReduceAll_Description" xml:space="preserve">
+    <value>Fügt dem Raffinieren-Fenster eine Schaltfläche hinzu, die alle Gegenstände verarbeitet.</value>
+  </data>
+  <data name="ReduceAll_DismountToReduce" xml:space="preserve">
+    <value>Erst absteigen</value>
+  </data>
+  <data name="ReduceAll_EndReduction" xml:space="preserve">
+    <value>Raffinieren beenden</value>
+  </data>
+  <data name="ReduceAll_Name" xml:space="preserve">
+    <value>Alle Gegenstände raffinieren</value>
+  </data>
+  <data name="ReduceAll_NoItemsInList" xml:space="preserve">
+    <value>In dieser Liste gibt es keine Gegenstände zum Raffinieren.</value>
+  </data>
+  <data name="ReduceAll_ReduceAll" xml:space="preserve">
+    <value>Alles raffinieren</value>
+  </data>
+  <data name="ReduceAll_ReducingClickToAbort" xml:space="preserve">
+    <value>Läuft.
+Klick bricht ab.</value>
+  </data>
+  <data name="RefreshPF_Description" xml:space="preserve">
+    <value>Aktualisiert die Gruppensuche in festgelegten Abständen.</value>
+  </data>
+  <data name="RefreshPF_Name" xml:space="preserve">
+    <value>Gruppensuche automatisch aktualisieren</value>
+  </data>
+  <data name="RefreshPF_RefreshIntervalSeconds" xml:space="preserve">
+    <value>Aktualisierungsintervall (Sekunden)</value>
+  </data>
+  <data name="ResizeLabel" xml:space="preserve">
+    <value>Spalten: {0}, Plätze pro Inventar: {1}</value>
+  </data>
+  <data name="RetainerLargerPages_CrystalsInTheExpandedRetainerInventory" xml:space="preserve">
+    <value>Kristalle im erweiterten Gehilfeninventar</value>
+  </data>
+  <data name="RetainerLargerPages_Description" xml:space="preserve">
+    <value>Zeigt die 175 Inventarplätze eines Gehilfen in Inventaren mit selbst gewählter Größe und Spaltenzahl statt in 5 Inventaren zu je 35, sowohl im normalen als auch im erweiterten Gehilfeninventar. Funktioniert am besten mit dem erweiterten Gehilfeninventar.</value>
+  </data>
+  <data name="RetainerLargerPages_Expand" xml:space="preserve">
+    <value>Erweitern</value>
+  </data>
+  <data name="RetainerLargerPages_ExpandHelp" xml:space="preserve">
+    <value>Zum erweiterten Gehilfeninventar wechseln (ändert auch die entsprechende Einstellung im Spiel)</value>
+  </data>
+  <data name="RetainerLargerPages_Name" xml:space="preserve">
+    <value>Größere Ansicht des Gehilfeninventars</value>
+  </data>
+  <data name="RetainerLargerPages_NextToInventory" xml:space="preserve">
+    <value>Neben Inventar</value>
+  </data>
+  <data name="Right" xml:space="preserve">
+    <value>Rechts</value>
+  </data>
+  <data name="ShopSearch_AffordableOnly" xml:space="preserve">
+    <value>Nur bezahlbare</value>
+  </data>
+  <data name="ShopSearch_BestGear" xml:space="preserve">
+    <value>Beste Ausr.</value>
+  </data>
+  <data name="ShopSearch_Description" xml:space="preserve">
+    <value>Fügt den Fenstern von Gil-Händlern, Währungstausch, Gegenstandstausch und Staatstaler-Tausch ein Suchfeld hinzu. Filtert nach Gegenstandsnamen, optional mit Regex sowie nach Kategorie oder Job, und kann Gegenstände ausblenden, die du besitzt oder bereits registriert hast. Beim Gegenstandstausch lässt sich außerdem nur anzeigen, was du dir leisten kannst. </value>
+  </data>
+  <data name="ShopSearch_DescriptionItemExchange" xml:space="preserve">
+    <value>Im Tauschfenster vom Tauschhaus der Wunder und für Scheine kann sie außerdem Gegenstände ausblenden, die du besitzt oder dir nicht leisten kannst, nach Gegenstandsstufe filtern (z. B. „il 130“, „il 120-140“ oder „il 130+“ eingeben), zur nächsten Seite mit Treffern springen und zur Kategorie deines Jobs zurückkehren.</value>
+  </data>
+  <data name="ShopSearch_HideOwned" xml:space="preserve">
+    <value>Besitz ausblenden</value>
+  </data>
+  <data name="ShopSearch_HideOwnedCountsRetainers" xml:space="preserve">
+    <value>„Besitz ausblenden“ berücksichtigt auch deine Gehilfen (über MogVault, falls installiert)</value>
+  </data>
+  <data name="ShopSearch_MyJob" xml:space="preserve">
+    <value>Mein Job</value>
+  </data>
+  <data name="ShopSearch_Name" xml:space="preserve">
+    <value>Suchleiste in Geschäften</value>
+  </data>
+  <data name="ShopSearch_NextMatch" xml:space="preserve">
+    <value>Nächster ({0})</value>
+  </data>
+  <data name="ShopSearch_SearchHelpCategories" xml:space="preserve">
+    <value>Ausrüstungsplatz, Job oder Kategorie, z. B. Ring, PLD oder Sammler</value>
+  </data>
+  <data name="ShopSearch_SearchHelpCategoriesOff" xml:space="preserve">
+    <value>Aktiviere „Auch Kategorien und Jobs durchsuchen“ in den Einstellungen von Pandora's Box, um auch nach Ausrüstungsplatz oder Job zu suchen.</value>
+  </data>
+  <data name="ShopSearch_SearchHelpIntro" xml:space="preserve">
+    <value>Durchsucht Gegenstandsnamen. Du kannst auch eingeben:</value>
+  </data>
+  <data name="ShopSearch_SearchHelpItemLevel" xml:space="preserve">
+    <value>il 130 - Gegenstandsstufe 130</value>
+  </data>
+  <data name="ShopSearch_SearchHelpItemLevelMinimum" xml:space="preserve">
+    <value>il 130+ - ab Gegenstandsstufe 130</value>
+  </data>
+  <data name="ShopSearch_SearchHelpItemLevelRange" xml:space="preserve">
+    <value>il 120-140 - Gegenstandsstufe 120 bis 140</value>
+  </data>
+  <data name="ShopSearch_SearchHelpNextMatch" xml:space="preserve">
+    <value>„Nächster“ springt zu einer anderen Seite mit Treffern.</value>
+  </data>
+  <data name="ShopSearch_SearchHelpRegex" xml:space="preserve">
+    <value>Reguläre Ausdrücke sind aktiv, z. B. ^Augmented|Choker$</value>
+  </data>
+  <data name="ShopSearch_ShowHideOwnedCheckbox" xml:space="preserve">
+    <value>Kästchen „Besitz ausblenden“ auch bei Gil-Händlern, Währungstausch und Staatstaler-Tausch anzeigen</value>
+  </data>
+  <data name="SlotsPerInventory" xml:space="preserve">
+    <value>Plätze pro Inventar</value>
+  </data>
+  <data name="StickyQuickPanel_Description" xml:space="preserve">
+    <value>Verhindert, dass sich die Kommandotafel bei Ladebildschirmen schließt.</value>
+  </data>
+  <data name="StickyQuickPanel_Name" xml:space="preserve">
+    <value>Kommandotafel offen halten</value>
+  </data>
+  <data name="TitleSearch_Description" xml:space="preserve">
+    <value>Fügt dem Fenster zur Titelauswahl ein Suchfeld hinzu, das nur Titel anzeigt, deren Name den eingegebenen Text enthält.</value>
+  </data>
+  <data name="TitleSearch_Name" xml:space="preserve">
+    <value>Titelsuche</value>
+  </data>
+  <data name="TradeAllCollectibles_Description" xml:space="preserve">
+    <value>Fügt dem Sammlerstück-Fenster die Schaltfläche „Alle abgeben“ für das ausgewählte Sammlerstück hinzu.</value>
+  </data>
+  <data name="TradeAllCollectibles_Name" xml:space="preserve">
+    <value>Alle Sammlerstücke abgeben</value>
+  </data>
+  <data name="TradeAllCollectibles_NothingToTrade" xml:space="preserve">
+    <value>Du hast vom ausgewählten Gegenstand nichts zum Abgeben.</value>
+  </data>
+  <data name="TradeAllCollectibles_TradeAll" xml:space="preserve">
+    <value>Alle abgeben</value>
+  </data>
+  <data name="TradeAllCollectibles_TradingClickToAbort" xml:space="preserve">
+    <value>Läuft.
+Klick bricht ab.</value>
+  </data>
+  <data name="UnlockWindowSize" xml:space="preserve">
+    <value>Fenstergröße entsperren</value>
+  </data>
+</root>

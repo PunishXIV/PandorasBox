@@ -2,13 +2,14 @@ using ECommons.DalamudServices;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.UI.Shell;
 using PandorasBox.FeaturesSetup;
+using Strings = PandorasBox.Resources.Features.Other.OtherStrings;
 
 namespace PandorasBox.Features.Other;
 
 internal class SkipMount : Feature {
-    public override string Name => "Skip '/mount' In Macros If Mounted";
+    public override string Name => Strings.SkipMount_Name;
 
-    public override string Description => "Using a macro with /mount in it will skip that line if you're already mounted. Also works when macroing mount roulettes";
+    public override string Description => Strings.SkipMount_Description;
 
     public override FeatureType FeatureType => FeatureType.Other;
 

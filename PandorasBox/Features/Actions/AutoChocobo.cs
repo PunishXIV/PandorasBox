@@ -3,29 +3,30 @@ using ECommons.DalamudServices;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using Dalamud.Game.ClientState.Conditions;
+using Strings = PandorasBox.Resources.Features.Actions.ActionsStrings;
 
 namespace PandorasBox.Features.Actions;
 
 public unsafe class AutoChocobo : Feature<AutoChocobo.Configs> {
-    public override string Name => "Auto-Summon Chocobo";
+    public override string Name => Strings.AutoChocobo_Name;
 
-    public override string Description => "Automatically consumes a Gysahl Green in the overworld if you don't have your chocobo out.";
+    public override string Description => Strings.AutoChocobo_Description;
 
     public override FeatureType FeatureType => FeatureType.Actions;
 
     public override bool UseAutoConfig => true;
 
     public class Configs : FeatureConfig {
-        [FeatureConfigOption("Set time left to resummon (seconds)", IntMin = 0, IntMax = 600, EditorSize = 300)]
+        [FeatureConfigOption(nameof(Strings.AutoChocobo_SetTimeLeftToResummonSeconds), IntMin = 0, IntMax = 600, EditorSize = 300)]
         public int RemainingTimeLimit = 0;
 
-        [FeatureConfigOption("Use whilst in a party")]
+        [FeatureConfigOption(nameof(Strings.AutoChocobo_UseWhilstInAParty))]
         public bool UseInParty = true;
 
-        [FeatureConfigOption("Use whilst in combat")]
+        [FeatureConfigOption(nameof(Strings.AutoChocobo_UseWhilstInCombat))]
         public bool UseInCombat = false;
 
-        [FeatureConfigOption("Prevent Use After 5 Minutes Idle")]
+        [FeatureConfigOption(nameof(Strings.AutoChocobo_PreventUseAfter5MinutesIdle))]
         public bool AfkCheck = true;
     }
 

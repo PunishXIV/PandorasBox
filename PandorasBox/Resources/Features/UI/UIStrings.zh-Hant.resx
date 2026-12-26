@@ -1,0 +1,513 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Above" xml:space="preserve">
+    <value>上</value>
+  </data>
+  <data name="AutoJoinPF_Description" xml:space="preserve">
+    <value>點擊隊員招募中的項目時，略過說明視窗並自動點擊加入按鈕。</value>
+  </data>
+  <data name="AutoJoinPF_Name" xml:space="preserve">
+    <value>自動加入招募隊伍</value>
+  </data>
+  <data name="AutoSelectTurnin_AutomaticallyConfirm" xml:space="preserve">
+    <value>自動確認</value>
+  </data>
+  <data name="AutoSelectTurnin_Description" xml:space="preserve">
+    <value>需要選擇要繳交的道具時，自動填入。</value>
+  </data>
+  <data name="AutoSelectTurnin_Name" xml:space="preserve">
+    <value>自動選擇繳交道具</value>
+  </data>
+  <data name="AutoVoteMvp_CommendGivenTo" xml:space="preserve">
+    <value>已推薦最優隊員： </value>
+  </data>
+  <data name="AutoVoteMvp_Description" xml:space="preserve">
+    <value>副本結束時，自動隨機推薦一名隊員為最優隊員。</value>
+  </data>
+  <data name="AutoVoteMvp_ExcludePartyMembersThatDie" xml:space="preserve">
+    <value>排除陣亡過的隊員</value>
+  </data>
+  <data name="AutoVoteMvp_HideChatMessage" xml:space="preserve">
+    <value>隱藏聊天訊息</value>
+  </data>
+  <data name="AutoVoteMvp_HowManyTimes" xml:space="preserve">
+    <value>陣亡次數</value>
+  </data>
+  <data name="AutoVoteMvp_Name" xml:space="preserve">
+    <value>副本後自動推薦最優隊員</value>
+  </data>
+  <data name="AutoVoteMvp_NoPriority" xml:space="preserve">
+    <value>無優先</value>
+  </data>
+  <data name="AutoVoteMvp_PrioritizeDPSVote" xml:space="preserve">
+    <value>優先推薦進攻職業</value>
+  </data>
+  <data name="AutoVoteMvp_PrioritizeHealerVote" xml:space="preserve">
+    <value>優先推薦治療職業</value>
+  </data>
+  <data name="AutoVoteMvp_PrioritizeTankVote" xml:space="preserve">
+    <value>優先推薦防護職業</value>
+  </data>
+  <data name="AutoVoteMvp_ResetDeathTrackerOnWipe" xml:space="preserve">
+    <value>滅團時重設陣亡計數</value>
+  </data>
+  <data name="Below" xml:space="preserve">
+    <value>下</value>
+  </data>
+  <data name="CloseMapOnTeleport_Description" xml:space="preserve">
+    <value>開始詠唱傳送時關閉地圖視窗。</value>
+  </data>
+  <data name="CloseMapOnTeleport_Name" xml:space="preserve">
+    <value>傳送時關閉地圖</value>
+  </data>
+  <data name="CloseMapOnTeleport_SetDelaySeconds" xml:space="preserve">
+    <value>設定延遲（秒）</value>
+  </data>
+  <data name="Columns" xml:space="preserve">
+    <value>欄數</value>
+  </data>
+  <data name="DefaultVendorValue_DefaultValue" xml:space="preserve">
+    <value>預設值</value>
+  </data>
+  <data name="DefaultVendorValue_Description" xml:space="preserve">
+    <value>設定從商店購買道具時的預設數量</value>
+  </data>
+  <data name="DefaultVendorValue_Name" xml:space="preserve">
+    <value>商店預設購買數量</value>
+  </data>
+  <data name="Desynth_AllItemsExcluded" xml:space="preserve">
+    <value>沒有可分解的道具：清單中的所有道具均已被封鎖、在套裝中或被品質選項排除。</value>
+  </data>
+  <data name="Desynth_Auto" xml:space="preserve">
+    <value>自動</value>
+  </data>
+  <data name="Desynth_AutoColumnHelp" xml:space="preserve">
+    <value>點擊「全部分解」時，打勾的道具會被分解，打叉的道具會被略過（已封鎖、在套裝中或品質不符）。</value>
+  </data>
+  <data name="Desynth_BlockFromDesynthAll" xml:space="preserve">
+    <value>將{0}加入「全部分解」封鎖清單</value>
+  </data>
+  <data name="Desynth_BlockListSettingHelp" xml:space="preserve">
+    <value>在分解視窗中以右鍵點擊道具，可將其加入封鎖清單。「全部分解」絕不會分解已封鎖的道具。</value>
+  </data>
+  <data name="Desynth_BlockListWindowHelp" xml:space="preserve">
+    <value>「全部分解」會略過這些道具。在分解視窗中以右鍵點擊道具即可加入。</value>
+  </data>
+  <data name="Desynth_Description" xml:space="preserve">
+    <value>在分解視窗新增按鈕，分解目前下拉分類中的所有道具。（免責聲明：若因此損失絕境武器或其他稀有道具，Pandora 概不負責。請謹慎使用。）</value>
+  </data>
+  <data name="Desynth_DesynthAll" xml:space="preserve">
+    <value>全部分解</value>
+  </data>
+  <data name="Desynth_DesynthAllBlockList" xml:space="preserve">
+    <value>「全部分解」封鎖清單</value>
+  </data>
+  <data name="Desynth_DesynthesisComplete" xml:space="preserve">
+    <value>分解完成。</value>
+  </data>
+  <data name="Desynth_DesynthesisStopped" xml:space="preserve">
+    <value>分解已停止。</value>
+  </data>
+  <data name="Desynth_DesynthingClickToAbort" xml:space="preserve">
+    <value>分解中，點擊中止</value>
+  </data>
+  <data name="Desynth_DismountToDesynth" xml:space="preserve">
+    <value>下坐騎後分解</value>
+  </data>
+  <data name="Desynth_EndDesynthesis" xml:space="preserve">
+    <value>結束分解</value>
+  </data>
+  <data name="Desynth_GuaranteeNQHelp" xml:space="preserve">
+    <value>對每個道具都勾選遊戲分解確認視窗中的「全部分解為 NQ 道具」選項，因此不會獲得 HQ 道具。</value>
+  </data>
+  <data name="Desynth_GuaranteeNQItemResults" xml:space="preserve">
+    <value>保證分解結果為 NQ 道具</value>
+  </data>
+  <data name="Desynth_HighQualityOnly" xml:space="preserve">
+    <value>僅 HQ</value>
+  </data>
+  <data name="Desynth_ItemQualityToDesynth" xml:space="preserve">
+    <value>要分解的道具品質</value>
+  </data>
+  <data name="Desynth_Name" xml:space="preserve">
+    <value>全部分解</value>
+  </data>
+  <data name="Desynth_NoItemsBlocked" xml:space="preserve">
+    <value>沒有封鎖的道具。</value>
+  </data>
+  <data name="Desynth_NoItemsInList" xml:space="preserve">
+    <value>此清單中沒有可分解的道具。</value>
+  </data>
+  <data name="Desynth_NormalAndHighQuality" xml:space="preserve">
+    <value>NQ 和 HQ</value>
+  </data>
+  <data name="Desynth_NormalQualityOnly" xml:space="preserve">
+    <value>僅 NQ</value>
+  </data>
+  <data name="Desynth_OpenBlockList" xml:space="preserve">
+    <value>開啟封鎖清單（{0}）</value>
+  </data>
+  <data name="Desynth_OpenDesynthAllBlockList" xml:space="preserve">
+    <value>開啟「全部分解」封鎖清單</value>
+  </data>
+  <data name="Desynth_Remove" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="Desynth_SkipGearsetItems" xml:space="preserve">
+    <value>不分解套裝中的道具</value>
+  </data>
+  <data name="Desynth_UnblockFromDesynthAll" xml:space="preserve">
+    <value>將{0}從「全部分解」封鎖清單中移除</value>
+  </data>
+  <data name="Desynth_UnknownItem" xml:space="preserve">
+    <value>道具 {0}</value>
+  </data>
+  <data name="DisableKnownGlam_Description" xml:space="preserve">
+    <value>投影台中已有的道具將無法再次放入</value>
+  </data>
+  <data name="DisableKnownGlam_Name" xml:space="preserve">
+    <value>幻影化時停用已有的投影</value>
+  </data>
+  <data name="EnableYesButtons_Description" xml:space="preserve">
+    <value>在「是/否」確認視窗中，原本需要先勾選核取方塊時，自動啟用「是」按鈕。</value>
+  </data>
+  <data name="EnableYesButtons_Name" xml:space="preserve">
+    <value>自動啟用「是」按鈕</value>
+  </data>
+  <data name="EntrustChocoboDuplicates_Description" xml:space="preserve">
+    <value>在陸行鳥鞍囊底部新增同類道具合併提交按鈕。</value>
+  </data>
+  <data name="EntrustChocoboDuplicates_EntrustDuplicates" xml:space="preserve">
+    <value>合併提交</value>
+  </data>
+  <data name="EntrustChocoboDuplicates_Name" xml:space="preserve">
+    <value>鞍囊同類道具合併提交</value>
+  </data>
+  <data name="EntrustChocoboDuplicates_NoDuplicates" xml:space="preserve">
+    <value>物品欄中沒有與鞍囊內道具相同的道具。</value>
+  </data>
+  <data name="EqualInventories" xml:space="preserve">
+    <value>{0} 個物品欄，每個 {1} 格</value>
+  </data>
+  <data name="ExtractAll_Description" xml:space="preserve">
+    <value>在精製魔晶石視窗新增按鈕，可開始全部精製。</value>
+  </data>
+  <data name="ExtractAll_EarsNeck" xml:space="preserve">
+    <value>耳部 / 頸部</value>
+  </data>
+  <data name="ExtractAll_EndExtraction" xml:space="preserve">
+    <value>結束精製</value>
+  </data>
+  <data name="ExtractAll_Equipped" xml:space="preserve">
+    <value>裝備中</value>
+  </data>
+  <data name="ExtractAll_ExtractAll" xml:space="preserve">
+    <value>全部精製</value>
+  </data>
+  <data name="ExtractAll_Extracting" xml:space="preserve">
+    <value>精製中：{0}</value>
+  </data>
+  <data name="ExtractAll_ExtractingClickToAbort" xml:space="preserve">
+    <value>精製中
+點擊中止</value>
+  </data>
+  <data name="ExtractAll_HeadBodyHands" xml:space="preserve">
+    <value>頭部 / 身體 / 手臂</value>
+  </data>
+  <data name="ExtractAll_Inventory" xml:space="preserve">
+    <value>物品欄</value>
+  </data>
+  <data name="ExtractAll_LegsFeet" xml:space="preserve">
+    <value>腿部 / 腳部</value>
+  </data>
+  <data name="ExtractAll_MainHandOffHand" xml:space="preserve">
+    <value>主手 / 副手</value>
+  </data>
+  <data name="ExtractAll_MateriaExtraction" xml:space="preserve">
+    <value>精製魔晶石</value>
+  </data>
+  <data name="ExtractAll_MateriaExtractionComplete" xml:space="preserve">
+    <value>魔晶石精製完成。</value>
+  </data>
+  <data name="ExtractAll_MateriaExtractionStopped" xml:space="preserve">
+    <value>魔晶石精製已停止。</value>
+  </data>
+  <data name="ExtractAll_Name" xml:space="preserve">
+    <value>精製全部魔晶石</value>
+  </data>
+  <data name="ExtractAll_NothingToExtract" xml:space="preserve">
+    <value>沒有精煉度已滿的裝備，無法精製魔晶石。</value>
+  </data>
+  <data name="ExtractAll_WristsRings" xml:space="preserve">
+    <value>腕部 / 戒指</value>
+  </data>
+  <data name="FCChestQuickDeposit_CtrlPlusRightClickShortcut" xml:space="preserve">
+    <value>Ctrl + 右鍵快速操作</value>
+  </data>
+  <data name="FCChestQuickDeposit_DepositIntoFCChest" xml:space="preserve">
+    <value>存入部隊箱</value>
+  </data>
+  <data name="FCChestQuickDeposit_Description" xml:space="preserve">
+    <value>開啟部隊箱時，在道具右鍵選單中新增快速存入和取出的選項。</value>
+  </data>
+  <data name="FCChestQuickDeposit_Name" xml:space="preserve">
+    <value>部隊箱快速存取</value>
+  </data>
+  <data name="FCChestQuickDeposit_WithdrawFromFCChest" xml:space="preserve">
+    <value>從部隊箱取出</value>
+  </data>
+  <data name="GCVendorDefault_BottomTab" xml:space="preserve">
+    <value>下方分頁</value>
+  </data>
+  <data name="GCVendorDefault_Description" xml:space="preserve">
+    <value>設定開啟大國防聯軍軍票商店時的預設分頁。</value>
+  </data>
+  <data name="GCVendorDefault_MiddleTab" xml:space="preserve">
+    <value>中間分頁</value>
+  </data>
+  <data name="GCVendorDefault_Name" xml:space="preserve">
+    <value>軍票商店預設頁面</value>
+  </data>
+  <data name="GCVendorDefault_SelectCategory" xml:space="preserve">
+    <value>選擇分類</value>
+  </data>
+  <data name="GCVendorDefault_SelectRank" xml:space="preserve">
+    <value>選擇軍階</value>
+  </data>
+  <data name="GCVendorDefault_TopTab" xml:space="preserve">
+    <value>上方分頁</value>
+  </data>
+  <data name="GameFunctionsNotFound" xml:space="preserve">
+    <value>找不到適用於此版本的遊戲函式。</value>
+  </data>
+  <data name="InventoriesWithSmallerLast" xml:space="preserve">
+    <value>{0} 個物品欄：{1} 個 {2} 格，1 個 {3} 格</value>
+  </data>
+  <data name="InventoryLargerPages_CrystalsNextToInventory" xml:space="preserve">
+    <value>水晶所在物品欄</value>
+  </data>
+  <data name="InventoryLargerPages_Description" xml:space="preserve">
+    <value>將 140 格物品欄依任意欄數排列，也可以合併為數量更少、容量更大的物品欄，適用於一般、大型和展開的物品欄視窗。</value>
+  </data>
+  <data name="InventoryLargerPages_KeepCrystalsWithKeyItems" xml:space="preserve">
+    <value>水晶保留在重要物品旁的分頁中（展開視窗，且重要物品不在物品欄下方時）</value>
+  </data>
+  <data name="InventoryLargerPages_Name" xml:space="preserve">
+    <value>更大的物品欄檢視</value>
+  </data>
+  <data name="InventoryLargerPages_ShowKeyItemsUnderBags" xml:space="preserve">
+    <value>在物品欄下方顯示重要物品，不使用獨立的分頁（大型和展開視窗）</value>
+  </data>
+  <data name="InventorySearch_Description" xml:space="preserve">
+    <value>為物品欄、陸行鳥鞍囊、僱員物品欄和兵裝庫新增搜尋框。不相符的道具會變灰。可選用正規表示式，以及依分類或職業比對。</value>
+  </data>
+  <data name="InventorySearch_Name" xml:space="preserve">
+    <value>物品欄搜尋框</value>
+  </data>
+  <data name="InventorySearch_StrongerDimming" xml:space="preserve">
+    <value>加強變暗（進一步淡化不相符的道具）</value>
+  </data>
+  <data name="LayoutWithRows" xml:space="preserve">
+    <value>{0}，{1} 列 × {2} 欄</value>
+  </data>
+  <data name="Left" xml:space="preserve">
+    <value>左</value>
+  </data>
+  <data name="LockWindowSize" xml:space="preserve">
+    <value>鎖定視窗大小</value>
+  </data>
+  <data name="LockWindowSizeSetting" xml:space="preserve">
+    <value>鎖定視窗大小（無法拖曳邊角調整，也可右鍵點擊視窗設定）</value>
+  </data>
+  <data name="OnIts" xml:space="preserve">
+    <value>位置：</value>
+  </data>
+  <data name="OneInventory" xml:space="preserve">
+    <value>1 個物品欄，{0} 格</value>
+  </data>
+  <data name="OpenAllCoffers_Description" xml:space="preserve">
+    <value>為可堆疊且能從物品欄開啟的各種道具，在右鍵選單中新增「全部開啟」選項。</value>
+  </data>
+  <data name="OpenAllCoffers_Name" xml:space="preserve">
+    <value>為箱子新增「全部開啟」</value>
+  </data>
+  <data name="OpenAllCoffers_OpenAll" xml:space="preserve">
+    <value>全部開啟</value>
+  </data>
+  <data name="PartyFinderShowMore_Description" xml:space="preserve">
+    <value>將顯示上限從 50 筆提高到遊戲實際允許的 100 筆。</value>
+  </data>
+  <data name="PartyFinderShowMore_Name" xml:space="preserve">
+    <value>隊員招募顯示更多</value>
+  </data>
+  <data name="QuickLowerQuality_Description" xml:space="preserve">
+    <value>自動確認降低品質的彈出視窗。</value>
+  </data>
+  <data name="QuickLowerQuality_Name" xml:space="preserve">
+    <value>快速降低品質</value>
+  </data>
+  <data name="ReduceAll_AetherialReduction" xml:space="preserve">
+    <value>精選</value>
+  </data>
+  <data name="ReduceAll_AetherialReductionComplete" xml:space="preserve">
+    <value>精選完成。</value>
+  </data>
+  <data name="ReduceAll_AetherialReductionStopped" xml:space="preserve">
+    <value>精選已停止。</value>
+  </data>
+  <data name="ReduceAll_Description" xml:space="preserve">
+    <value>在精選視窗新增按鈕，處理所有道具。</value>
+  </data>
+  <data name="ReduceAll_DismountToReduce" xml:space="preserve">
+    <value>下坐騎後精選</value>
+  </data>
+  <data name="ReduceAll_EndReduction" xml:space="preserve">
+    <value>結束精選</value>
+  </data>
+  <data name="ReduceAll_Name" xml:space="preserve">
+    <value>精選全部道具</value>
+  </data>
+  <data name="ReduceAll_NoItemsInList" xml:space="preserve">
+    <value>此清單中沒有可精選的道具。</value>
+  </data>
+  <data name="ReduceAll_ReduceAll" xml:space="preserve">
+    <value>全部精選</value>
+  </data>
+  <data name="ReduceAll_ReducingClickToAbort" xml:space="preserve">
+    <value>精選中
+點擊中止</value>
+  </data>
+  <data name="RefreshPF_Description" xml:space="preserve">
+    <value>依設定的間隔重新整理隊員招募</value>
+  </data>
+  <data name="RefreshPF_Name" xml:space="preserve">
+    <value>自動重新整理隊員招募</value>
+  </data>
+  <data name="RefreshPF_RefreshIntervalSeconds" xml:space="preserve">
+    <value>重新整理間隔（秒）</value>
+  </data>
+  <data name="ResizeLabel" xml:space="preserve">
+    <value>{0} 欄，每個 {1} 格</value>
+  </data>
+  <data name="RetainerLargerPages_CrystalsInTheExpandedRetainerInventory" xml:space="preserve">
+    <value>在展開的僱員物品欄中顯示水晶</value>
+  </data>
+  <data name="RetainerLargerPages_Description" xml:space="preserve">
+    <value>將僱員的 175 格物品欄依你選擇的大小和欄數顯示，而不是 5 個 35 格的物品欄，一般和展開的僱員物品欄均適用。搭配展開的僱員物品欄效果最佳。</value>
+  </data>
+  <data name="RetainerLargerPages_Expand" xml:space="preserve">
+    <value>展開</value>
+  </data>
+  <data name="RetainerLargerPages_ExpandHelp" xml:space="preserve">
+    <value>切換到展開的僱員物品欄（同時變更遊戲本身的設定）</value>
+  </data>
+  <data name="RetainerLargerPages_Name" xml:space="preserve">
+    <value>更大的僱員物品欄檢視</value>
+  </data>
+  <data name="RetainerLargerPages_NextToInventory" xml:space="preserve">
+    <value>所在物品欄</value>
+  </data>
+  <data name="Right" xml:space="preserve">
+    <value>右</value>
+  </data>
+  <data name="ShopSearch_AffordableOnly" xml:space="preserve">
+    <value>僅買得起</value>
+  </data>
+  <data name="ShopSearch_BestGear" xml:space="preserve">
+    <value>最強裝備</value>
+  </data>
+  <data name="ShopSearch_Description" xml:space="preserve">
+    <value>為 Gil 商店、貨幣兌換、道具兌換和軍票兌換視窗新增搜尋框。依道具名稱篩選，可選用正規表示式以及依分類或職業比對，還可隱藏已擁有或已解鎖的道具。 道具兌換視窗還可以只顯示買得起的道具。 </value>
+  </data>
+  <data name="ShopSearch_DescriptionItemExchange" xml:space="preserve">
+    <value>在雜貨兌換（Sundry Splendors）和工票道具兌換視窗中，還可以隱藏已擁有或買不起的道具、依品級篩選（例如輸入「il 130」、「il 120-140」或「il 130+」）、跳到下一個有相符結果的頁面，以及返回你目前職業的分類。</value>
+  </data>
+  <data name="ShopSearch_HideOwned" xml:space="preserve">
+    <value>隱藏已擁有</value>
+  </data>
+  <data name="ShopSearch_HideOwnedCountsRetainers" xml:space="preserve">
+    <value>「隱藏已擁有」也計入僱員的物品（需安裝 MogVault）</value>
+  </data>
+  <data name="ShopSearch_MyJob" xml:space="preserve">
+    <value>我的職業</value>
+  </data>
+  <data name="ShopSearch_Name" xml:space="preserve">
+    <value>商店搜尋框</value>
+  </data>
+  <data name="ShopSearch_NextMatch" xml:space="preserve">
+    <value>下一個（{0}）</value>
+  </data>
+  <data name="ShopSearch_SearchHelpCategories" xml:space="preserve">
+    <value>部位、職業或分類，例如戒指、騎士或大地使者</value>
+  </data>
+  <data name="ShopSearch_SearchHelpCategoriesOff" xml:space="preserve">
+    <value>若要同時依部位或職業搜尋，請在 Pandora's Box 設定中開啟「同時搜尋分類和職業」。</value>
+  </data>
+  <data name="ShopSearch_SearchHelpIntro" xml:space="preserve">
+    <value>搜尋道具名稱。還可以輸入：</value>
+  </data>
+  <data name="ShopSearch_SearchHelpItemLevel" xml:space="preserve">
+    <value>il 130 - 品級 130</value>
+  </data>
+  <data name="ShopSearch_SearchHelpItemLevelMinimum" xml:space="preserve">
+    <value>il 130+ - 品級 130 以上</value>
+  </data>
+  <data name="ShopSearch_SearchHelpItemLevelRange" xml:space="preserve">
+    <value>il 120-140 - 品級 120 到 140</value>
+  </data>
+  <data name="ShopSearch_SearchHelpNextMatch" xml:space="preserve">
+    <value>「下一個」會跳到其他有相符結果的頁面。</value>
+  </data>
+  <data name="ShopSearch_SearchHelpRegex" xml:space="preserve">
+    <value>正規表示式已開啟，例如 ^Augmented|Choker$</value>
+  </data>
+  <data name="ShopSearch_ShowHideOwnedCheckbox" xml:space="preserve">
+    <value>在 Gil 商店、貨幣兌換和軍票兌換視窗中也顯示「隱藏已擁有」核取方塊</value>
+  </data>
+  <data name="SlotsPerInventory" xml:space="preserve">
+    <value>每個物品欄的格數</value>
+  </data>
+  <data name="StickyQuickPanel_Description" xml:space="preserve">
+    <value>防止指令面板在載入畫面時關閉。</value>
+  </data>
+  <data name="StickyQuickPanel_Name" xml:space="preserve">
+    <value>指令面板保持開啟</value>
+  </data>
+  <data name="TitleSearch_Description" xml:space="preserve">
+    <value>在稱號選擇視窗新增搜尋框，僅列出名稱包含輸入內容的稱號。</value>
+  </data>
+  <data name="TitleSearch_Name" xml:space="preserve">
+    <value>稱號搜尋</value>
+  </data>
+  <data name="TradeAllCollectibles_Description" xml:space="preserve">
+    <value>在收藏品繳交視窗新增「全部繳交」按鈕，用於繳交所選收藏品。</value>
+  </data>
+  <data name="TradeAllCollectibles_Name" xml:space="preserve">
+    <value>繳交全部收藏品</value>
+  </data>
+  <data name="TradeAllCollectibles_NothingToTrade" xml:space="preserve">
+    <value>沒有可繳交的所選道具。</value>
+  </data>
+  <data name="TradeAllCollectibles_TradeAll" xml:space="preserve">
+    <value>全部繳交</value>
+  </data>
+  <data name="TradeAllCollectibles_TradingClickToAbort" xml:space="preserve">
+    <value>繳交中
+點擊中止</value>
+  </data>
+  <data name="UnlockWindowSize" xml:space="preserve">
+    <value>解除鎖定視窗大小</value>
+  </data>
+</root>

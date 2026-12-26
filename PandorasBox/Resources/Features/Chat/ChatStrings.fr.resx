@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AutoOpenCoords_Description" xml:space="preserve">
+    <value>Ouvre automatiquement la carte aux coordonnées publiées dans le chat.</value>
+  </data>
+  <data name="AutoOpenCoords_DisableWhileInCombat" xml:space="preserve">
+    <value>Désactiver en combat</value>
+  </data>
+  <data name="AutoOpenCoords_Name" xml:space="preserve">
+    <value>Ouverture automatique des coordonnées</value>
+  </data>
+  <data name="AutoOpenCoords_SetFlagWithoutOpeningTheMap" xml:space="preserve">
+    <value>Définir &lt;flag&gt; sans ouvrir la carte</value>
+  </data>
+  <data name="AutoTPCoords_Description" xml:space="preserve">
+    <value>Vous téléporte automatiquement à l'éthérite la plus proche d'un lien de carte publié dans le chat. Le plugin “Teleporter” doit être installé.</value>
+  </data>
+  <data name="AutoTPCoords_DisableInSameZone" xml:space="preserve">
+    <value>Désactiver dans la même zone</value>
+  </data>
+  <data name="AutoTPCoords_Name" xml:space="preserve">
+    <value>Téléportation automatique aux coordonnées</value>
+  </data>
+  <data name="ChannelFiltersWhitelist" xml:space="preserve">
+    <value>Filtre des canaux (canaux autorisés)</value>
+  </data>
+  <data name="CoordsToMapLink_Description" xml:space="preserve">
+    <value>Conserve la mise en forme des liens de carte pour qu'ils restent cliquables après avoir été collés.</value>
+  </data>
+  <data name="CoordsToMapLink_Name" xml:space="preserve">
+    <value>Conserver les liens de carte dans le presse-papiers</value>
+  </data>
+  <data name="IgnorePosFlags" xml:space="preserve">
+    <value>Ignorer les repères &lt;pos&gt;</value>
+  </data>
+  <data name="IncludeSonarLinks" xml:space="preserve">
+    <value>Inclure les liens de Sonar</value>
+  </data>
+</root>

@@ -1,0 +1,513 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Above" xml:space="preserve">
+    <value>위</value>
+  </data>
+  <data name="AutoJoinPF_Description" xml:space="preserve">
+    <value>파티 찾기의 모집 글을 클릭하면 상세 창을 건너뛰고 참가 버튼을 자동으로 누릅니다.</value>
+  </data>
+  <data name="AutoJoinPF_Name" xml:space="preserve">
+    <value>파티 찾기 자동 참가</value>
+  </data>
+  <data name="AutoSelectTurnin_AutomaticallyConfirm" xml:space="preserve">
+    <value>자동으로 확인</value>
+  </data>
+  <data name="AutoSelectTurnin_Description" xml:space="preserve">
+    <value>납품할 아이템을 선택해야 할 때 자동으로 채워 넣습니다.</value>
+  </data>
+  <data name="AutoSelectTurnin_Name" xml:space="preserve">
+    <value>납품 아이템 자동 선택</value>
+  </data>
+  <data name="AutoVoteMvp_CommendGivenTo" xml:space="preserve">
+    <value>플레이어 추천 완료: </value>
+  </data>
+  <data name="AutoVoteMvp_Description" xml:space="preserve">
+    <value>임무가 끝나면 파티원 중 한 명을 무작위로 골라 자동으로 추천합니다.</value>
+  </data>
+  <data name="AutoVoteMvp_ExcludePartyMembersThatDie" xml:space="preserve">
+    <value>전투불능이 된 파티원 제외</value>
+  </data>
+  <data name="AutoVoteMvp_HideChatMessage" xml:space="preserve">
+    <value>대화창 메시지 숨기기</value>
+  </data>
+  <data name="AutoVoteMvp_HowManyTimes" xml:space="preserve">
+    <value>몇 번 이상?</value>
+  </data>
+  <data name="AutoVoteMvp_Name" xml:space="preserve">
+    <value>임무 종료 후 자동 추천</value>
+  </data>
+  <data name="AutoVoteMvp_NoPriority" xml:space="preserve">
+    <value>우선순위 없음</value>
+  </data>
+  <data name="AutoVoteMvp_PrioritizeDPSVote" xml:space="preserve">
+    <value>공격 역할 우선 추천</value>
+  </data>
+  <data name="AutoVoteMvp_PrioritizeHealerVote" xml:space="preserve">
+    <value>회복 역할 우선 추천</value>
+  </data>
+  <data name="AutoVoteMvp_PrioritizeTankVote" xml:space="preserve">
+    <value>방어 역할 우선 추천</value>
+  </data>
+  <data name="AutoVoteMvp_ResetDeathTrackerOnWipe" xml:space="preserve">
+    <value>전멸 시 전투불능 횟수 초기화</value>
+  </data>
+  <data name="Below" xml:space="preserve">
+    <value>아래</value>
+  </data>
+  <data name="CloseMapOnTeleport_Description" xml:space="preserve">
+    <value>'텔레포' 시전을 시작하면 지도 창을 닫습니다.</value>
+  </data>
+  <data name="CloseMapOnTeleport_Name" xml:space="preserve">
+    <value>텔레포 시 지도 닫기</value>
+  </data>
+  <data name="CloseMapOnTeleport_SetDelaySeconds" xml:space="preserve">
+    <value>대기 시간(초)</value>
+  </data>
+  <data name="Columns" xml:space="preserve">
+    <value>열 수</value>
+  </data>
+  <data name="DefaultVendorValue_DefaultValue" xml:space="preserve">
+    <value>기본값</value>
+  </data>
+  <data name="DefaultVendorValue_Description" xml:space="preserve">
+    <value>상점에서 아이템을 구매할 때의 기본 수량을 설정합니다</value>
+  </data>
+  <data name="DefaultVendorValue_Name" xml:space="preserve">
+    <value>상점 기본 구매 수량</value>
+  </data>
+  <data name="Desynth_AllItemsExcluded" xml:space="preserve">
+    <value>분해할 아이템이 없습니다. 이 목록의 모든 아이템이 차단되었거나, 장비세트에 등록되어 있거나, 품질 설정으로 제외되었습니다.</value>
+  </data>
+  <data name="Desynth_Auto" xml:space="preserve">
+    <value>자동</value>
+  </data>
+  <data name="Desynth_AutoColumnHelp" xml:space="preserve">
+    <value>체크 표시된 아이템은 '모두 분해'를 클릭하면 분해됩니다. X 표시된 아이템은 건너뜁니다(차단됨, 장비세트에 등록됨, 또는 품질이 맞지 않음).</value>
+  </data>
+  <data name="Desynth_BlockFromDesynthAll" xml:space="preserve">
+    <value>{0}: '모두 분해'에서 차단</value>
+  </data>
+  <data name="Desynth_BlockListSettingHelp" xml:space="preserve">
+    <value>아이템 분해 창에서 아이템을 우클릭하면 차단 목록에 추가할 수 있습니다. 차단된 아이템은 '모두 분해'로 분해되지 않습니다.</value>
+  </data>
+  <data name="Desynth_BlockListWindowHelp" xml:space="preserve">
+    <value>'모두 분해'는 이 아이템들을 건너뜁니다. 추가하려면 아이템 분해 창에서 아이템을 우클릭하십시오.</value>
+  </data>
+  <data name="Desynth_Description" xml:space="preserve">
+    <value>아이템 분해 창에 현재 선택한 목록의 아이템을 모두 분해하는 버튼을 추가합니다. (면책 조항: 절 무기나 기타 희귀 아이템을 잃더라도 Pandora는 책임지지 않습니다. 신중하게 사용하십시오.)</value>
+  </data>
+  <data name="Desynth_DesynthAll" xml:space="preserve">
+    <value>모두 분해</value>
+  </data>
+  <data name="Desynth_DesynthAllBlockList" xml:space="preserve">
+    <value>'모두 분해' 차단 목록</value>
+  </data>
+  <data name="Desynth_DesynthesisComplete" xml:space="preserve">
+    <value>분해를 완료했습니다.</value>
+  </data>
+  <data name="Desynth_DesynthesisStopped" xml:space="preserve">
+    <value>분해를 중단했습니다.</value>
+  </data>
+  <data name="Desynth_DesynthingClickToAbort" xml:space="preserve">
+    <value>분해 중. 클릭하면 중단</value>
+  </data>
+  <data name="Desynth_DismountToDesynth" xml:space="preserve">
+    <value>내려서 분해</value>
+  </data>
+  <data name="Desynth_EndDesynthesis" xml:space="preserve">
+    <value>분해 종료</value>
+  </data>
+  <data name="Desynth_GuaranteeNQHelp" xml:space="preserve">
+    <value>분해 확인 창에서 게임 자체의 '모두 NQ 아이템으로 분해' 설정을 모든 아이템에 대해 켭니다. 분해로 얻는 아이템은 HQ가 되지 않습니다.</value>
+  </data>
+  <data name="Desynth_GuaranteeNQItemResults" xml:space="preserve">
+    <value>모두 NQ 아이템으로 분해</value>
+  </data>
+  <data name="Desynth_HighQualityOnly" xml:space="preserve">
+    <value>HQ만</value>
+  </data>
+  <data name="Desynth_ItemQualityToDesynth" xml:space="preserve">
+    <value>분해할 아이템 품질</value>
+  </data>
+  <data name="Desynth_Name" xml:space="preserve">
+    <value>모두 분해</value>
+  </data>
+  <data name="Desynth_NoItemsBlocked" xml:space="preserve">
+    <value>차단된 아이템이 없습니다.</value>
+  </data>
+  <data name="Desynth_NoItemsInList" xml:space="preserve">
+    <value>이 목록에 분해할 수 있는 아이템이 없습니다.</value>
+  </data>
+  <data name="Desynth_NormalAndHighQuality" xml:space="preserve">
+    <value>NQ 및 HQ</value>
+  </data>
+  <data name="Desynth_NormalQualityOnly" xml:space="preserve">
+    <value>NQ만</value>
+  </data>
+  <data name="Desynth_OpenBlockList" xml:space="preserve">
+    <value>차단 목록 열기({0})</value>
+  </data>
+  <data name="Desynth_OpenDesynthAllBlockList" xml:space="preserve">
+    <value>'모두 분해' 차단 목록 열기</value>
+  </data>
+  <data name="Desynth_Remove" xml:space="preserve">
+    <value>제거</value>
+  </data>
+  <data name="Desynth_SkipGearsetItems" xml:space="preserve">
+    <value>장비세트에 등록된 아이템은 분해하지 않기</value>
+  </data>
+  <data name="Desynth_UnblockFromDesynthAll" xml:space="preserve">
+    <value>{0}: '모두 분해' 차단 해제</value>
+  </data>
+  <data name="Desynth_UnknownItem" xml:space="preserve">
+    <value>아이템 {0}</value>
+  </data>
+  <data name="DisableKnownGlam_Description" xml:space="preserve">
+    <value>환상의 옷장에 이미 있는 아이템은 옮길 수 없도록 비활성화합니다</value>
+  </data>
+  <data name="DisableKnownGlam_Name" xml:space="preserve">
+    <value>환영화에서 이미 보관된 아이템 비활성화</value>
+  </data>
+  <data name="EnableYesButtons_Description" xml:space="preserve">
+    <value>원래 확인란을 체크해야 하는 예/아니요 창에서 '예' 버튼을 자동으로 활성화합니다.</value>
+  </data>
+  <data name="EnableYesButtons_Name" xml:space="preserve">
+    <value>'예' 버튼 자동 활성화</value>
+  </data>
+  <data name="EntrustChocoboDuplicates_Description" xml:space="preserve">
+    <value>초코보 가방 하단에 겹치는 아이템을 맡기는 버튼을 추가합니다.</value>
+  </data>
+  <data name="EntrustChocoboDuplicates_EntrustDuplicates" xml:space="preserve">
+    <value>겹치는 아이템 맡기기</value>
+  </data>
+  <data name="EntrustChocoboDuplicates_Name" xml:space="preserve">
+    <value>초코보 가방에 겹치는 아이템 맡기기</value>
+  </data>
+  <data name="EntrustChocoboDuplicates_NoDuplicates" xml:space="preserve">
+    <value>초코보 가방에 있는 아이템과 겹치는 아이템이 소지품에 없습니다.</value>
+  </data>
+  <data name="EqualInventories" xml:space="preserve">
+    <value>가방 {0}개(각 {1}칸)</value>
+  </data>
+  <data name="ExtractAll_Description" xml:space="preserve">
+    <value>마테리아 정제 창에 모두 정제하는 버튼을 추가합니다.</value>
+  </data>
+  <data name="ExtractAll_EarsNeck" xml:space="preserve">
+    <value>귀/목</value>
+  </data>
+  <data name="ExtractAll_EndExtraction" xml:space="preserve">
+    <value>정제 종료</value>
+  </data>
+  <data name="ExtractAll_Equipped" xml:space="preserve">
+    <value>장비 중</value>
+  </data>
+  <data name="ExtractAll_ExtractAll" xml:space="preserve">
+    <value>모두 정제</value>
+  </data>
+  <data name="ExtractAll_Extracting" xml:space="preserve">
+    <value>정제 중: {0}</value>
+  </data>
+  <data name="ExtractAll_ExtractingClickToAbort" xml:space="preserve">
+    <value>정제 중
+클릭하면 중단</value>
+  </data>
+  <data name="ExtractAll_HeadBodyHands" xml:space="preserve">
+    <value>머리/몸통/손</value>
+  </data>
+  <data name="ExtractAll_Inventory" xml:space="preserve">
+    <value>소지품</value>
+  </data>
+  <data name="ExtractAll_LegsFeet" xml:space="preserve">
+    <value>다리/발</value>
+  </data>
+  <data name="ExtractAll_MainHandOffHand" xml:space="preserve">
+    <value>주 무기/보조 무기</value>
+  </data>
+  <data name="ExtractAll_MateriaExtraction" xml:space="preserve">
+    <value>마테리아 정제</value>
+  </data>
+  <data name="ExtractAll_MateriaExtractionComplete" xml:space="preserve">
+    <value>마테리아 정제를 완료했습니다.</value>
+  </data>
+  <data name="ExtractAll_MateriaExtractionStopped" xml:space="preserve">
+    <value>마테리아 정제를 중단했습니다.</value>
+  </data>
+  <data name="ExtractAll_Name" xml:space="preserve">
+    <value>마테리아 모두 정제</value>
+  </data>
+  <data name="ExtractAll_NothingToExtract" xml:space="preserve">
+    <value>결속도가 100%인 장비가 없어 정제할 것이 없습니다.</value>
+  </data>
+  <data name="ExtractAll_WristsRings" xml:space="preserve">
+    <value>팔/손가락</value>
+  </data>
+  <data name="FCChestQuickDeposit_CtrlPlusRightClickShortcut" xml:space="preserve">
+    <value>Ctrl + 우클릭 단축 조작</value>
+  </data>
+  <data name="FCChestQuickDeposit_DepositIntoFCChest" xml:space="preserve">
+    <value>부대 금고에 맡기기</value>
+  </data>
+  <data name="FCChestQuickDeposit_Description" xml:space="preserve">
+    <value>부대 금고가 열려 있는 동안 아이템을 빠르게 맡기거나 꺼낼 수 있는 메뉴를 아이템에 추가합니다.</value>
+  </data>
+  <data name="FCChestQuickDeposit_Name" xml:space="preserve">
+    <value>부대 금고 빠른 맡기기/꺼내기</value>
+  </data>
+  <data name="FCChestQuickDeposit_WithdrawFromFCChest" xml:space="preserve">
+    <value>부대 금고에서 꺼내기</value>
+  </data>
+  <data name="GCVendorDefault_BottomTab" xml:space="preserve">
+    <value>아래쪽 탭</value>
+  </data>
+  <data name="GCVendorDefault_Description" xml:space="preserve">
+    <value>총사령부 군표 교환을 열 때 처음 표시할 탭을 설정합니다.</value>
+  </data>
+  <data name="GCVendorDefault_MiddleTab" xml:space="preserve">
+    <value>가운데 탭</value>
+  </data>
+  <data name="GCVendorDefault_Name" xml:space="preserve">
+    <value>총사령부 군표 교환 기본 메뉴</value>
+  </data>
+  <data name="GCVendorDefault_SelectCategory" xml:space="preserve">
+    <value>분류 선택</value>
+  </data>
+  <data name="GCVendorDefault_SelectRank" xml:space="preserve">
+    <value>계급 선택</value>
+  </data>
+  <data name="GCVendorDefault_TopTab" xml:space="preserve">
+    <value>위쪽 탭</value>
+  </data>
+  <data name="GameFunctionsNotFound" xml:space="preserve">
+    <value>이 패치에 맞는 게임 함수를 찾을 수 없습니다.</value>
+  </data>
+  <data name="InventoriesWithSmallerLast" xml:space="preserve">
+    <value>가방 {0}개({2}칸 {1}개, {3}칸 1개)</value>
+  </data>
+  <data name="InventoryLargerPages_CrystalsNextToInventory" xml:space="preserve">
+    <value>크리스탈을 옆에 둘 가방</value>
+  </data>
+  <data name="InventoryLargerPages_Description" xml:space="preserve">
+    <value>소지품 140칸을 원하는 열 수로 배치합니다. 가방 수를 줄이고 크기를 늘릴 수도 있습니다. 기본, 크게, 모두 펼치기 소지품 창에서 작동합니다.</value>
+  </data>
+  <data name="InventoryLargerPages_KeepCrystalsWithKeyItems" xml:space="preserve">
+    <value>크리스탈을 임무용 아이템 탭에서 그 옆에 표시(모두 펼치기 창에서 임무용 아이템을 가방 아래에 표시하지 않을 때)</value>
+  </data>
+  <data name="InventoryLargerPages_Name" xml:space="preserve">
+    <value>소지품 크게 보기</value>
+  </data>
+  <data name="InventoryLargerPages_ShowKeyItemsUnderBags" xml:space="preserve">
+    <value>임무용 아이템을 별도 탭 없이 가방 아래에 표시(크게 및 모두 펼치기 창)</value>
+  </data>
+  <data name="InventorySearch_Description" xml:space="preserve">
+    <value>소지품, 초코보 가방, 집사 소지품, 장비함에 검색창을 추가합니다. 일치하지 않는 아이템은 어둡게 표시됩니다. 정규식과 분류·직업 검색도 선택할 수 있습니다.</value>
+  </data>
+  <data name="InventorySearch_Name" xml:space="preserve">
+    <value>소지품 검색창</value>
+  </data>
+  <data name="InventorySearch_StrongerDimming" xml:space="preserve">
+    <value>더 어둡게 표시(일치하지 않는 아이템을 더 흐리게)</value>
+  </data>
+  <data name="LayoutWithRows" xml:space="preserve">
+    <value>{0}, {2}칸씩 {1}줄</value>
+  </data>
+  <data name="Left" xml:space="preserve">
+    <value>왼쪽</value>
+  </data>
+  <data name="LockWindowSize" xml:space="preserve">
+    <value>창 크기 고정</value>
+  </data>
+  <data name="LockWindowSizeSetting" xml:space="preserve">
+    <value>창 크기 고정(모서리를 끌어 크기를 조절할 수 없음. 창을 우클릭해서도 설정 가능)</value>
+  </data>
+  <data name="OnIts" xml:space="preserve">
+    <value>위치:</value>
+  </data>
+  <data name="OneInventory" xml:space="preserve">
+    <value>가방 1개({0}칸)</value>
+  </data>
+  <data name="OpenAllCoffers_Description" xml:space="preserve">
+    <value>소지품에서 열 수 있고 겹쳐지는 여러 아이템의 우클릭 메뉴에 '모두 열기'를 추가합니다.</value>
+  </data>
+  <data name="OpenAllCoffers_Name" xml:space="preserve">
+    <value>상자에 '모두 열기' 추가</value>
+  </data>
+  <data name="OpenAllCoffers_OpenAll" xml:space="preserve">
+    <value>모두 열기</value>
+  </data>
+  <data name="PartyFinderShowMore_Description" xml:space="preserve">
+    <value>표시 한도를 50개에서 게임이 실제로 허용하는 100개로 늘립니다.</value>
+  </data>
+  <data name="PartyFinderShowMore_Name" xml:space="preserve">
+    <value>파티 찾기 더 많이 표시</value>
+  </data>
+  <data name="QuickLowerQuality_Description" xml:space="preserve">
+    <value>품질 하향 확인 창을 자동으로 확인합니다.</value>
+  </data>
+  <data name="QuickLowerQuality_Name" xml:space="preserve">
+    <value>빠른 품질 하향</value>
+  </data>
+  <data name="ReduceAll_AetherialReduction" xml:space="preserve">
+    <value>정제</value>
+  </data>
+  <data name="ReduceAll_AetherialReductionComplete" xml:space="preserve">
+    <value>정제를 완료했습니다.</value>
+  </data>
+  <data name="ReduceAll_AetherialReductionStopped" xml:space="preserve">
+    <value>정제를 중단했습니다.</value>
+  </data>
+  <data name="ReduceAll_Description" xml:space="preserve">
+    <value>정제 창에 모든 아이템을 정제하는 버튼을 추가합니다.</value>
+  </data>
+  <data name="ReduceAll_DismountToReduce" xml:space="preserve">
+    <value>내려서 정제</value>
+  </data>
+  <data name="ReduceAll_EndReduction" xml:space="preserve">
+    <value>정제 종료</value>
+  </data>
+  <data name="ReduceAll_Name" xml:space="preserve">
+    <value>아이템 모두 정제</value>
+  </data>
+  <data name="ReduceAll_NoItemsInList" xml:space="preserve">
+    <value>이 목록에 정제할 수 있는 아이템이 없습니다.</value>
+  </data>
+  <data name="ReduceAll_ReduceAll" xml:space="preserve">
+    <value>모두 정제</value>
+  </data>
+  <data name="ReduceAll_ReducingClickToAbort" xml:space="preserve">
+    <value>정제 중
+클릭하면 중단</value>
+  </data>
+  <data name="RefreshPF_Description" xml:space="preserve">
+    <value>설정한 간격으로 파티 찾기를 새로고침합니다</value>
+  </data>
+  <data name="RefreshPF_Name" xml:space="preserve">
+    <value>파티 찾기 자동 새로고침</value>
+  </data>
+  <data name="RefreshPF_RefreshIntervalSeconds" xml:space="preserve">
+    <value>새로고침 간격(초)</value>
+  </data>
+  <data name="ResizeLabel" xml:space="preserve">
+    <value>{0}열, 각 {1}칸</value>
+  </data>
+  <data name="RetainerLargerPages_CrystalsInTheExpandedRetainerInventory" xml:space="preserve">
+    <value>모두 펼친 집사 소지품에 크리스탈 표시</value>
+  </data>
+  <data name="RetainerLargerPages_Description" xml:space="preserve">
+    <value>집사의 소지품 175칸을 35칸 가방 5개 대신 원하는 크기와 열 수의 가방으로 표시합니다. 기본 및 모두 펼치기 집사 소지품 창에서 모두 작동하며, 모두 펼치기에서 사용하기에 가장 좋습니다.</value>
+  </data>
+  <data name="RetainerLargerPages_Expand" xml:space="preserve">
+    <value>펼치기</value>
+  </data>
+  <data name="RetainerLargerPages_ExpandHelp" xml:space="preserve">
+    <value>모두 펼친 집사 소지품으로 전환합니다(게임 자체의 해당 설정도 변경됨)</value>
+  </data>
+  <data name="RetainerLargerPages_Name" xml:space="preserve">
+    <value>집사 소지품 크게 보기</value>
+  </data>
+  <data name="RetainerLargerPages_NextToInventory" xml:space="preserve">
+    <value>옆에 둘 가방</value>
+  </data>
+  <data name="Right" xml:space="preserve">
+    <value>오른쪽</value>
+  </data>
+  <data name="ShopSearch_AffordableOnly" xml:space="preserve">
+    <value>교환 가능만</value>
+  </data>
+  <data name="ShopSearch_BestGear" xml:space="preserve">
+    <value>최강 장비</value>
+  </data>
+  <data name="ShopSearch_Description" xml:space="preserve">
+    <value>길 상점, 화폐 교환, 아이템 교환, 총사령부 군표 교환 창에 검색창을 추가합니다. 아이템 이름으로 걸러내며, 정규식과 분류·직업 검색도 선택할 수 있습니다. 보유했거나 이미 등록한 아이템을 숨길 수도 있습니다. 아이템 교환 창에서는 교환할 수 있는 아이템만 표시할 수도 있습니다. </value>
+  </data>
+  <data name="ShopSearch_DescriptionItemExchange" xml:space="preserve">
+    <value>로웨나 상회 종합 상점과 소장품 화폐 아이템 교환 창에서는 보유했거나 교환할 수 없는 아이템 숨기기, 아이템 레벨로 걸러내기(예: "il 130", "il 120-140", "il 130+" 입력), 일치하는 아이템이 있는 다음 페이지로 이동, 내 직업의 분류로 돌아가기도 할 수 있습니다.</value>
+  </data>
+  <data name="ShopSearch_HideOwned" xml:space="preserve">
+    <value>보유 숨기기</value>
+  </data>
+  <data name="ShopSearch_HideOwnedCountsRetainers" xml:space="preserve">
+    <value>'보유 숨기기'에 집사 소지품도 포함(MogVault가 설치된 경우 이를 이용)</value>
+  </data>
+  <data name="ShopSearch_MyJob" xml:space="preserve">
+    <value>내 직업</value>
+  </data>
+  <data name="ShopSearch_Name" xml:space="preserve">
+    <value>상점 검색창</value>
+  </data>
+  <data name="ShopSearch_NextMatch" xml:space="preserve">
+    <value>다음 결과({0})</value>
+  </data>
+  <data name="ShopSearch_SearchHelpCategories" xml:space="preserve">
+    <value>부위, 직업 또는 분류(예: 반지, PLD, 채집가)</value>
+  </data>
+  <data name="ShopSearch_SearchHelpCategoriesOff" xml:space="preserve">
+    <value>부위나 직업으로도 검색하려면 Pandora's Box 설정에서 '분류 및 직업도 검색'을 켜십시오.</value>
+  </data>
+  <data name="ShopSearch_SearchHelpIntro" xml:space="preserve">
+    <value>아이템 이름을 검색합니다. 다음과 같이 입력할 수도 있습니다:</value>
+  </data>
+  <data name="ShopSearch_SearchHelpItemLevel" xml:space="preserve">
+    <value>il 130 - 아이템 레벨 130</value>
+  </data>
+  <data name="ShopSearch_SearchHelpItemLevelMinimum" xml:space="preserve">
+    <value>il 130+ - 아이템 레벨 130 이상</value>
+  </data>
+  <data name="ShopSearch_SearchHelpItemLevelRange" xml:space="preserve">
+    <value>il 120-140 - 아이템 레벨 120~140</value>
+  </data>
+  <data name="ShopSearch_SearchHelpNextMatch" xml:space="preserve">
+    <value>'다음 결과'를 누르면 일치하는 아이템이 있는 다른 페이지로 이동합니다.</value>
+  </data>
+  <data name="ShopSearch_SearchHelpRegex" xml:space="preserve">
+    <value>정규식이 켜져 있습니다. 예: ^Augmented|Choker$</value>
+  </data>
+  <data name="ShopSearch_ShowHideOwnedCheckbox" xml:space="preserve">
+    <value>길 상점, 화폐 교환, 총사령부 군표 교환에도 '보유 숨기기' 확인란 표시</value>
+  </data>
+  <data name="SlotsPerInventory" xml:space="preserve">
+    <value>가방당 칸 수</value>
+  </data>
+  <data name="StickyQuickPanel_Description" xml:space="preserve">
+    <value>지역 이동 화면에서 빠른 메뉴가 닫히지 않게 합니다.</value>
+  </data>
+  <data name="StickyQuickPanel_Name" xml:space="preserve">
+    <value>빠른 메뉴 고정</value>
+  </data>
+  <data name="TitleSearch_Description" xml:space="preserve">
+    <value>칭호 선택 창에 검색창을 추가하여, 입력한 글자가 이름에 포함된 칭호만 표시합니다.</value>
+  </data>
+  <data name="TitleSearch_Name" xml:space="preserve">
+    <value>칭호 검색</value>
+  </data>
+  <data name="TradeAllCollectibles_Description" xml:space="preserve">
+    <value>소장품 거래 창에 선택한 소장품을 모두 납품하는 '모두 납품' 버튼을 추가합니다.</value>
+  </data>
+  <data name="TradeAllCollectibles_Name" xml:space="preserve">
+    <value>소장품 모두 납품</value>
+  </data>
+  <data name="TradeAllCollectibles_NothingToTrade" xml:space="preserve">
+    <value>선택한 아이템으로 납품할 것이 없습니다.</value>
+  </data>
+  <data name="TradeAllCollectibles_TradeAll" xml:space="preserve">
+    <value>모두 납품</value>
+  </data>
+  <data name="TradeAllCollectibles_TradingClickToAbort" xml:space="preserve">
+    <value>납품 중
+클릭하면 중단</value>
+  </data>
+  <data name="UnlockWindowSize" xml:space="preserve">
+    <value>창 크기 고정 해제</value>
+  </data>
+</root>

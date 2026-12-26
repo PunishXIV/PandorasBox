@@ -4,26 +4,27 @@ using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.Fate;
 using PandorasBox.FeaturesSetup;
 using PandorasBox.Helpers;
+using Strings = PandorasBox.Resources.Features.Actions.ActionsStrings;
 
 namespace PandorasBox.Features.Actions;
 
 public unsafe class AutoDismountFate : Feature<AutoDismountFate.Configs> {
-    public override string Name => "Auto-Dismount when Joining a FATE";
+    public override string Name => Strings.AutoDismountFate_Name;
 
-    public override string Description => "Dismounts as soon as you enter a FATE's area.";
+    public override string Description => Strings.AutoDismountFate_Description;
 
     public override FeatureType FeatureType => FeatureType.Actions;
 
     public override bool UseAutoConfig => true;
 
     public class Configs : FeatureConfig {
-        [FeatureConfigOption("Set delay (seconds)", FloatMin = 0f, FloatMax = 10f, EditorSize = 300, EnforcedLimit = true)]
+        [FeatureConfigOption(nameof(Strings.SetDelaySeconds), FloatMin = 0f, FloatMax = 10f, EditorSize = 300, EnforcedLimit = true)]
         public float Delay = 0f;
 
-        [FeatureConfigOption("Don't dismount while flying", "", 1)]
+        [FeatureConfigOption(nameof(Strings.AutoDismountFate_DontDismountWhileFlying), "", 1)]
         public bool ExcludeFlying = false;
 
-        [FeatureConfigOption("Only dismount once eligible for the FATE (level synced if over its level range)", "", 2)]
+        [FeatureConfigOption(nameof(Strings.AutoDismountFate_OnlyDismountOnceEligible), "", 2)]
         public bool OnlyWhenSynced = false;
     }
 

@@ -6,12 +6,13 @@ using ECommons.Throttlers;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using PandorasBox.FeaturesSetup;
+using Strings = PandorasBox.Resources.Features.Actions.ActionsStrings;
 
 namespace PandorasBox.Features.Actions;
 
 internal class AutoSoulsow : Feature {
-    public override string Name => "Auto-Soulsow (Out of Combat)";
-    public override string Description => "Automatically uses Soulsow when outside of combat and not in a sanctuary.";
+    public override string Name => Strings.AutoSoulsow_Name;
+    public override string Description => Strings.AutoSoulsow_Description;
     public override FeatureType FeatureType => FeatureType.Actions;
 
     public override void Enable() {

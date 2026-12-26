@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="BaseFeature_CurrentlyDisabled" xml:space="preserve">
+    <value>Сейчас отключено</value>
+  </data>
+  <data name="CommandPalette_Command" xml:space="preserve">
+    <value>Команда · {0}</value>
+  </data>
+  <data name="CommandPalette_Feature" xml:space="preserve">
+    <value>Функция · {0}</value>
+  </data>
+  <data name="CommandPalette_JumpToATabFeatureOrCommand" xml:space="preserve">
+    <value>Перейти к вкладке, функции или команде...</value>
+  </data>
+  <data name="CommandPalette_NothingFound" xml:space="preserve">
+    <value>Ничего не найдено.</value>
+  </data>
+  <data name="CommandPalette_Tab" xml:space="preserve">
+    <value>Вкладка</value>
+  </data>
+  <data name="DisplayNames_About" xml:space="preserve">
+    <value>О плагине</value>
+  </data>
+  <data name="DisplayNames_Actions" xml:space="preserve">
+    <value>Действия</value>
+  </data>
+  <data name="DisplayNames_Chat" xml:space="preserve">
+    <value>Чат</value>
+  </data>
+  <data name="DisplayNames_Comfortable" xml:space="preserve">
+    <value>Просторно</value>
+  </data>
+  <data name="DisplayNames_Commands" xml:space="preserve">
+    <value>Команды</value>
+  </data>
+  <data name="DisplayNames_Compact" xml:space="preserve">
+    <value>Компактно</value>
+  </data>
+  <data name="DisplayNames_Debug" xml:space="preserve">
+    <value>Отладка</value>
+  </data>
+  <data name="DisplayNames_Dense" xml:space="preserve">
+    <value>Плотно</value>
+  </data>
+  <data name="DisplayNames_Other" xml:space="preserve">
+    <value>Прочее</value>
+  </data>
+  <data name="DisplayNames_Settings" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="DisplayNames_Targeting" xml:space="preserve">
+    <value>Выбор цели</value>
+  </data>
+  <data name="DisplayNames_Targets" xml:space="preserve">
+    <value>Цели</value>
+  </data>
+  <data name="DisplayNames_UI" xml:space="preserve">
+    <value>Интерфейс</value>
+  </data>
+  <data name="FeatureConfigEditor_ZoneWhitelist" xml:space="preserve">
+    <value>Разрешённые зоны (выбрано: {0})</value>
+  </data>
+  <data name="ItemSearch_Barding" xml:space="preserve">
+    <value>Броня чокобо</value>
+  </data>
+  <data name="ItemSearch_Facewear" xml:space="preserve">
+    <value>Аксессуар для лица</value>
+  </data>
+  <data name="ItemSearch_FashionAccessory" xml:space="preserve">
+    <value>Модный аксессуар</value>
+  </data>
+  <data name="ItemSearch_FramersKit" xml:space="preserve">
+    <value>Framer's Kit</value>
+  </data>
+  <data name="ItemSearch_Minion" xml:space="preserve">
+    <value>Миньон</value>
+  </data>
+  <data name="ItemSearch_Mount" xml:space="preserve">
+    <value>Маунт</value>
+  </data>
+  <data name="ItemSearch_OrchestrionRoll" xml:space="preserve">
+    <value>Orchestrion Roll</value>
+  </data>
+  <data name="ItemSearch_TripleTriadCard" xml:space="preserve">
+    <value>Карта Triple Triad</value>
+  </data>
+  <data name="MainWindow_AccentColour" xml:space="preserve">
+    <value>Акцентный цвет</value>
+  </data>
+  <data name="MainWindow_Accessibility" xml:space="preserve">
+    <value>Специальные возможности</value>
+  </data>
+  <data name="MainWindow_Aliases" xml:space="preserve">
+    <value>Псевдонимы: {0}</value>
+  </data>
+  <data name="MainWindow_AllFeaturesPaused" xml:space="preserve">
+    <value>Все функции на паузе (Настройки).</value>
+  </data>
+  <data name="MainWindow_AlsoSearchCategoriesAndJobs" xml:space="preserve">
+    <value>Искать также по категориям и профессиям</value>
+  </data>
+  <data name="MainWindow_AnimationsOff" xml:space="preserve">
+    <value>Анимации выключены, так как в Dalamud включена настройка «Reduce motions».</value>
+  </data>
+  <data name="MainWindow_AnimationsOn" xml:space="preserve">
+    <value>Чтобы выключить анимации, включите «Reduce motions» в настройках Dalamud.</value>
+  </data>
+  <data name="MainWindow_Appearance" xml:space="preserve">
+    <value>Внешний вид</value>
+  </data>
+  <data name="MainWindow_Cancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="MainWindow_ClickToChangeTheKeybind" xml:space="preserve">
+    <value>Нажмите, чтобы изменить сочетание клавиш.</value>
+  </data>
+  <data name="MainWindow_ClickToCopy" xml:space="preserve">
+    <value>Нажмите, чтобы скопировать</value>
+  </data>
+  <data name="MainWindow_ClickToPickAnyColour" xml:space="preserve">
+    <value>Нажмите, чтобы выбрать любой цвет</value>
+  </data>
+  <data name="MainWindow_Custom" xml:space="preserve">
+    <value>Свой</value>
+  </data>
+  <data name="MainWindow_Disabled" xml:space="preserve">
+    <value>Выкл.</value>
+  </data>
+  <data name="MainWindow_Enabled" xml:space="preserve">
+    <value>Вкл.</value>
+  </data>
+  <data name="MainWindow_EnabledOnly" xml:space="preserve">
+    <value>Только включённые</value>
+  </data>
+  <data name="MainWindow_EndPauseHelp" xml:space="preserve">
+    <value>Завершает паузу и сразу снова включает функцию.</value>
+  </data>
+  <data name="MainWindow_FeaturePausedBy" xml:space="preserve">
+    <value>{0}: пауза, источник: {1} (осталось {2:0} с)</value>
+  </data>
+  <data name="MainWindow_FeatureTurnedOffBy" xml:space="preserve">
+    <value>{0}: выключено, источник: {1}</value>
+  </data>
+  <data name="MainWindow_FeatureTurnedOnBy" xml:space="preserve">
+    <value>{0}: включено, источник: {1}</value>
+  </data>
+  <data name="MainWindow_Features" xml:space="preserve">
+    <value>Функции</value>
+  </data>
+  <data name="MainWindow_HighContrast" xml:space="preserve">
+    <value>Высокая контрастность</value>
+  </data>
+  <data name="MainWindow_HighContrastHelp" xml:space="preserve">
+    <value>Более яркий серый текст и более заметные границы в окнах Pandora's Box.</value>
+  </data>
+  <data name="MainWindow_Intensity" xml:space="preserve">
+    <value>Интенсивность</value>
+  </data>
+  <data name="MainWindow_KeybindRecordingHelp" xml:space="preserve">
+    <value>Нажмите букву, цифру или F-клавишу, можно вместе с Ctrl, Alt и Shift. Escape отменяет.</value>
+  </data>
+  <data name="MainWindow_KeybindToJumpToTheSearchBox" xml:space="preserve">
+    <value>Клавиша перехода к полю поиска</value>
+  </data>
+  <data name="MainWindow_Language" xml:space="preserve">
+    <value>Язык</value>
+  </data>
+  <data name="MainWindow_LanguageHelp" xml:space="preserve">
+    <value>Шрифт игры поддерживает не все языки, поэтому в окнах игры и чате могут пропадать буквы, если этот язык не совпадает с языком игры.</value>
+  </data>
+  <data name="MainWindow_LargerControls" xml:space="preserve">
+    <value>Крупные элементы управления</value>
+  </data>
+  <data name="MainWindow_LargerControlsHelp" xml:space="preserve">
+    <value>Более крупные переключатели и образцы цвета, по которым легче попасть.</value>
+  </data>
+  <data name="MainWindow_LightTheme" xml:space="preserve">
+    <value>Светлая тема</value>
+  </data>
+  <data name="MainWindow_New" xml:space="preserve">
+    <value>Новое</value>
+  </data>
+  <data name="MainWindow_NewAndUpdated" xml:space="preserve">
+    <value>Новое и обновлённое</value>
+  </data>
+  <data name="MainWindow_NewBadgeHelp" xml:space="preserve">
+    <value>Добавлено с момента вашего прошлого обновления. Нажмите, чтобы скрыть метку.</value>
+  </data>
+  <data name="MainWindow_NoCommandsMatchYourSearch" xml:space="preserve">
+    <value>Нет команд, подходящих под запрос.</value>
+  </data>
+  <data name="MainWindow_NoFeaturesMatchYourFilters" xml:space="preserve">
+    <value>Нет функций, подходящих под фильтры.</value>
+  </data>
+  <data name="MainWindow_NoReasonGiven" xml:space="preserve">
+    <value>Причина не указана.</value>
+  </data>
+  <data name="MainWindow_NothingHereYet" xml:space="preserve">
+    <value>Здесь пока пусто.</value>
+  </data>
+  <data name="MainWindow_OptionsThatApplyToEveryFeature" xml:space="preserve">
+    <value>Параметры, которые действуют для всех функций.</value>
+  </data>
+  <data name="MainWindow_Parameters" xml:space="preserve">
+    <value>Параметры</value>
+  </data>
+  <data name="MainWindow_PauseAllFeatures" xml:space="preserve">
+    <value>Приостановить все функции</value>
+  </data>
+  <data name="MainWindow_PauseAllHelp" xml:space="preserve">
+    <value>Останавливает все функции, не меняя того, какие из них включены. Выключите, чтобы снова их запустить. Пауза сохраняется и после перезапуска, пока вы её не выключите.</value>
+  </data>
+  <data name="MainWindow_Presets" xml:space="preserve">
+    <value>Готовые варианты</value>
+  </data>
+  <data name="MainWindow_PressAKey" xml:space="preserve">
+    <value>Нажмите клавишу...</value>
+  </data>
+  <data name="MainWindow_ResumeAllHelp" xml:space="preserve">
+    <value>Снова запускает все включённые вами функции.</value>
+  </data>
+  <data name="MainWindow_SameAsDalamud" xml:space="preserve">
+    <value>Как в Dalamud</value>
+  </data>
+  <data name="MainWindow_SearchBoxes" xml:space="preserve">
+    <value>Поля поиска</value>
+  </data>
+  <data name="MainWindow_SearchBoxesHelp" xml:space="preserve">
+    <value>Для всех полей поиска, которые добавляют функции, например в инвентаре и магазинах. Поиск по категориям и профессиям находит предметы и по ячейке экипировки, например «ring», или по профессии, например «PLD».</value>
+  </data>
+  <data name="MainWindow_SearchFeaturesCtrlPlusF" xml:space="preserve">
+    <value>Поиск функций... (Ctrl+F)</value>
+  </data>
+  <data name="MainWindow_SearchKeybindHelp" xml:space="preserve">
+    <value>Выбирает окно под курсором мыши, а если его нет, то окно на переднем плане. Если это сочетание назначено и в игре, игровое действие тоже сработает.</value>
+  </data>
+  <data name="MainWindow_SearchResults" xml:space="preserve">
+    <value>Результаты</value>
+  </data>
+  <data name="MainWindow_SettingTurnedOffBy" xml:space="preserve">
+    <value>«{0}»: выключено, источник: {1}</value>
+  </data>
+  <data name="MainWindow_SettingTurnedOnBy" xml:space="preserve">
+    <value>«{0}»: включено, источник: {1}</value>
+  </data>
+  <data name="MainWindow_Spacing" xml:space="preserve">
+    <value>Отступы</value>
+  </data>
+  <data name="MainWindow_SpacingHelp" xml:space="preserve">
+    <value>«Компактно» и «Плотно» уменьшают промежутки, отступы и строки, чтобы на экране помещалось больше. Эти варианты есть и внизу боковой панели.</value>
+  </data>
+  <data name="MainWindow_SwitchToTheDarkTheme" xml:space="preserve">
+    <value>Включить тёмную тему</value>
+  </data>
+  <data name="MainWindow_SwitchToTheLightTheme" xml:space="preserve">
+    <value>Включить светлую тему</value>
+  </data>
+  <data name="MainWindow_TurnFeatureBackOff" xml:space="preserve">
+    <value>Снова выключает функцию, как у вас сохранено.</value>
+  </data>
+  <data name="MainWindow_TurnFeatureBackOn" xml:space="preserve">
+    <value>Снова включает функцию, как у вас сохранено.</value>
+  </data>
+  <data name="MainWindow_TurnSettingBackOff" xml:space="preserve">
+    <value>Снова выключает настройку, как у вас сохранено.</value>
+  </data>
+  <data name="MainWindow_TurnSettingBackOn" xml:space="preserve">
+    <value>Снова включает настройку, как у вас сохранено.</value>
+  </data>
+  <data name="MainWindow_UISpacing" xml:space="preserve">
+    <value>Отступы интерфейса</value>
+  </data>
+  <data name="MainWindow_UISpacingHelp" xml:space="preserve">
+    <value>Насколько плотно расположены элементы окна. «Компактно» и «Плотно»
+уменьшают промежутки, отступы и строки, чтобы на экране помещалось больше.</value>
+  </data>
+  <data name="MainWindow_UISpacingValue" xml:space="preserve">
+    <value>Отступы интерфейса: {0}</value>
+  </data>
+  <data name="MainWindow_Unavailable" xml:space="preserve">
+    <value>Недоступно</value>
+  </data>
+  <data name="MainWindow_Updated" xml:space="preserve">
+    <value>Обновлено</value>
+  </data>
+  <data name="MainWindow_UpdatedBadgeHelp" xml:space="preserve">
+    <value>С вашего прошлого обновления появились новые настройки. Нажмите, чтобы скрыть метку.</value>
+  </data>
+  <data name="MainWindow_UseRegularExpressions" xml:space="preserve">
+    <value>Использовать регулярные выражения</value>
+  </data>
+  <data name="PandoraIPC_AnotherPlugin" xml:space="preserve">
+    <value>другой плагин</value>
+  </data>
+  <data name="PandorasBox_MenuCommandHelp" xml:space="preserve">
+    <value>Открывает меню Pandora.</value>
+  </data>
+  <data name="SearchBarNodes_Search" xml:space="preserve">
+    <value>Поиск</value>
+  </data>
+</root>

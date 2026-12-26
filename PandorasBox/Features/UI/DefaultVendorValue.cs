@@ -6,17 +6,18 @@ using FFXIVClientStructs.FFXIV.Component.GUI;
 using PandorasBox.FeaturesSetup;
 using System;
 using System.Collections.Generic;
+using Strings = PandorasBox.Resources.Features.UI.UIStrings;
 
 namespace PandorasBox.Features.UI;
 
 internal unsafe class DefaultVendorValue : Feature<DefaultVendorValue.Configs> {
-    public override string Name { get; } = "Default Vendor Buy Amount";
-    public override string Description { get; } = "Sets the default amount for items to buy from vendors";
+    public override string Name => Strings.DefaultVendorValue_Name;
+    public override string Description => Strings.DefaultVendorValue_Description;
 
     public override FeatureType FeatureType => FeatureType.UI;
 
     public class Configs : FeatureConfig {
-        [FeatureConfigOption("Default Value", IntMin = 1, IntMax = 99, EditorSize = 300)]
+        [FeatureConfigOption(nameof(Strings.DefaultVendorValue_DefaultValue), IntMin = 1, IntMax = 99, EditorSize = 300)]
         public int Value = 1;
     }
 

@@ -4,12 +4,13 @@ using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using Lumina.Excel.Sheets;
 using PandorasBox.FeaturesSetup;
+using Strings = PandorasBox.Resources.Features.Actions.ActionsStrings;
 
 namespace PandorasBox.Features.Actions;
 
 internal class AutoMotif : Feature<AutoMotif.Configs> {
-    public override string Name => "Auto-Motif (Out of Combat)";
-    public override string Description => "Automatically draws motifs when outside of combat and not in a sanctuary.";
+    public override string Name => Strings.AutoMotif_Name;
+    public override string Description => Strings.AutoMotif_Description;
     public override FeatureType FeatureType => FeatureType.Actions;
 
     // The Creature, Weapon and Landscape Motif buttons. The game turns each into the motif it would
@@ -24,7 +25,7 @@ internal class AutoMotif : Feature<AutoMotif.Configs> {
     public override bool UseAutoConfig => true;
 
     public class Configs : FeatureConfig {
-        [FeatureConfigOption("Also use in housing zones")]
+        [FeatureConfigOption(nameof(Strings.AutoMotif_AlsoUseInHousingZones))]
         public bool UseInHousing = false;
     }
 

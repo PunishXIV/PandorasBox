@@ -4,33 +4,34 @@ using FFXIVClientStructs.FFXIV.Client.Game.Fate;
 using Lumina.Excel.Sheets;
 using PandorasBox.FeaturesSetup;
 using System.Linq;
+using Strings = PandorasBox.Resources.Features.Other.OtherStrings;
 
 namespace PandorasBox.Features.Other;
 
 public unsafe class AutoSyncFate : Feature<AutoSyncFate.Configs> {
-    public override string Name => "Auto-Sync FATEs";
+    public override string Name => Strings.AutoSyncFate_Name;
 
-    public override string Description => "Syncs when entering a FATE if you're overlevelled.";
+    public override string Description => Strings.AutoSyncFate_Description;
 
     public override FeatureType FeatureType => FeatureType.Other;
 
     public class Configs : FeatureConfig {
-        [FeatureConfigOption($@"Exclude ""A Realm Reborn"" zones", "", 1)]
+        [FeatureConfigOption(nameof(Strings.AutoSyncFate_ExcludeARealmRebornZones), "", 1)]
         public bool ExcludeARR = false;
 
-        [FeatureConfigOption($@"Exclude ""Heavensward"" zones", "", 2)]
+        [FeatureConfigOption(nameof(Strings.AutoSyncFate_ExcludeHeavenswardZones), "", 2)]
         public bool ExcludeHW = false;
 
-        [FeatureConfigOption($@"Exclude ""Stormblood"" zones", "", 3)]
+        [FeatureConfigOption(nameof(Strings.AutoSyncFate_ExcludeStormbloodZones), "", 3)]
         public bool ExcludeSB = false;
 
-        [FeatureConfigOption($@"Exclude ""Shadowbringers"" zones", "", 4)]
+        [FeatureConfigOption(nameof(Strings.AutoSyncFate_ExcludeShadowbringersZones), "", 4)]
         public bool ExcludeShB = false;
 
-        [FeatureConfigOption($@"Exclude ""Endwalker"" zones", "", 5)]
+        [FeatureConfigOption(nameof(Strings.AutoSyncFate_ExcludeEndwalkerZones), "", 5)]
         public bool ExcludeEW = false;
 
-        [FeatureConfigOption("Don't trigger when in combat", "", 6)]
+        [FeatureConfigOption(nameof(Strings.AutoSyncFate_DontTriggerWhenInCombat), "", 6)]
         public bool ExcludeCombat = false;
     }
 

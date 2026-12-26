@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ATMSolver_Description" xml:space="preserve">
+    <value>Appuie sur la touche ou la martèle automatiquement à votre place lorsqu'une manœuvre critique s'affiche.</value>
+  </data>
+  <data name="ATMSolver_Name" xml:space="preserve">
+    <value>Manœuvres critiques automatiques</value>
+  </data>
+  <data name="AfkDummyReset_Description" xml:space="preserve">
+    <value>Réinitialise automatiquement l'inimitié des mannequins d'entraînement si vous n'exécutez aucune action pendant un temps défini.</value>
+  </data>
+  <data name="AfkDummyReset_InactivityTimerSeconds" xml:space="preserve">
+    <value>Délai d'inactivité (secondes)</value>
+  </data>
+  <data name="AfkDummyReset_Name" xml:space="preserve">
+    <value>Réinitialisation des mannequins en cas d'inactivité</value>
+  </data>
+  <data name="AutoRecommended_Description" xml:space="preserve">
+    <value>Équipe automatiquement l'équipement recommandé au changement de job.</value>
+  </data>
+  <data name="AutoRecommended_Name" xml:space="preserve">
+    <value>Équipement recommandé automatique</value>
+  </data>
+  <data name="AutoRecommended_UpdateGearset" xml:space="preserve">
+    <value>Mettre à jour la tenue</value>
+  </data>
+  <data name="AutoSwitchGatherer_Description" xml:space="preserve">
+    <value>Passe au job de récolte approprié à l'approche d'un point de récolte lorsque Forestier et Prospecteur sont tous deux actifs. Une tenue doit exister pour ce job.</value>
+  </data>
+  <data name="AutoSwitchGatherer_Name" xml:space="preserve">
+    <value>Changement automatique de récolteur</value>
+  </data>
+  <data name="AutoSwitchGatherer_SetDelaySeconds" xml:space="preserve">
+    <value>Délai (secondes)</value>
+  </data>
+  <data name="AutoSyncFate_Description" xml:space="preserve">
+    <value>Synchronise votre niveau à l'entrée d'un ALÉA s'il est trop élevé.</value>
+  </data>
+  <data name="AutoSyncFate_DontTriggerWhenInCombat" xml:space="preserve">
+    <value>Ne pas déclencher en combat</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeARealmRebornZones" xml:space="preserve">
+    <value>Exclure les zones de “A Realm Reborn”</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeEndwalkerZones" xml:space="preserve">
+    <value>Exclure les zones de “Endwalker”</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeHeavenswardZones" xml:space="preserve">
+    <value>Exclure les zones de “Heavensward”</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeShadowbringersZones" xml:space="preserve">
+    <value>Exclure les zones de “Shadowbringers”</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeStormbloodZones" xml:space="preserve">
+    <value>Exclure les zones de “Stormblood”</value>
+  </data>
+  <data name="AutoSyncFate_Name" xml:space="preserve">
+    <value>Synchronisation automatique dans les ALÉA</value>
+  </data>
+  <data name="PandoraGathering_Description" xml:space="preserve">
+    <value>Remplace la case Récolte automatique par une version améliorée. Fonctionne sur tous les points de récolte et peut être interrompue à tout moment en décochant la case. Vos réglages sont aussi conservés d'une session à l'autre.</value>
+  </data>
+  <data name="PandoraGathering_DisabledReason" xml:space="preserve">
+    <value>Déplacé vers Gather &amp; Chill.</value>
+  </data>
+  <data name="PandoraGathering_Name" xml:space="preserve">
+    <value>Récolte automatique Pandora</value>
+  </data>
+  <data name="QueueGearsetChange_Description" xml:space="preserve">
+    <value>Si une tenue ne peut pas encore être équipée (en combat, pendant une incantation ou durant le court blocage du changement de job après un combat), elle est mise en attente puis équipée dès que possible. Changer de zone vide la file d'attente.</value>
+  </data>
+  <data name="QueueGearsetChange_GearsetQueued" xml:space="preserve">
+    <value>Tenue {0} ({1}) mise en attente. Elle sera équipée dès que les changements de tenue seront possibles.</value>
+  </data>
+  <data name="QueueGearsetChange_Name" xml:space="preserve">
+    <value>Mise en attente des changements de tenue bloqués</value>
+  </data>
+  <data name="QueueGearsetChange_OnlyQueueOutOfCombat" xml:space="preserve">
+    <value>Mettre en attente uniquement hors combat</value>
+  </data>
+  <data name="SkipMount_Description" xml:space="preserve">
+    <value>Dans une macro contenant /mount, cette ligne est ignorée si vous êtes déjà sur une monture. Fonctionne aussi avec les montures aléatoires.</value>
+  </data>
+  <data name="SkipMount_Name" xml:space="preserve">
+    <value>Ignorer “/mount” dans les macros si déjà en selle</value>
+  </data>
+  <data name="TurboController_CrossHotbarHelp" xml:space="preserve">
+    <value>S'applique uniquement lorsqu'un jeu de la croix de raccourcis est sélectionné. L2 / LT et R2 / RT ne sont alors jamais concernés.</value>
+  </data>
+  <data name="TurboController_Description" xml:space="preserve">
+    <value>Maintenez un bouton de la manette enfoncé pour l'actionner en rafale.</value>
+  </data>
+  <data name="TurboController_ExcludedButtons" xml:space="preserve">
+    <value>Boutons exclus</value>
+  </data>
+  <data name="TurboController_InCombatOnly" xml:space="preserve">
+    <value>En combat uniquement</value>
+  </data>
+  <data name="TurboController_IntervalMs" xml:space="preserve">
+    <value>Intervalle (ms)</value>
+  </data>
+  <data name="TurboController_Name" xml:space="preserve">
+    <value>Mode turbo pour manette</value>
+  </data>
+  <data name="TurboController_OnlyWhileCrossHotbarIsActive" xml:space="preserve">
+    <value>Uniquement si la croix de raccourcis est active</value>
+  </data>
+</root>

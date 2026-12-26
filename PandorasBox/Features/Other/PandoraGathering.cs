@@ -27,6 +27,7 @@ using System.Linq;
 using System.Numerics;
 using Action = Lumina.Excel.Sheets.Action;
 using static ECommons.GenericHelpers;
+using Strings = PandorasBox.Resources.Features.Other.OtherStrings;
 
 namespace PandorasBox.Features.Other;
 
@@ -141,13 +142,13 @@ public unsafe class PandoraGathering : Feature<PandoraGathering.Configs> {
 
     private Hook<AddonGathering.Delegates.NotifyQuickGatherState> quickGatherToggle = null!;
 
-    public override string Name => "Pandora Quick Gather";
+    public override string Name => Strings.PandoraGathering_Name;
 
-    public override string Description => "Replaces the Quick Gather checkbox with a new one that enables better quick gathering. Works on all nodes and can be interrupted at any point by disabling the checkbox. Also remembers your settings between sessions.";
+    public override string Description => Strings.PandoraGathering_Description;
 
     public override bool FeatureDisabled => true;
 
-    public override string DisabledReason => "Migrated to Gather & Chill.";
+    public override string DisabledReason => Strings.PandoraGathering_DisabledReason;
     public bool InDiadem => Svc.ClientState.TerritoryType == 939;
 
     private string? LocationEffect;

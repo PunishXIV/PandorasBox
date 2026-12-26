@@ -23,13 +23,14 @@ using PandorasBox.FeaturesSetup;
 using PandorasBox.Helpers;
 using PandorasBox.UI;
 using static ECommons.GenericHelpers;
+using Strings = PandorasBox.Resources.Features.UI.UIStrings;
 
 namespace PandorasBox.Features.UI;
 
 public unsafe class Desynth : Feature<Desynth.Configs> {
-    public override string Name => "Desynth All";
+    public override string Name => Strings.Desynth_Name;
 
-    public override string Description => "Adds a button to the desynthesis window to desynth all from the current dropdown. (Disclaimer: Pandora takes no responsibility for the loss of any Ultimate weapons or other rare items. Please use responsibly.)";
+    public override string Description => Strings.Desynth_Description;
 
     public override FeatureType FeatureType => FeatureType.UI;
 
@@ -70,14 +71,14 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
     public override void Enable() {
         button?.Dispose();
         button = new AddonButton(SelectorAddon, addon => addon->GetNodeById(6), AddonButton.Placement.RightOfAnchor,
-            label: () => IsMounted ? "Dismount to Desynth" : NeedsFallbackAbort ? "Desynthing. Click to Abort." : "Desynth All",
+            label: () => IsMounted ? Strings.Desynth_DismountToDesynth : NeedsFallbackAbort ? Strings.Desynth_DesynthingClickToAbort : Strings.Desynth_DesynthAll,
             onClick: OnButtonClick,
             enabled: () => !IsMounted && (!Desynthing || NeedsFallbackAbort),
             pressThroughWhen: () => NeedsFallbackAbort,
             onUpdate: UpdateColumn);
         button.Enable();
         contextMenu = new ContextMenu();
-        progressWindow = new GameProgressWindow("Desynth All", "End Desynthesis", AbortDesynth);
+        progressWindow = new GameProgressWindow(Strings.Desynth_DesynthAll, Strings.Desynth_EndDesynthesis, AbortDesynth);
         Svc.PluginInterface.UiBuilder.Draw += DrawBlockWindow;
         Svc.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, SelectorAddon, OnSelectorSetup);
         Svc.AddonLifecycle.RegisterListener(AddonEvent.PreFinalize, SelectorAddon, OnSelectorFinalize);
@@ -139,8 +140,8 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
         if (!TryGetAddonByName<AddonSalvageItemSelector>(SelectorAddon, out var addon)) return;
         if (!TryFindNextItem(addon, out _, out _)) {
             PrintModuleMessage(addon->ItemCount == 0
-                ? "There are no items in this list to desynthesise."
-                : "Nothing to desynthesise: every item in this list is blocked, in a gearset or excluded by the quality option.");
+                ? Strings.Desynth_NoItemsInList
+                : Strings.Desynth_AllItemsExcluded);
             return;
         }
 
@@ -155,7 +156,7 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
         TaskManager.Abort();
         EndStackDesynth();
         TaskManager.Enqueue(YesAlready.Unlock);
-        progressWindow?.ShowFinished(desynthedCount, "Desynthesis stopped.");
+        progressWindow?.ShowFinished(desynthedCount, Strings.Desynth_DesynthesisStopped);
     }
 
     private void StopDesynth(string status) {
@@ -167,7 +168,7 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
 
     private void TryDesynthAll() {
         if (!TryGetAddonByName<AddonSalvageItemSelector>(SelectorAddon, out var addon)) {
-            StopDesynth("Desynthesis stopped.");
+            StopDesynth(Strings.Desynth_DesynthesisStopped);
             return;
         }
 
@@ -182,7 +183,7 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
         }
 
         if (!TryFindNextItem(addon, out var inventory, out var slot)) {
-            StopDesynth("Desynthesis complete.");
+            StopDesynth(Strings.Desynth_DesynthesisComplete);
             return;
         }
 
@@ -363,7 +364,7 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
         if (quantityLeft > 0) {
             desynthedCount += stack.Quantity - quantityLeft;
             lastAttempt = null;
-            StopDesynth("Desynthesis stopped.");
+            StopDesynth(Strings.Desynth_DesynthesisStopped);
             return null;
         }
         return true;
@@ -423,7 +424,7 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
     }
 
     private static string ItemName(uint itemId)
-        => Svc.Data.GetExcelSheet<Item>().TryGetRow(itemId, out var item) ? item.Name.ExtractText() : $"Item {itemId}";
+        => Svc.Data.GetExcelSheet<Item>().TryGetRow(itemId, out var item) ? item.Name.ExtractText() : string.Format(Strings.Desynth_UnknownItem, itemId);
 
     private void SetBlocked(uint itemId, bool blocked) {
         var changed = blocked ? Config.BlockedItems.Add(itemId) : Config.BlockedItems.Remove(itemId);
@@ -462,10 +463,10 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
         var name = ItemName(itemId);
         contextMenu.Clear();
         if (Config.BlockedItems.Contains(itemId))
-            contextMenu.AddItem($"Unblock {name} from Desynth All", () => SetBlocked(itemId, false));
+            contextMenu.AddItem(string.Format(Strings.Desynth_UnblockFromDesynthAll, name), () => SetBlocked(itemId, false));
         else
-            contextMenu.AddItem($"Block {name} from Desynth All", () => SetBlocked(itemId, true));
-        contextMenu.AddItem("Open Desynth All block list", () => blockWindowOpen = true);
+            contextMenu.AddItem(string.Format(Strings.Desynth_BlockFromDesynthAll, name), () => SetBlocked(itemId, true));
+        contextMenu.AddItem(Strings.Desynth_OpenDesynthAllBlockList, () => blockWindowOpen = true);
 
         // The menu is tied to whichever window the game last opened one for; make that the desynthesis window.
         var agent = AgentContext.Instance();
@@ -536,8 +537,8 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
         var lastHeaderText = (AtkTextNode*)lastHeader;
 
         columnHeader = new TextNode {
-            String = "Auto",
-            TextTooltip = "Items with a tick will be desynthesised when you click Desynth All. Items with a cross are skipped (blocked, in a gearset, or the wrong quality).",
+            String = Strings.Desynth_Auto,
+            TextTooltip = Strings.Desynth_AutoColumnHelp,
             Position = new System.Numerics.Vector2(columnX, lastHeader->Y),
             Size = new System.Numerics.Vector2(ColumnWidth, lastHeader->Height),
             FontSize = lastHeaderText->FontSize,
@@ -681,17 +682,18 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
     private void DrawBlockWindow() {
         if (!blockWindowOpen) return;
 
+        using var font = Fonts.Body.Push();
         ImGui.SetNextWindowSize(new System.Numerics.Vector2(350, 300) * ImGuiHelpers.GlobalScale, ImGuiCond.FirstUseEver);
-        if (ImGui.Begin("Desynth All Block List###PandoraDesynthBlockList", ref blockWindowOpen)) {
-            ImGui.TextWrapped("Desynth All skips these items. Right click an item in the desynthesis window to add it.");
+        if (ImGui.Begin($"{Strings.Desynth_DesynthAllBlockList}###PandoraDesynthBlockList", ref blockWindowOpen)) {
+            ImGui.TextWrapped(Strings.Desynth_BlockListWindowHelp);
             ImGui.Separator();
 
             if (Config.BlockedItems.Count == 0)
-                ImGui.TextDisabled("No items blocked.");
+                ImGui.TextDisabled(Strings.Desynth_NoItemsBlocked);
 
             uint? toRemove = null;
             foreach (var (itemId, name) in Config.BlockedItems.Select(id => (id, ItemName(id))).OrderBy(x => x.Item2)) {
-                if (ImGui.SmallButton($"Remove##{itemId}"))
+                if (ImGui.SmallButton($"{Strings.Desynth_Remove}##{itemId}"))
                     toRemove = itemId;
                 ImGui.SameLine();
                 ImGui.TextUnformatted(name);
@@ -706,7 +708,7 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
 
     protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) => {
         ImGui.SetNextItemWidth(200 * ImGuiHelpers.GlobalScale);
-        if (ImGui.BeginCombo("Item quality to desynth", QualityLabel(Config.Quality))) {
+        if (ImGui.BeginCombo(Strings.Desynth_ItemQualityToDesynth, QualityLabel(Config.Quality))) {
             foreach (var quality in System.Enum.GetValues<QualityFilter>()) {
                 if (ImGui.Selectable(QualityLabel(quality), Config.Quality == quality)) {
                     Config.Quality = quality;
@@ -717,19 +719,19 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
             ImGui.EndCombo();
         }
 
-        hasChanged |= ImGui.Checkbox("Don't desynth items that are in a gearset", ref Config.SkipGearsetItems);
-        hasChanged |= ImGui.Checkbox("Guarantee NQ item results", ref Config.GuaranteeNqResults);
-        ImGuiComponents.HelpMarker("Ticks the game's own \"Guarantee NQ item results.\" option in the desynthesis dialog for every item, so nothing you get back is high quality.");
+        hasChanged |= ImGui.Checkbox(Strings.Desynth_SkipGearsetItems, ref Config.SkipGearsetItems);
+        hasChanged |= ImGui.Checkbox(Strings.Desynth_GuaranteeNQItemResults, ref Config.GuaranteeNqResults);
+        ImGuiComponents.HelpMarker(Strings.Desynth_GuaranteeNQHelp);
 
-        if (ImGui.Button($"Open block list ({Config.BlockedItems.Count})"))
+        if (ImGui.Button(string.Format(Strings.Desynth_OpenBlockList, Config.BlockedItems.Count)))
             blockWindowOpen = true;
-        ImGui.TextWrapped("Right click an item in the desynthesis window to add it to the block list. Blocked items are never desynthed by Desynth All.");
+        ImGui.TextWrapped(Strings.Desynth_BlockListSettingHelp);
     };
 
     private static string QualityLabel(QualityFilter quality) => quality switch {
-        QualityFilter.NormalQualityOnly => "Normal quality only",
-        QualityFilter.HighQualityOnly => "High quality only",
-        _ => "Normal and high quality",
+        QualityFilter.NormalQualityOnly => Strings.Desynth_NormalQualityOnly,
+        QualityFilter.HighQualityOnly => Strings.Desynth_HighQualityOnly,
+        _ => Strings.Desynth_NormalAndHighQuality,
     };
 
     public override void DrawDebug() {
@@ -792,7 +794,7 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
         blockWindowOpen = false;
         button?.Dispose();
         button = null;
-        if (Desynthing) StopDesynth("Desynthesis stopped.");
+        if (Desynthing) StopDesynth(Strings.Desynth_DesynthesisStopped);
         progressWindow?.Dispose();
         progressWindow = null;
         base.Disable();

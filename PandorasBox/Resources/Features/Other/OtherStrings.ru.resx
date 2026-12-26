@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ATMSolver_Description" xml:space="preserve">
+    <value>Автоматически нажимает кнопку, в том числе многократно, когда на экране ATM.</value>
+  </data>
+  <data name="ATMSolver_Name" xml:space="preserve">
+    <value>Авто-Active Time Maneuver</value>
+  </data>
+  <data name="AfkDummyReset_Description" xml:space="preserve">
+    <value>Автоматически сбрасывает агро манекенов, если вы ничего не делаете заданное время.</value>
+  </data>
+  <data name="AfkDummyReset_InactivityTimerSeconds" xml:space="preserve">
+    <value>Время бездействия (сек.)</value>
+  </data>
+  <data name="AfkDummyReset_Name" xml:space="preserve">
+    <value>Сброс манекенов при бездействии</value>
+  </data>
+  <data name="AutoRecommended_Description" xml:space="preserve">
+    <value>Автоматически надевает рекомендуемую экипировку при смене профессии.</value>
+  </data>
+  <data name="AutoRecommended_Name" xml:space="preserve">
+    <value>Автонадевание рекомендуемой экипировки</value>
+  </data>
+  <data name="AutoRecommended_UpdateGearset" xml:space="preserve">
+    <value>Обновлять комплект</value>
+  </data>
+  <data name="AutoSwitchGatherer_Description" xml:space="preserve">
+    <value>Переключает на нужную профессию собирателя, когда вы подходите к точке сбора и у вас активны и Triangulate, и Prospect. Для этой профессии должен быть комплект.</value>
+  </data>
+  <data name="AutoSwitchGatherer_Name" xml:space="preserve">
+    <value>Автосмена профессии собирателя</value>
+  </data>
+  <data name="AutoSwitchGatherer_SetDelaySeconds" xml:space="preserve">
+    <value>Задержка (сек.)</value>
+  </data>
+  <data name="AutoSyncFate_Description" xml:space="preserve">
+    <value>Синхронизирует уровень при входе в FATE, если он слишком высокий.</value>
+  </data>
+  <data name="AutoSyncFate_DontTriggerWhenInCombat" xml:space="preserve">
+    <value>Не срабатывать в бою</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeARealmRebornZones" xml:space="preserve">
+    <value>Исключить зоны «A Realm Reborn»</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeEndwalkerZones" xml:space="preserve">
+    <value>Исключить зоны «Endwalker»</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeHeavenswardZones" xml:space="preserve">
+    <value>Исключить зоны «Heavensward»</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeShadowbringersZones" xml:space="preserve">
+    <value>Исключить зоны «Shadowbringers»</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeStormbloodZones" xml:space="preserve">
+    <value>Исключить зоны «Stormblood»</value>
+  </data>
+  <data name="AutoSyncFate_Name" xml:space="preserve">
+    <value>Автосинхронизация в FATE</value>
+  </data>
+  <data name="PandoraGathering_Description" xml:space="preserve">
+    <value>Заменяет флажок Quick Gathering новым, с улучшенным быстрым сбором. Работает на всех точках сбора, и его можно прервать в любой момент, сняв флажок. Также запоминает настройки между сеансами.</value>
+  </data>
+  <data name="PandoraGathering_DisabledReason" xml:space="preserve">
+    <value>Перенесено в Gather &amp; Chill.</value>
+  </data>
+  <data name="PandoraGathering_Name" xml:space="preserve">
+    <value>Pandora Quick Gather</value>
+  </data>
+  <data name="QueueGearsetChange_Description" xml:space="preserve">
+    <value>Если комплект пока нельзя надеть (в бою, во время каста или короткого запрета на смену профессии после боя), он запоминается и надевается, как только это станет возможно. Смена зоны очищает очередь.</value>
+  </data>
+  <data name="QueueGearsetChange_GearsetQueued" xml:space="preserve">
+    <value>Комплект {0} ({1}) в очереди. Он будет надет, как только это станет возможно.</value>
+  </data>
+  <data name="QueueGearsetChange_Name" xml:space="preserve">
+    <value>Очередь заблокированной смены комплекта</value>
+  </data>
+  <data name="QueueGearsetChange_OnlyQueueOutOfCombat" xml:space="preserve">
+    <value>Добавлять в очередь только вне боя</value>
+  </data>
+  <data name="SkipMount_Description" xml:space="preserve">
+    <value>Макрос с /mount пропустит эту строку, если вы уже на маунте. Работает и с Mount Roulette в макросах</value>
+  </data>
+  <data name="SkipMount_Name" xml:space="preserve">
+    <value>Пропуск «/mount» в макросах верхом</value>
+  </data>
+  <data name="TurboController_CrossHotbarHelp" xml:space="preserve">
+    <value>Действует, только пока выбран набор Cross Hotbar. С этой настройкой L2 / LT и R2 / RT никогда не затрагиваются.</value>
+  </data>
+  <data name="TurboController_Description" xml:space="preserve">
+    <value>Быстро повторяет нажатия, пока вы удерживаете кнопку геймпада.</value>
+  </data>
+  <data name="TurboController_ExcludedButtons" xml:space="preserve">
+    <value>Исключённые кнопки</value>
+  </data>
+  <data name="TurboController_InCombatOnly" xml:space="preserve">
+    <value>Только в бою</value>
+  </data>
+  <data name="TurboController_IntervalMs" xml:space="preserve">
+    <value>Интервал (мс)</value>
+  </data>
+  <data name="TurboController_Name" xml:space="preserve">
+    <value>Турборежим геймпада</value>
+  </data>
+  <data name="TurboController_OnlyWhileCrossHotbarIsActive" xml:space="preserve">
+    <value>Только при активном Cross Hotbar</value>
+  </data>
+</root>

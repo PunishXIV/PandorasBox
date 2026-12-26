@@ -7,12 +7,13 @@ using ECommons.Throttlers;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using PandorasBox.FeaturesSetup;
+using Strings = PandorasBox.Resources.Features.Actions.ActionsStrings;
 namespace PandorasBox.Features.Actions;
 
 internal class AutoMeditation : Feature {
-    public override string Name => "Auto-Meditation";
+    public override string Name => Strings.AutoMeditation_Name;
 
-    public override string Description => "Automatically use Meditation when out of combat.";
+    public override string Description => Strings.AutoMeditation_Description;
 
     public override FeatureType FeatureType => FeatureType.Actions;
 

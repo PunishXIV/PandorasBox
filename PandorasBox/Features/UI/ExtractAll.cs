@@ -11,13 +11,14 @@ using PandorasBox.UI;
 using System;
 using static ECommons.GenericHelpers;
 using System.Collections.Generic;
+using Strings = PandorasBox.Resources.Features.UI.UIStrings;
 
 namespace PandorasBox.Features.UI;
 
 public unsafe class ExtractAll : Feature {
-    public override string Name => "Extract All Materia";
+    public override string Name => Strings.ExtractAll_Name;
 
-    public override string Description => "Adds a button to the extract materia window to start extracting all.";
+    public override string Description => Strings.ExtractAll_Description;
 
     public override FeatureType FeatureType => FeatureType.UI;
 
@@ -45,23 +46,23 @@ public unsafe class ExtractAll : Feature {
     private int currentSection;
 
     // The extraction window's tabs, in the order of its section numbers.
-    private static readonly string[] SectionNames = [
-        "Equipped", "Main Hand / Off Hand", "Head / Body / Hands", "Legs / Feet", "Ears / Neck", "Wrists / Rings", "Inventory",
+    private static string[] SectionNames => [
+        Strings.ExtractAll_Equipped, Strings.ExtractAll_MainHandOffHand, Strings.ExtractAll_HeadBodyHands, Strings.ExtractAll_LegsFeet, Strings.ExtractAll_EarsNeck, Strings.ExtractAll_WristsRings, Strings.ExtractAll_Inventory,
     ];
 
-    private string ProgressMessage => currentSection is >= 1 and <= 7 ? $"Extracting: {SectionNames[currentSection - 1]}" : "Materia Extraction";
+    private string ProgressMessage => currentSection is >= 1 and <= 7 ? string.Format(Strings.ExtractAll_Extracting, SectionNames[currentSection - 1]) : Strings.ExtractAll_MateriaExtraction;
     private int shownExtractedCount;
     private bool isShowingFinished;
 
     public override void Enable() {
         button?.Dispose();
         button = new AddonButton("Materialize", addon => AtkResNodeHelper.GetNativeNode(addon, 2), AddonButton.Placement.ReplaceAnchor,
-            label: () => NeedsFallbackAbort ? "Extracting.\nClick to abort." : "Extract All",
+            label: () => NeedsFallbackAbort ? Strings.ExtractAll_ExtractingClickToAbort : Strings.ExtractAll_ExtractAll,
             onClick: ToggleExtract,
             enabled: () => !Extracting || NeedsFallbackAbort,
             pressThroughWhen: () => NeedsFallbackAbort);
         button.Enable();
-        progressWindow = new GameProgressWindow("Extract All", "End Extraction", Abort);
+        progressWindow = new GameProgressWindow(Strings.ExtractAll_ExtractAll, Strings.ExtractAll_EndExtraction, Abort);
         Svc.AddonLifecycle.RegisterListener(AddonEvent.PostSetup, ExtractionAddon, OnExtractionSetup);
         Svc.AddonLifecycle.RegisterListener(AddonEvent.PreFinalize, ExtractionAddon, OnExtractionFinalize);
         if (TryGetAddonByName<AtkUnitBase>(ExtractionAddon, out var openAddon) && openAddon->IsReady)
@@ -129,7 +130,7 @@ public unsafe class ExtractAll : Feature {
         if (!Extracting) {
             // Don't start a run that has nothing to do; say so instead.
             if (!HasSpiritbondedItems()) {
-                PrintModuleMessage("None of your gear is fully spiritbonded, so there is nothing to extract.");
+                PrintModuleMessage(Strings.ExtractAll_NothingToExtract);
                 return;
             }
 
@@ -150,13 +151,13 @@ public unsafe class ExtractAll : Feature {
         Extracting = false;
         TaskManager.Abort();
         TaskManager.Enqueue(YesAlready.Unlock);
-        ShowFinished("Materia extraction stopped.");
+        ShowFinished(Strings.ExtractAll_MateriaExtractionStopped);
     }
 
     private void FinishExtracting() {
         Extracting = false;
         YesAlready.Unlock();
-        ShowFinished("Materia extraction complete.");
+        ShowFinished(Strings.ExtractAll_MateriaExtractionComplete);
     }
 
     private string finishedMessage = "";

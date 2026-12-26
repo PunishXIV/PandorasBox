@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CallbackCommand_Description" xml:space="preserve">
+    <value>任意のアドオンに任意のコールバックを送信します。自己責任でご利用ください。</value>
+  </data>
+  <data name="CallbackCommand_Name" xml:space="preserve">
+    <value>コールバック</value>
+  </data>
+  <data name="InteractCommand_Description" xml:space="preserve">
+    <value>現在のターゲットにアクセスします。</value>
+  </data>
+  <data name="InteractCommand_Name" xml:space="preserve">
+    <value>ターゲットにアクセス</value>
+  </data>
+  <data name="ItemLinkCommand_Description" xml:space="preserve">
+    <value>他のアイテムリンクコマンドと同様ですが、検索にも対応しています。</value>
+  </data>
+  <data name="ItemLinkCommand_Name" xml:space="preserve">
+    <value>アイテムリンク</value>
+  </data>
+  <data name="LeaveDuty_CannotLeaveDuringCombat" xml:space="preserve">
+    <value>戦闘中は退出できません。</value>
+  </data>
+  <data name="LeaveDuty_Description" xml:space="preserve">
+    <value>コンテンツからすばやく退出します。</value>
+  </data>
+  <data name="LeaveDuty_Name" xml:space="preserve">
+    <value>コンテンツから退出</value>
+  </data>
+  <data name="LeaveDuty_NotInADuty" xml:space="preserve">
+    <value>退出できるコンテンツに参加していません。</value>
+  </data>
+  <data name="MSQCountdown_Description" xml:space="preserve">
+    <value>現在の拡張で残っているメインクエストの数をチャットに表示します。</value>
+  </data>
+  <data name="MSQCountdown_ExpansionBeaten" xml:space="preserve">
+    <value>{0}のクリアおめでとうございます！次は{1}です！！！</value>
+  </data>
+  <data name="MSQCountdown_Name" xml:space="preserve">
+    <value>メインクエスト残数</value>
+  </data>
+  <data name="MSQCountdown_NoQuestsLeft" xml:space="preserve">
+    <value>おめでとうございます！残りのメインクエストはありません……今のところは！</value>
+  </data>
+  <data name="MSQCountdown_QuestsUntilCompletion" xml:space="preserve">
+    <value>現在{0}を進行中です。完了まで残り{1}クエストです。</value>
+  </data>
+  <data name="MSQCountdown_QuestsUntilNextExpansion" xml:space="preserve">
+    <value>現在{0}を進行中です。{2}まで残り{1}クエストです。</value>
+  </data>
+  <data name="MSQCountdown_UnexpectedQuestCount" xml:space="preserve">
+    <value>何かがおかしいようです。残り{0}クエストと表示されていますが、そんなはずはありません。開発者にご連絡ください。</value>
+  </data>
+  <data name="QuickPlateLink_ChangedGearset" xml:space="preserve">
+    <value>ギアセット変更: </value>
+  </data>
+  <data name="QuickPlateLink_Description" xml:space="preserve">
+    <value>複数のギアセットをまとめてミラージュプレートに紐付けます。</value>
+  </data>
+  <data name="QuickPlateLink_InvalidJobNames" xml:space="preserve">
+    <value>ジョブ名が無効です</value>
+  </data>
+  <data name="QuickPlateLink_InvalidPlateNumber" xml:space="preserve">
+    <value>ミラージュプレートの番号が無効です
+使い方: /pgl -j &lt;ジョブ&gt; -n &lt;プレート番号&gt;
+/pgl -r &lt;ロール&gt; -n &lt;プレート番号&gt;
+/pgl -g &lt;ギアセット名/番号&gt; -n &lt;プレート番号&gt;</value>
+  </data>
+  <data name="QuickPlateLink_InvalidRoleArgument" xml:space="preserve">
+    <value>引数に無効なロール名が指定されました。
+ロール: {0}</value>
+  </data>
+  <data name="QuickPlateLink_InvalidRoleNames" xml:space="preserve">
+    <value>ロール名が無効です
+有効なロール名: {0}</value>
+  </data>
+  <data name="QuickPlateLink_Name" xml:space="preserve">
+    <value>ミラージュプレート紐付け</value>
+  </data>
+  <data name="QuickPlateLink_NoMatchingGearsets" xml:space="preserve">
+    <value>{0}に一致するギアセットが見つかりません</value>
+  </data>
+  <data name="QuickPlateLink_ToUsePlate" xml:space="preserve">
+    <value>→ ミラージュプレート </value>
+  </data>
+  <data name="QuickPlateLink_Usage" xml:space="preserve">
+    <value>使い方: /pgl -j &lt;ジョブ&gt; -n &lt;プレート番号&gt;
+/pgl -r &lt;ロール&gt; -n &lt;プレート番号&gt;
+/pgl -g &lt;ギアセット名/番号&gt; -n &lt;プレート番号&gt;</value>
+  </data>
+  <data name="ResetEnmity_Description" xml:space="preserve">
+    <value>木人との戦闘状態をリセットします。引数は t(arget)（ターゲットのみ）または a(ll)（すべて）です。省略時はすべてが対象です。</value>
+  </data>
+  <data name="ResetEnmity_Name" xml:space="preserve">
+    <value>敵視リセット</value>
+  </data>
+  <data name="TestCommand_Description" xml:space="preserve">
+    <value>これはテストコマンドです。</value>
+  </data>
+  <data name="TestCommand_ExecutedWithArgument" xml:space="preserve">
+    <value>テストコマンドを引数 {0} で実行しました。</value>
+  </data>
+  <data name="TestCommand_Name" xml:space="preserve">
+    <value>テストコマンド</value>
+  </data>
+  <data name="UseItem_Description" xml:space="preserve">
+    <value>所持品のアイテムを使用します。</value>
+  </data>
+  <data name="UseItem_ItemNotFound" xml:space="preserve">
+    <value>アイテム「{0}」が見つかりません。</value>
+  </data>
+  <data name="UseItem_Name" xml:space="preserve">
+    <value>アイテムを使用</value>
+  </data>
+  <data name="UseItem_NoItemNameOrIDProvided" xml:space="preserve">
+    <value>アイテム名またはIDが指定されていません。</value>
+  </data>
+</root>

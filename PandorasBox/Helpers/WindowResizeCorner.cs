@@ -84,6 +84,7 @@ internal sealed unsafe class WindowResizeCorner : IDisposable {
 
         var scale = addon->Scale > 0 ? addon->Scale : 1f;
         var centre = new Vector2(root->ScreenX, root->ScreenY) + new Vector2(root->Width, root->Height) * scale / 2f;
+        using var labelFont = UI.Fonts.Body.Push();
         var font = ImGui.GetFont();
         var fontSize = ImGui.GetFontSize() * LabelScale;
         var textSize = ImGui.CalcTextSize(sizeLabel) * LabelScale;

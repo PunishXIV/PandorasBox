@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ActionTargeting_Description" xml:space="preserve">
+    <value>Автоматически выбирает ближайшую цель в поле зрения и переключается между целями.</value>
+  </data>
+  <data name="ActionTargeting_DontUnsetTarget" xml:space="preserve">
+    <value>Не сбрасывать цель</value>
+  </data>
+  <data name="ActionTargeting_Name" xml:space="preserve">
+    <value>Выбор цели как в экшен-играх</value>
+  </data>
+  <data name="ActionTargeting_UnsetTargetOutOfConeAlways" xml:space="preserve">
+    <value>Сбрасывать цель вне конуса обзора (всегда, используйте с осторожностью)</value>
+  </data>
+  <data name="ActionTargeting_UnsetTargetOutOfConeInCombat" xml:space="preserve">
+    <value>Сбрасывать цель вне конуса обзора (только в бою)</value>
+  </data>
+  <data name="AutoInteractDungeons_CooldownAfterInteractingSeconds" xml:space="preserve">
+    <value>Пауза после взаимодействия (сек.)</value>
+  </data>
+  <data name="AutoInteractDungeons_Description" xml:space="preserve">
+    <value>Автоматически пытается подбирать ключи, дёргать рычаги и трогать прочие штуковины. Также пробует открывать двери и тому подобное. (ОЧЕНЬ ЭКСПЕРИМЕНТАЛЬНО)</value>
+  </data>
+  <data name="AutoInteractDungeons_ExcludeCombat" xml:space="preserve">
+    <value>Кроме боя</value>
+  </data>
+  <data name="AutoInteractDungeons_ExcludeExits" xml:space="preserve">
+    <value>Исключить выходы</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractBothMethods" xml:space="preserve">
+    <value>Оба способа взаимодействия (часто сбоит, используйте с осторожностью)</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractMethod1" xml:space="preserve">
+    <value>Способ взаимодействия 1 (работает с большинством объектов)</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractMethod2" xml:space="preserve">
+    <value>Способ взаимодействия 2 (работает там, где не работает способ 1)</value>
+  </data>
+  <data name="AutoInteractDungeons_MaxHeightDifferenceYalms" xml:space="preserve">
+    <value>Макс. разница высот (ялмы)</value>
+  </data>
+  <data name="AutoInteractDungeons_Name" xml:space="preserve">
+    <value>Автовзаимодействие с объектами в подземельях</value>
+  </data>
+  <data name="AutoInteractDungeons_OnlyAttemptWhilstNotMoving" xml:space="preserve">
+    <value>Пробовать, только когда вы стоите на месте</value>
+  </data>
+  <data name="AutoInteractGathering_CooldownAfterGatheringSeconds" xml:space="preserve">
+    <value>Пауза после сбора (сек.)</value>
+  </data>
+  <data name="AutoInteractGathering_Description" xml:space="preserve">
+    <value>Начинает сбор, когда вы достаточно близко к точке сбора и на нужной профессии.</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeBotanistNodes" xml:space="preserve">
+    <value>Исключить точки сбора Botanist</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeIslandNodes" xml:space="preserve">
+    <value>Исключить точки сбора на Island Sanctuary</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeMinerNodes" xml:space="preserve">
+    <value>Исключить точки сбора Miner</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeNodesWithoutFullDurability" xml:space="preserve">
+    <value>Исключить точки сбора с неполной прочностью</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeSpearfishingNodes" xml:space="preserve">
+    <value>Исключить точки подводной охоты</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedEphemeralNodes" xml:space="preserve">
+    <value>Исключить временные Ephemeral Nodes</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedLegendaryNodes" xml:space="preserve">
+    <value>Исключить временные Legendary Nodes</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedUnspoiledNodes" xml:space="preserve">
+    <value>Исключить временные Unspoiled Nodes</value>
+  </data>
+  <data name="AutoInteractGathering_Name" xml:space="preserve">
+    <value>Автовзаимодействие с точками сбора</value>
+  </data>
+  <data name="AutoInteractGathering_RequiredGPToInteract" xml:space="preserve">
+    <value>Необходимо GP для взаимодействия (&gt;=)</value>
+  </data>
+  <data name="AutoInteractGathering_ZoneWhitelist" xml:space="preserve">
+    <value>Разрешённые зоны</value>
+  </data>
+  <data name="AutoOpenChests_Description" xml:space="preserve">
+    <value>Подойдите к сундуку, и он откроется автоматически. (Не работает с сундуками в Deep Dungeon)</value>
+  </data>
+  <data name="AutoOpenChests_ImmediatelyCloseLootWindowAfterOpening" xml:space="preserve">
+    <value>Сразу закрывать окно добычи после открытия</value>
+  </data>
+  <data name="AutoOpenChests_Name" xml:space="preserve">
+    <value>Автооткрытие сундуков</value>
+  </data>
+  <data name="AutoOpenChests_OpenChestsInHighEndDuties" xml:space="preserve">
+    <value>Открывать сундуки в High-end Duty</value>
+  </data>
+  <data name="FATETargeting_Description" xml:space="preserve">
+    <value>Когда вы в FATE и можете участвовать (уровень синхронизирован), автоматически выбирает целью врагов этого FATE.</value>
+  </data>
+  <data name="FATETargeting_Name" xml:space="preserve">
+    <value>Режим выбора цели в FATE</value>
+  </data>
+  <data name="MaxDistanceYalms" xml:space="preserve">
+    <value>Макс. расстояние (ялмы)</value>
+  </data>
+  <data name="SetDelaySeconds" xml:space="preserve">
+    <value>Задержка (сек.)</value>
+  </data>
+</root>

@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using Strings = PandorasBox.Resources.General.GeneralStrings;
 
 namespace PandorasBox.Helpers;
 
@@ -42,21 +43,21 @@ internal sealed class ItemSearch {
         if (!Settings.SearchCategories || item is not { } found) return false;
         if (found.ItemUICategory.ValueNullable is { } uiCategory && TextMatches(uiCategory.Name.ExtractText())) return true;
         // Mounts, minions and the like are filed under "Other" or "Miscellany", so they're found by what using them unlocks.
-        if (found.ItemAction.ValueNullable is { } action && UnlockKinds.TryGetValue(action.Action.RowId, out var unlockKind) && TextMatches(unlockKind)) return true;
+        if (found.ItemAction.ValueNullable is { } action && UnlockKind(action.Action.RowId) is { } unlockKind && TextMatches(unlockKind)) return true;
 
         return found.ClassJobCategory.RowId != 0 && Array.Exists(JobTerms(found.ClassJobCategory.RowId), TextMatches);
     }
 
-    // Keyed by ItemAction.Action.
-    private static readonly Dictionary<uint, string> UnlockKinds = new() {
-        [853] = "Minion",
-        [1013] = "Barding",
-        [1322] = "Mount",
-        [3357] = "Triple Triad Card",
-        [20086] = "Fashion Accessory",
-        [25183] = "Orchestrion Roll",
-        [29459] = "Framer's Kit",
-        [37312] = "Facewear",
+    private static string? UnlockKind(uint itemActionActionId) => itemActionActionId switch {
+        853 => Strings.ItemSearch_Minion,
+        1013 => Strings.ItemSearch_Barding,
+        1322 => Strings.ItemSearch_Mount,
+        3357 => Strings.ItemSearch_TripleTriadCard,
+        20086 => Strings.ItemSearch_FashionAccessory,
+        25183 => Strings.ItemSearch_OrchestrionRoll,
+        29459 => Strings.ItemSearch_FramersKit,
+        37312 => Strings.ItemSearch_Facewear,
+        _ => null,
     };
 
     private static readonly Dictionary<uint, string[]> JobTermsByClassJobCategory = [];

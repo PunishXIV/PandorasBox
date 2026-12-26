@@ -1,0 +1,513 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Above" xml:space="preserve">
+    <value>Сверху</value>
+  </data>
+  <data name="AutoJoinPF_Description" xml:space="preserve">
+    <value>При щелчке по объявлению в Party Finder пропускает окно описания и сразу нажимает кнопку вступления.</value>
+  </data>
+  <data name="AutoJoinPF_Name" xml:space="preserve">
+    <value>Автовступление в группы Party Finder</value>
+  </data>
+  <data name="AutoSelectTurnin_AutomaticallyConfirm" xml:space="preserve">
+    <value>Подтверждать автоматически</value>
+  </data>
+  <data name="AutoSelectTurnin_Description" xml:space="preserve">
+    <value>Когда нужно выбрать предмет для сдачи, автоматически заполняет окно.</value>
+  </data>
+  <data name="AutoSelectTurnin_Name" xml:space="preserve">
+    <value>Автовыбор предметов для сдачи</value>
+  </data>
+  <data name="AutoVoteMvp_CommendGivenTo" xml:space="preserve">
+    <value>Похвалу получает </value>
+  </data>
+  <data name="AutoVoteMvp_Description" xml:space="preserve">
+    <value>Автоматически отдаёт похвалу случайному игроку вашей группы в конце подземелья.</value>
+  </data>
+  <data name="AutoVoteMvp_ExcludePartyMembersThatDie" xml:space="preserve">
+    <value>Исключать погибавших участников группы</value>
+  </data>
+  <data name="AutoVoteMvp_HideChatMessage" xml:space="preserve">
+    <value>Скрывать сообщение в чате</value>
+  </data>
+  <data name="AutoVoteMvp_HowManyTimes" xml:space="preserve">
+    <value>Сколько раз?</value>
+  </data>
+  <data name="AutoVoteMvp_Name" xml:space="preserve">
+    <value>Автопохвала после подземелья</value>
+  </data>
+  <data name="AutoVoteMvp_NoPriority" xml:space="preserve">
+    <value>Без приоритета</value>
+  </data>
+  <data name="AutoVoteMvp_PrioritizeDPSVote" xml:space="preserve">
+    <value>Приоритет DPS</value>
+  </data>
+  <data name="AutoVoteMvp_PrioritizeHealerVote" xml:space="preserve">
+    <value>Приоритет хилеру</value>
+  </data>
+  <data name="AutoVoteMvp_PrioritizeTankVote" xml:space="preserve">
+    <value>Приоритет танку</value>
+  </data>
+  <data name="AutoVoteMvp_ResetDeathTrackerOnWipe" xml:space="preserve">
+    <value>Сбрасывать счётчик смертей при вайпе</value>
+  </data>
+  <data name="Below" xml:space="preserve">
+    <value>Снизу</value>
+  </data>
+  <data name="CloseMapOnTeleport_Description" xml:space="preserve">
+    <value>Закрывает окно карты, когда вы начинаете применять Teleport.</value>
+  </data>
+  <data name="CloseMapOnTeleport_Name" xml:space="preserve">
+    <value>Закрытие карты при телепортации</value>
+  </data>
+  <data name="CloseMapOnTeleport_SetDelaySeconds" xml:space="preserve">
+    <value>Задержка (сек.)</value>
+  </data>
+  <data name="Columns" xml:space="preserve">
+    <value>Колонки</value>
+  </data>
+  <data name="DefaultVendorValue_DefaultValue" xml:space="preserve">
+    <value>Значение по умолчанию</value>
+  </data>
+  <data name="DefaultVendorValue_Description" xml:space="preserve">
+    <value>Задаёт количество по умолчанию при покупке предметов у торговцев</value>
+  </data>
+  <data name="DefaultVendorValue_Name" xml:space="preserve">
+    <value>Количество при покупке у торговца</value>
+  </data>
+  <data name="Desynth_AllItemsExcluded" xml:space="preserve">
+    <value>Разбирать нечего: все предметы в этом списке заблокированы, входят в комплект или исключены настройкой качества.</value>
+  </data>
+  <data name="Desynth_Auto" xml:space="preserve">
+    <value>Авто</value>
+  </data>
+  <data name="Desynth_AutoColumnHelp" xml:space="preserve">
+    <value>Предметы с галочкой будут разобраны при нажатии «Разобрать всё». Предметы с крестиком пропускаются (заблокированы, входят в комплект или не того качества).</value>
+  </data>
+  <data name="Desynth_BlockFromDesynthAll" xml:space="preserve">
+    <value>Заблокировать {0} для «Разобрать всё»</value>
+  </data>
+  <data name="Desynth_BlockListSettingHelp" xml:space="preserve">
+    <value>Чтобы добавить предмет в список блокировки, щёлкните по нему правой кнопкой в окне разбора. «Разобрать всё» никогда не разбирает заблокированные предметы.</value>
+  </data>
+  <data name="Desynth_BlockListWindowHelp" xml:space="preserve">
+    <value>«Разобрать всё» пропускает эти предметы. Чтобы добавить предмет, щёлкните по нему правой кнопкой в окне разбора.</value>
+  </data>
+  <data name="Desynth_Description" xml:space="preserve">
+    <value>Добавляет в окно разбора кнопку, которая разбирает всё из текущего списка. (Предупреждение: Pandora не несёт ответственности за потерю оружия Ultimate и других редких предметов. Используйте с умом.)</value>
+  </data>
+  <data name="Desynth_DesynthAll" xml:space="preserve">
+    <value>Разобрать всё</value>
+  </data>
+  <data name="Desynth_DesynthAllBlockList" xml:space="preserve">
+    <value>Список блокировки «Разобрать всё»</value>
+  </data>
+  <data name="Desynth_DesynthesisComplete" xml:space="preserve">
+    <value>Разбор завершён.</value>
+  </data>
+  <data name="Desynth_DesynthesisStopped" xml:space="preserve">
+    <value>Разбор остановлен.</value>
+  </data>
+  <data name="Desynth_DesynthingClickToAbort" xml:space="preserve">
+    <value>Разбор. Нажмите для отмены.</value>
+  </data>
+  <data name="Desynth_DismountToDesynth" xml:space="preserve">
+    <value>Спешьтесь</value>
+  </data>
+  <data name="Desynth_EndDesynthesis" xml:space="preserve">
+    <value>Завершить разбор</value>
+  </data>
+  <data name="Desynth_GuaranteeNQHelp" xml:space="preserve">
+    <value>Для каждого предмета включает в окне разбора игровую настройку «Guarantee NQ item results.», поэтому вы не получите ничего высокого качества.</value>
+  </data>
+  <data name="Desynth_GuaranteeNQItemResults" xml:space="preserve">
+    <value>Гарантировать результат NQ</value>
+  </data>
+  <data name="Desynth_HighQualityOnly" xml:space="preserve">
+    <value>Только высокое качество</value>
+  </data>
+  <data name="Desynth_ItemQualityToDesynth" xml:space="preserve">
+    <value>Качество предметов для разбора</value>
+  </data>
+  <data name="Desynth_Name" xml:space="preserve">
+    <value>Разобрать всё</value>
+  </data>
+  <data name="Desynth_NoItemsBlocked" xml:space="preserve">
+    <value>Нет заблокированных предметов.</value>
+  </data>
+  <data name="Desynth_NoItemsInList" xml:space="preserve">
+    <value>В этом списке нет предметов для разбора.</value>
+  </data>
+  <data name="Desynth_NormalAndHighQuality" xml:space="preserve">
+    <value>Обычное и высокое качество</value>
+  </data>
+  <data name="Desynth_NormalQualityOnly" xml:space="preserve">
+    <value>Только обычное качество</value>
+  </data>
+  <data name="Desynth_OpenBlockList" xml:space="preserve">
+    <value>Открыть список блокировки ({0})</value>
+  </data>
+  <data name="Desynth_OpenDesynthAllBlockList" xml:space="preserve">
+    <value>Открыть список блокировки «Разобрать всё»</value>
+  </data>
+  <data name="Desynth_Remove" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Desynth_SkipGearsetItems" xml:space="preserve">
+    <value>Не разбирать предметы из комплектов</value>
+  </data>
+  <data name="Desynth_UnblockFromDesynthAll" xml:space="preserve">
+    <value>Разблокировать {0} для «Разобрать всё»</value>
+  </data>
+  <data name="Desynth_UnknownItem" xml:space="preserve">
+    <value>Предмет {0}</value>
+  </data>
+  <data name="DisableKnownGlam_Description" xml:space="preserve">
+    <value>Не даёт перенести предмет в Glamour Dresser, если он там уже есть</value>
+  </data>
+  <data name="DisableKnownGlam_Name" xml:space="preserve">
+    <value>Отключение известных предметов в Glamour Creation</value>
+  </data>
+  <data name="EnableYesButtons_Description" xml:space="preserve">
+    <value>Автоматически делает активной кнопку «Да» в окнах «Да/Нет», даже если обычно сначала нужно поставить галочку.</value>
+  </data>
+  <data name="EnableYesButtons_Name" xml:space="preserve">
+    <value>Всегда активные кнопки «Да»</value>
+  </data>
+  <data name="EntrustChocoboDuplicates_Description" xml:space="preserve">
+    <value>Добавляет внизу сумки чокобо кнопку, которая складывает в неё дубликаты.</value>
+  </data>
+  <data name="EntrustChocoboDuplicates_EntrustDuplicates" xml:space="preserve">
+    <value>Сложить дубли</value>
+  </data>
+  <data name="EntrustChocoboDuplicates_Name" xml:space="preserve">
+    <value>Дубликаты в сумку чокобо</value>
+  </data>
+  <data name="EntrustChocoboDuplicates_NoDuplicates" xml:space="preserve">
+    <value>В вашем инвентаре нет предметов, которые уже лежат в сумке чокобо.</value>
+  </data>
+  <data name="EqualInventories" xml:space="preserve">
+    <value>Инвентарей: {0} × {1}</value>
+  </data>
+  <data name="ExtractAll_Description" xml:space="preserve">
+    <value>Добавляет в окно извлечения материи кнопку, которая извлекает всё.</value>
+  </data>
+  <data name="ExtractAll_EarsNeck" xml:space="preserve">
+    <value>Уши / шея</value>
+  </data>
+  <data name="ExtractAll_EndExtraction" xml:space="preserve">
+    <value>Завершить извлечение</value>
+  </data>
+  <data name="ExtractAll_Equipped" xml:space="preserve">
+    <value>Надето</value>
+  </data>
+  <data name="ExtractAll_ExtractAll" xml:space="preserve">
+    <value>Извлечь всё</value>
+  </data>
+  <data name="ExtractAll_Extracting" xml:space="preserve">
+    <value>Извлечение: {0}</value>
+  </data>
+  <data name="ExtractAll_ExtractingClickToAbort" xml:space="preserve">
+    <value>Извлечение.
+Нажмите для отмены.</value>
+  </data>
+  <data name="ExtractAll_HeadBodyHands" xml:space="preserve">
+    <value>Голова / тело / руки</value>
+  </data>
+  <data name="ExtractAll_Inventory" xml:space="preserve">
+    <value>Инвентарь</value>
+  </data>
+  <data name="ExtractAll_LegsFeet" xml:space="preserve">
+    <value>Ноги / ступни</value>
+  </data>
+  <data name="ExtractAll_MainHandOffHand" xml:space="preserve">
+    <value>Основная / вторая рука</value>
+  </data>
+  <data name="ExtractAll_MateriaExtraction" xml:space="preserve">
+    <value>Извлечение материи</value>
+  </data>
+  <data name="ExtractAll_MateriaExtractionComplete" xml:space="preserve">
+    <value>Извлечение материи завершено.</value>
+  </data>
+  <data name="ExtractAll_MateriaExtractionStopped" xml:space="preserve">
+    <value>Извлечение материи остановлено.</value>
+  </data>
+  <data name="ExtractAll_Name" xml:space="preserve">
+    <value>Извлечение всей материи</value>
+  </data>
+  <data name="ExtractAll_NothingToExtract" xml:space="preserve">
+    <value>Ни у одного предмета экипировки нет полного Spiritbond, извлекать нечего.</value>
+  </data>
+  <data name="ExtractAll_WristsRings" xml:space="preserve">
+    <value>Запястья / кольца</value>
+  </data>
+  <data name="FCChestQuickDeposit_CtrlPlusRightClickShortcut" xml:space="preserve">
+    <value>Быстрое действие: Ctrl + правая кнопка мыши</value>
+  </data>
+  <data name="FCChestQuickDeposit_DepositIntoFCChest" xml:space="preserve">
+    <value>Положить в сундук FC</value>
+  </data>
+  <data name="FCChestQuickDeposit_Description" xml:space="preserve">
+    <value>Пока открыт сундук FC, добавляет в контекстное меню предметов пункты, чтобы быстро положить их в сундук или забрать из него.</value>
+  </data>
+  <data name="FCChestQuickDeposit_Name" xml:space="preserve">
+    <value>Быстрый обмен с сундуком FC</value>
+  </data>
+  <data name="FCChestQuickDeposit_WithdrawFromFCChest" xml:space="preserve">
+    <value>Забрать из сундука FC</value>
+  </data>
+  <data name="GCVendorDefault_BottomTab" xml:space="preserve">
+    <value>Нижняя вкладка</value>
+  </data>
+  <data name="GCVendorDefault_Description" xml:space="preserve">
+    <value>Задаёт вкладку, которая выбрана при открытии меню Grand Company.</value>
+  </data>
+  <data name="GCVendorDefault_MiddleTab" xml:space="preserve">
+    <value>Средняя вкладка</value>
+  </data>
+  <data name="GCVendorDefault_Name" xml:space="preserve">
+    <value>Вкладка магазина Grand Company по умолчанию</value>
+  </data>
+  <data name="GCVendorDefault_SelectCategory" xml:space="preserve">
+    <value>Выберите категорию</value>
+  </data>
+  <data name="GCVendorDefault_SelectRank" xml:space="preserve">
+    <value>Выберите ранг</value>
+  </data>
+  <data name="GCVendorDefault_TopTab" xml:space="preserve">
+    <value>Верхняя вкладка</value>
+  </data>
+  <data name="GameFunctionsNotFound" xml:space="preserve">
+    <value>Функции игры для этого патча не найдены.</value>
+  </data>
+  <data name="InventoriesWithSmallerLast" xml:space="preserve">
+    <value>Инвентарей: {0} ({1} × {2} и 1 × {3})</value>
+  </data>
+  <data name="InventoryLargerPages_CrystalsNextToInventory" xml:space="preserve">
+    <value>Кристаллы у инвентаря</value>
+  </data>
+  <data name="InventoryLargerPages_Description" xml:space="preserve">
+    <value>Располагает 140 ячеек инвентаря в любом числе колонок и, при желании, в меньшем числе более крупных инвентарей: в обычном, большом и расширенном окне инвентаря.</value>
+  </data>
+  <data name="InventoryLargerPages_KeepCrystalsWithKeyItems" xml:space="preserve">
+    <value>Оставить кристаллы рядом с ключевыми предметами, на их вкладке (расширенное окно, если ключевые предметы не под инвентарями)</value>
+  </data>
+  <data name="InventoryLargerPages_Name" xml:space="preserve">
+    <value>Увеличенный инвентарь</value>
+  </data>
+  <data name="InventoryLargerPages_ShowKeyItemsUnderBags" xml:space="preserve">
+    <value>Показывать ключевые предметы под инвентарями, без отдельной вкладки (большое и расширенное окна)</value>
+  </data>
+  <data name="InventorySearch_Description" xml:space="preserve">
+    <value>Добавляет поле поиска в инвентарь, сумку чокобо, инвентарь помощника и Armoury Chest. Неподходящие предметы затемняются. Можно включить регулярные выражения и поиск по категории или профессии.</value>
+  </data>
+  <data name="InventorySearch_Name" xml:space="preserve">
+    <value>Поиск в инвентаре</value>
+  </data>
+  <data name="InventorySearch_StrongerDimming" xml:space="preserve">
+    <value>Более сильное затемнение (сильнее приглушать неподходящие предметы)</value>
+  </data>
+  <data name="LayoutWithRows" xml:space="preserve">
+    <value>{0}, рядов: {1} × {2}</value>
+  </data>
+  <data name="Left" xml:space="preserve">
+    <value>Слева</value>
+  </data>
+  <data name="LockWindowSize" xml:space="preserve">
+    <value>Закрепить размер окна</value>
+  </data>
+  <data name="LockWindowSizeSetting" xml:space="preserve">
+    <value>Закрепить размер окна (нельзя менять, перетаскивая угол; доступно и по щелчку правой кнопкой по окну)</value>
+  </data>
+  <data name="OnIts" xml:space="preserve">
+    <value>Положение:</value>
+  </data>
+  <data name="OneInventory" xml:space="preserve">
+    <value>Инвентарей: 1 × {0}</value>
+  </data>
+  <data name="OpenAllCoffers_Description" xml:space="preserve">
+    <value>Добавляет пункт «Открыть все» в контекстное меню различных предметов, которые складываются в стопки и открываются из инвентаря.</value>
+  </data>
+  <data name="OpenAllCoffers_Name" xml:space="preserve">
+    <value>Пункт «Открыть все» для Coffer</value>
+  </data>
+  <data name="OpenAllCoffers_OpenAll" xml:space="preserve">
+    <value>Открыть все</value>
+  </data>
+  <data name="PartyFinderShowMore_Description" xml:space="preserve">
+    <value>Повышает лимит показа с 50 до 100, которые на самом деле допускает игра.</value>
+  </data>
+  <data name="PartyFinderShowMore_Name" xml:space="preserve">
+    <value>Больше объявлений в Party Finder</value>
+  </data>
+  <data name="QuickLowerQuality_Description" xml:space="preserve">
+    <value>Автоматически подтверждает окно понижения качества.</value>
+  </data>
+  <data name="QuickLowerQuality_Name" xml:space="preserve">
+    <value>Быстрое понижение качества</value>
+  </data>
+  <data name="ReduceAll_AetherialReduction" xml:space="preserve">
+    <value>Aetherial Reduction</value>
+  </data>
+  <data name="ReduceAll_AetherialReductionComplete" xml:space="preserve">
+    <value>Aetherial Reduction: завершено.</value>
+  </data>
+  <data name="ReduceAll_AetherialReductionStopped" xml:space="preserve">
+    <value>Aetherial Reduction: остановлено.</value>
+  </data>
+  <data name="ReduceAll_Description" xml:space="preserve">
+    <value>Добавляет в Aetherial Reduction кнопку для обработки всех предметов.</value>
+  </data>
+  <data name="ReduceAll_DismountToReduce" xml:space="preserve">
+    <value>Спешьтесь</value>
+  </data>
+  <data name="ReduceAll_EndReduction" xml:space="preserve">
+    <value>Завершить редукцию</value>
+  </data>
+  <data name="ReduceAll_Name" xml:space="preserve">
+    <value>Редукция всех предметов</value>
+  </data>
+  <data name="ReduceAll_NoItemsInList" xml:space="preserve">
+    <value>В этом списке нет предметов для редукции.</value>
+  </data>
+  <data name="ReduceAll_ReduceAll" xml:space="preserve">
+    <value>Редукция всего</value>
+  </data>
+  <data name="ReduceAll_ReducingClickToAbort" xml:space="preserve">
+    <value>Редукция.
+Нажмите для отмены.</value>
+  </data>
+  <data name="RefreshPF_Description" xml:space="preserve">
+    <value>Обновляет Party Finder через заданные промежутки времени</value>
+  </data>
+  <data name="RefreshPF_Name" xml:space="preserve">
+    <value>Автообновление Party Finder</value>
+  </data>
+  <data name="RefreshPF_RefreshIntervalSeconds" xml:space="preserve">
+    <value>Интервал обновления (сек.)</value>
+  </data>
+  <data name="ResizeLabel" xml:space="preserve">
+    <value>Колонок: {0}, ячеек в инвентаре: {1}</value>
+  </data>
+  <data name="RetainerLargerPages_CrystalsInTheExpandedRetainerInventory" xml:space="preserve">
+    <value>Кристаллы в расширенном инвентаре помощника</value>
+  </data>
+  <data name="RetainerLargerPages_Description" xml:space="preserve">
+    <value>Показывает 175 ячеек помощника в инвентарях выбранного размера и с выбранным числом колонок вместо 5 инвентарей по 35, как в обычном, так и в расширенном инвентаре помощника. Лучше всего работает с расширенным видом.</value>
+  </data>
+  <data name="RetainerLargerPages_Expand" xml:space="preserve">
+    <value>Развернуть</value>
+  </data>
+  <data name="RetainerLargerPages_ExpandHelp" xml:space="preserve">
+    <value>Перейти к расширенному инвентарю помощника (меняет и настройку в самой игре)</value>
+  </data>
+  <data name="RetainerLargerPages_Name" xml:space="preserve">
+    <value>Увеличенный инвентарь помощника</value>
+  </data>
+  <data name="RetainerLargerPages_NextToInventory" xml:space="preserve">
+    <value>У инвентаря</value>
+  </data>
+  <data name="Right" xml:space="preserve">
+    <value>Справа</value>
+  </data>
+  <data name="ShopSearch_AffordableOnly" xml:space="preserve">
+    <value>Только доступные</value>
+  </data>
+  <data name="ShopSearch_BestGear" xml:space="preserve">
+    <value>Лучшее</value>
+  </data>
+  <data name="ShopSearch_Description" xml:space="preserve">
+    <value>Добавляет поле поиска в окна магазинов за гил, обмена валюты, обмена предметов и обмена Grand Company. Фильтрует по названию предмета, с возможностью включить регулярные выражения и поиск по категории или профессии, и может скрывать предметы, которые у вас есть или уже изучены. В окнах обмена предметов также можно показывать только то, что вам по карману. </value>
+  </data>
+  <data name="ShopSearch_DescriptionItemExchange" xml:space="preserve">
+    <value>В Sundry Splendors и окне Item Exchange за скрипы также может скрывать предметы, которые у вас уже есть или вам не по карману, фильтровать по уровню предмета (введите, например, «il 130», «il 120-140» или «il 130+»), переходить к следующей странице с совпадениями и возвращаться к категории вашей профессии.</value>
+  </data>
+  <data name="ShopSearch_HideOwned" xml:space="preserve">
+    <value>Скрыть имеющиеся</value>
+  </data>
+  <data name="ShopSearch_HideOwnedCountsRetainers" xml:space="preserve">
+    <value>«Скрыть имеющиеся» учитывает и помощников, через MogVault, если он установлен</value>
+  </data>
+  <data name="ShopSearch_MyJob" xml:space="preserve">
+    <value>Моя профессия</value>
+  </data>
+  <data name="ShopSearch_Name" xml:space="preserve">
+    <value>Поиск в магазинах</value>
+  </data>
+  <data name="ShopSearch_NextMatch" xml:space="preserve">
+    <value>Далее ({0})</value>
+  </data>
+  <data name="ShopSearch_SearchHelpCategories" xml:space="preserve">
+    <value>Ячейка экипировки, профессия или категория, например ring, PLD или Disciple of the Land</value>
+  </data>
+  <data name="ShopSearch_SearchHelpCategoriesOff" xml:space="preserve">
+    <value>Включите «Искать также по категориям и профессиям» в настройках Pandora's Box, чтобы искать и по ячейке экипировки или профессии.</value>
+  </data>
+  <data name="ShopSearch_SearchHelpIntro" xml:space="preserve">
+    <value>Ищет по названиям предметов. Также можно ввести:</value>
+  </data>
+  <data name="ShopSearch_SearchHelpItemLevel" xml:space="preserve">
+    <value>il 130 – уровень предмета 130</value>
+  </data>
+  <data name="ShopSearch_SearchHelpItemLevelMinimum" xml:space="preserve">
+    <value>il 130+ – уровень предмета 130 и выше</value>
+  </data>
+  <data name="ShopSearch_SearchHelpItemLevelRange" xml:space="preserve">
+    <value>il 120-140 – уровень предмета от 120 до 140</value>
+  </data>
+  <data name="ShopSearch_SearchHelpNextMatch" xml:space="preserve">
+    <value>Кнопка переходит к другой странице с совпадениями.</value>
+  </data>
+  <data name="ShopSearch_SearchHelpRegex" xml:space="preserve">
+    <value>Регулярные выражения включены, например ^Augmented|Choker$</value>
+  </data>
+  <data name="ShopSearch_ShowHideOwnedCheckbox" xml:space="preserve">
+    <value>Показывать флажок «Скрыть имеющиеся» также в магазинах за гил, обмене валюты и обмене Grand Company</value>
+  </data>
+  <data name="SlotsPerInventory" xml:space="preserve">
+    <value>Ячеек в инвентаре</value>
+  </data>
+  <data name="StickyQuickPanel_Description" xml:space="preserve">
+    <value>Не даёт Command Panel закрываться во время экранов загрузки.</value>
+  </data>
+  <data name="StickyQuickPanel_Name" xml:space="preserve">
+    <value>Закреплённая Command Panel</value>
+  </data>
+  <data name="TitleSearch_Description" xml:space="preserve">
+    <value>Добавляет поле поиска в окно выбора титула и показывает только титулы, содержащие введённый текст.</value>
+  </data>
+  <data name="TitleSearch_Name" xml:space="preserve">
+    <value>Поиск титулов</value>
+  </data>
+  <data name="TradeAllCollectibles_Description" xml:space="preserve">
+    <value>Добавляет в окно Collectables кнопку «Обменять всё» для выбранного предмета.</value>
+  </data>
+  <data name="TradeAllCollectibles_Name" xml:space="preserve">
+    <value>Обмен всех Collectables</value>
+  </data>
+  <data name="TradeAllCollectibles_NothingToTrade" xml:space="preserve">
+    <value>У вас нечего обменять для выбранного предмета.</value>
+  </data>
+  <data name="TradeAllCollectibles_TradeAll" xml:space="preserve">
+    <value>Обменять всё</value>
+  </data>
+  <data name="TradeAllCollectibles_TradingClickToAbort" xml:space="preserve">
+    <value>Обмен.
+Нажмите для отмены.</value>
+  </data>
+  <data name="UnlockWindowSize" xml:space="preserve">
+    <value>Открепить размер окна</value>
+  </data>
+</root>

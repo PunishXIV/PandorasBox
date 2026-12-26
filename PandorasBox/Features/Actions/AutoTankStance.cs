@@ -8,34 +8,35 @@ using ECommons.GameHelpers;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.Fate;
 using PandorasBox.FeaturesSetup;
+using Strings = PandorasBox.Resources.Features.Actions.ActionsStrings;
 
 namespace PandorasBox.Features.Actions;
 
 public unsafe class AutoTankStance : Feature<AutoTankStance.Configs> {
-    public override string Name => "Auto-Tank Stance";
-    public override string Description => "Activates your tank stance automatically upon job switching or entering a dungeon.";
+    public override string Name => Strings.AutoTankStance_Name;
+    public override string Description => Strings.AutoTankStance_Description;
     public override FeatureType FeatureType => FeatureType.Actions;
 
     public List<uint> Stances { get; set; } = [79, 91, 743, 1833];
     public uint MainTank = 0;
 
     public class Configs : FeatureConfig {
-        [FeatureConfigOption("Set delay (seconds)", FloatMin = 0.1f, FloatMax = 10f, EditorSize = 300, EnforcedLimit = true)]
+        [FeatureConfigOption(nameof(Strings.SetDelaySeconds), FloatMin = 0.1f, FloatMax = 10f, EditorSize = 300, EnforcedLimit = true)]
         public float Throttle = 0.1f;
 
-        [FeatureConfigOption("Activate when party size is less than or equal to", IntMin = 1, IntMax = 8, EditorSize = 300)]
+        [FeatureConfigOption(nameof(Strings.AutoTankStance_ActivateAtPartySizeOrLess), IntMin = 1, IntMax = 8, EditorSize = 300)]
         public int MaxParty = 1;
 
-        [FeatureConfigOption("Function only in a duty", "", 1)]
+        [FeatureConfigOption(nameof(Strings.FunctionOnlyInADuty), "", 1)]
         public bool OnlyInDuty = false;
 
-        [FeatureConfigOption("Activate if main tank dies (respects party size option)", "", 2)]
+        [FeatureConfigOption(nameof(Strings.AutoTankStance_ActivateIfMainTankDies), "", 2)]
         public bool ActivateOnDeath = false;
 
-        [FeatureConfigOption("Only activate on entrance if no other tank has stance", "", 3)]
+        [FeatureConfigOption(nameof(Strings.AutoTankStance_OnlyIfNoOtherTankHasStance), "", 3)]
         public bool NoOtherTanks = false;
 
-        [FeatureConfigOption("Activate when synced to a fate", "", 4)]
+        [FeatureConfigOption(nameof(Strings.AutoTankStance_ActivateWhenSyncedToAFate), "", 4)]
         public bool ActivateInFate = false;
     }
 

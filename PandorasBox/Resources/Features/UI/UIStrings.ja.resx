@@ -1,0 +1,513 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Above" xml:space="preserve">
+    <value>上</value>
+  </data>
+  <data name="AutoJoinPF_Description" xml:space="preserve">
+    <value>パーティ募集の項目をクリックしたとき、詳細ウィンドウを省略して参加ボタンを自動で押します。</value>
+  </data>
+  <data name="AutoJoinPF_Name" xml:space="preserve">
+    <value>パーティ募集に自動参加</value>
+  </data>
+  <data name="AutoSelectTurnin_AutomaticallyConfirm" xml:space="preserve">
+    <value>自動で確定</value>
+  </data>
+  <data name="AutoSelectTurnin_Description" xml:space="preserve">
+    <value>納品するアイテムを選ぶ必要があるとき、自動でセットします。</value>
+  </data>
+  <data name="AutoSelectTurnin_Name" xml:space="preserve">
+    <value>納品アイテム自動選択</value>
+  </data>
+  <data name="AutoVoteMvp_CommendGivenTo" xml:space="preserve">
+    <value>MIPに推薦しました: </value>
+  </data>
+  <data name="AutoVoteMvp_Description" xml:space="preserve">
+    <value>コンテンツ終了時に、パーティメンバーからランダムで1人を自動でMIPに推薦します。</value>
+  </data>
+  <data name="AutoVoteMvp_ExcludePartyMembersThatDie" xml:space="preserve">
+    <value>戦闘不能になったメンバーを除外</value>
+  </data>
+  <data name="AutoVoteMvp_HideChatMessage" xml:space="preserve">
+    <value>チャットメッセージを非表示</value>
+  </data>
+  <data name="AutoVoteMvp_HowManyTimes" xml:space="preserve">
+    <value>何回以上？</value>
+  </data>
+  <data name="AutoVoteMvp_Name" xml:space="preserve">
+    <value>コンテンツ終了後にMIP自動推薦</value>
+  </data>
+  <data name="AutoVoteMvp_NoPriority" xml:space="preserve">
+    <value>優先なし</value>
+  </data>
+  <data name="AutoVoteMvp_PrioritizeDPSVote" xml:space="preserve">
+    <value>DPSを優先して推薦</value>
+  </data>
+  <data name="AutoVoteMvp_PrioritizeHealerVote" xml:space="preserve">
+    <value>ヒーラーを優先して推薦</value>
+  </data>
+  <data name="AutoVoteMvp_PrioritizeTankVote" xml:space="preserve">
+    <value>タンクを優先して推薦</value>
+  </data>
+  <data name="AutoVoteMvp_ResetDeathTrackerOnWipe" xml:space="preserve">
+    <value>全滅時に戦闘不能の回数をリセット</value>
+  </data>
+  <data name="Below" xml:space="preserve">
+    <value>下</value>
+  </data>
+  <data name="CloseMapOnTeleport_Description" xml:space="preserve">
+    <value>「テレポ」の詠唱を始めるとマップウィンドウを閉じます。</value>
+  </data>
+  <data name="CloseMapOnTeleport_Name" xml:space="preserve">
+    <value>テレポ時にマップを閉じる</value>
+  </data>
+  <data name="CloseMapOnTeleport_SetDelaySeconds" xml:space="preserve">
+    <value>待機時間（秒）</value>
+  </data>
+  <data name="Columns" xml:space="preserve">
+    <value>列数</value>
+  </data>
+  <data name="DefaultVendorValue_DefaultValue" xml:space="preserve">
+    <value>初期値</value>
+  </data>
+  <data name="DefaultVendorValue_Description" xml:space="preserve">
+    <value>ショップでアイテムを購入するときの初期個数を設定します</value>
+  </data>
+  <data name="DefaultVendorValue_Name" xml:space="preserve">
+    <value>ショップの初期購入数</value>
+  </data>
+  <data name="Desynth_AllItemsExcluded" xml:space="preserve">
+    <value>分解するものがありません。リスト内のアイテムはすべて、ブロック中、ギアセットに登録中、または品質の設定で除外されています。</value>
+  </data>
+  <data name="Desynth_Auto" xml:space="preserve">
+    <value>自動</value>
+  </data>
+  <data name="Desynth_AutoColumnHelp" xml:space="preserve">
+    <value>チェックマークの付いたアイテムは「すべて分解」をクリックすると分解されます。×印のアイテムはスキップされます（ブロック中、ギアセットに登録中、または品質が対象外）。</value>
+  </data>
+  <data name="Desynth_BlockFromDesynthAll" xml:space="preserve">
+    <value>{0}を「すべて分解」からブロック</value>
+  </data>
+  <data name="Desynth_BlockListSettingHelp" xml:space="preserve">
+    <value>アイテム分解ウィンドウでアイテムを右クリックすると、ブロックリストに追加できます。ブロックしたアイテムは「すべて分解」で分解されません。</value>
+  </data>
+  <data name="Desynth_BlockListWindowHelp" xml:space="preserve">
+    <value>「すべて分解」はこれらのアイテムをスキップします。追加するには、アイテム分解ウィンドウでアイテムを右クリックします。</value>
+  </data>
+  <data name="Desynth_Description" xml:space="preserve">
+    <value>アイテム分解ウィンドウに、現在選択中のリストをすべて分解するボタンを追加します。（免責事項: 絶シリーズの武器やその他の希少アイテムを失っても、Pandoraは一切の責任を負いません。十分ご注意ください。）</value>
+  </data>
+  <data name="Desynth_DesynthAll" xml:space="preserve">
+    <value>すべて分解</value>
+  </data>
+  <data name="Desynth_DesynthAllBlockList" xml:space="preserve">
+    <value>「すべて分解」ブロックリスト</value>
+  </data>
+  <data name="Desynth_DesynthesisComplete" xml:space="preserve">
+    <value>分解が完了しました。</value>
+  </data>
+  <data name="Desynth_DesynthesisStopped" xml:space="preserve">
+    <value>分解を中止しました。</value>
+  </data>
+  <data name="Desynth_DesynthingClickToAbort" xml:space="preserve">
+    <value>分解中：クリックで中止</value>
+  </data>
+  <data name="Desynth_DismountToDesynth" xml:space="preserve">
+    <value>降りて分解</value>
+  </data>
+  <data name="Desynth_EndDesynthesis" xml:space="preserve">
+    <value>分解を終了</value>
+  </data>
+  <data name="Desynth_GuaranteeNQHelp" xml:space="preserve">
+    <value>分解の確認画面にあるゲーム側の設定「すべてNQアイテムとして分解する」を毎回オンにします。分解で得られるアイテムはHQになりません。</value>
+  </data>
+  <data name="Desynth_GuaranteeNQItemResults" xml:space="preserve">
+    <value>すべてNQアイテムとして分解</value>
+  </data>
+  <data name="Desynth_HighQualityOnly" xml:space="preserve">
+    <value>HQのみ</value>
+  </data>
+  <data name="Desynth_ItemQualityToDesynth" xml:space="preserve">
+    <value>分解するアイテムの品質</value>
+  </data>
+  <data name="Desynth_Name" xml:space="preserve">
+    <value>すべて分解</value>
+  </data>
+  <data name="Desynth_NoItemsBlocked" xml:space="preserve">
+    <value>ブロック中のアイテムはありません。</value>
+  </data>
+  <data name="Desynth_NoItemsInList" xml:space="preserve">
+    <value>このリストに分解できるアイテムはありません。</value>
+  </data>
+  <data name="Desynth_NormalAndHighQuality" xml:space="preserve">
+    <value>NQとHQ</value>
+  </data>
+  <data name="Desynth_NormalQualityOnly" xml:space="preserve">
+    <value>NQのみ</value>
+  </data>
+  <data name="Desynth_OpenBlockList" xml:space="preserve">
+    <value>ブロックリストを開く（{0}）</value>
+  </data>
+  <data name="Desynth_OpenDesynthAllBlockList" xml:space="preserve">
+    <value>「すべて分解」のブロックリストを開く</value>
+  </data>
+  <data name="Desynth_Remove" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Desynth_SkipGearsetItems" xml:space="preserve">
+    <value>ギアセットに登録中のアイテムは分解しない</value>
+  </data>
+  <data name="Desynth_UnblockFromDesynthAll" xml:space="preserve">
+    <value>{0}を「すべて分解」のブロックから解除</value>
+  </data>
+  <data name="Desynth_UnknownItem" xml:space="preserve">
+    <value>アイテム {0}</value>
+  </data>
+  <data name="DisableKnownGlam_Description" xml:space="preserve">
+    <value>ミラージュドレッサーにすでにあるアイテムを、幻影化できないようにします</value>
+  </data>
+  <data name="DisableKnownGlam_Name" xml:space="preserve">
+    <value>幻影化で登録済みのアイテムを無効化</value>
+  </data>
+  <data name="EnableYesButtons_Description" xml:space="preserve">
+    <value>通常はチェックを入れる必要がある確認画面で、「はい」ボタンを自動で押せる状態にします。</value>
+  </data>
+  <data name="EnableYesButtons_Name" xml:space="preserve">
+    <value>「はい」ボタンを自動で有効化</value>
+  </data>
+  <data name="EntrustChocoboDuplicates_Description" xml:space="preserve">
+    <value>チョコボかばんの下部に、同じアイテムをまとめて預けるボタンを追加します。</value>
+  </data>
+  <data name="EntrustChocoboDuplicates_EntrustDuplicates" xml:space="preserve">
+    <value>一括受け渡し</value>
+  </data>
+  <data name="EntrustChocoboDuplicates_Name" xml:space="preserve">
+    <value>チョコボかばんへ一括受け渡し</value>
+  </data>
+  <data name="EntrustChocoboDuplicates_NoDuplicates" xml:space="preserve">
+    <value>チョコボかばんの中身と一致するアイテムが所持品にありません。</value>
+  </data>
+  <data name="EqualInventories" xml:space="preserve">
+    <value>かばん{0}個（各{1}枠）</value>
+  </data>
+  <data name="ExtractAll_Description" xml:space="preserve">
+    <value>マテリア精製ウィンドウに、すべて精製するボタンを追加します。</value>
+  </data>
+  <data name="ExtractAll_EarsNeck" xml:space="preserve">
+    <value>耳/首</value>
+  </data>
+  <data name="ExtractAll_EndExtraction" xml:space="preserve">
+    <value>精製を終了</value>
+  </data>
+  <data name="ExtractAll_Equipped" xml:space="preserve">
+    <value>装備中</value>
+  </data>
+  <data name="ExtractAll_ExtractAll" xml:space="preserve">
+    <value>すべて精製</value>
+  </data>
+  <data name="ExtractAll_Extracting" xml:space="preserve">
+    <value>精製中: {0}</value>
+  </data>
+  <data name="ExtractAll_ExtractingClickToAbort" xml:space="preserve">
+    <value>精製中
+クリックで中止</value>
+  </data>
+  <data name="ExtractAll_HeadBodyHands" xml:space="preserve">
+    <value>頭/胴/手</value>
+  </data>
+  <data name="ExtractAll_Inventory" xml:space="preserve">
+    <value>所持品</value>
+  </data>
+  <data name="ExtractAll_LegsFeet" xml:space="preserve">
+    <value>脚/足</value>
+  </data>
+  <data name="ExtractAll_MainHandOffHand" xml:space="preserve">
+    <value>メインアーム/サブアーム</value>
+  </data>
+  <data name="ExtractAll_MateriaExtraction" xml:space="preserve">
+    <value>マテリア精製</value>
+  </data>
+  <data name="ExtractAll_MateriaExtractionComplete" xml:space="preserve">
+    <value>マテリア精製が完了しました。</value>
+  </data>
+  <data name="ExtractAll_MateriaExtractionStopped" xml:space="preserve">
+    <value>マテリア精製を中止しました。</value>
+  </data>
+  <data name="ExtractAll_Name" xml:space="preserve">
+    <value>マテリアをすべて精製</value>
+  </data>
+  <data name="ExtractAll_NothingToExtract" xml:space="preserve">
+    <value>錬精度が100%の装備がないため、精製できるものがありません。</value>
+  </data>
+  <data name="ExtractAll_WristsRings" xml:space="preserve">
+    <value>腕/指</value>
+  </data>
+  <data name="FCChestQuickDeposit_CtrlPlusRightClickShortcut" xml:space="preserve">
+    <value>Ctrl + 右クリックのショートカット</value>
+  </data>
+  <data name="FCChestQuickDeposit_DepositIntoFCChest" xml:space="preserve">
+    <value>カンパニーチェストに預ける</value>
+  </data>
+  <data name="FCChestQuickDeposit_Description" xml:space="preserve">
+    <value>カンパニーチェストを開いている間、アイテムをすばやく預ける・取り出すための項目をコンテキストメニューに追加します。</value>
+  </data>
+  <data name="FCChestQuickDeposit_Name" xml:space="preserve">
+    <value>カンパニーチェストのクイック出し入れ</value>
+  </data>
+  <data name="FCChestQuickDeposit_WithdrawFromFCChest" xml:space="preserve">
+    <value>カンパニーチェストから取り出す</value>
+  </data>
+  <data name="GCVendorDefault_BottomTab" xml:space="preserve">
+    <value>下のタブ</value>
+  </data>
+  <data name="GCVendorDefault_Description" xml:space="preserve">
+    <value>グランドカンパニーの軍票交換を開いたときに最初に表示するタブを設定します。</value>
+  </data>
+  <data name="GCVendorDefault_MiddleTab" xml:space="preserve">
+    <value>中央のタブ</value>
+  </data>
+  <data name="GCVendorDefault_Name" xml:space="preserve">
+    <value>軍票交換の初期メニュー</value>
+  </data>
+  <data name="GCVendorDefault_SelectCategory" xml:space="preserve">
+    <value>カテゴリを選択</value>
+  </data>
+  <data name="GCVendorDefault_SelectRank" xml:space="preserve">
+    <value>階級を選択</value>
+  </data>
+  <data name="GCVendorDefault_TopTab" xml:space="preserve">
+    <value>上のタブ</value>
+  </data>
+  <data name="GameFunctionsNotFound" xml:space="preserve">
+    <value>このパッチに対応するゲーム関数が見つかりません。</value>
+  </data>
+  <data name="InventoriesWithSmallerLast" xml:space="preserve">
+    <value>かばん{0}個（{2}枠×{1}、{3}枠×1）</value>
+  </data>
+  <data name="InventoryLargerPages_CrystalsNextToInventory" xml:space="preserve">
+    <value>クリスタルを隣に置くかばん</value>
+  </data>
+  <data name="InventoryLargerPages_Description" xml:space="preserve">
+    <value>所持品の140枠を好きな列数で表示します。かばんの数を減らして1つを大きくすることもできます。通常、大、全展開の所持品ウィンドウに対応しています。</value>
+  </data>
+  <data name="InventoryLargerPages_KeepCrystalsWithKeyItems" xml:space="preserve">
+    <value>クリスタルをイベントアイテムと同じタブで横に並べる（全展開ウィンドウで、イベントアイテムをかばんの下に表示していない場合）</value>
+  </data>
+  <data name="InventoryLargerPages_Name" xml:space="preserve">
+    <value>所持品の拡大表示</value>
+  </data>
+  <data name="InventoryLargerPages_ShowKeyItemsUnderBags" xml:space="preserve">
+    <value>イベントアイテムを専用タブではなくかばんの下に表示（大・全展開ウィンドウ）</value>
+  </data>
+  <data name="InventorySearch_Description" xml:space="preserve">
+    <value>所持品、チョコボかばん、リテイナー所持品、アーマリーチェストに検索欄を追加します。一致しないアイテムは暗く表示されます。正規表現や、カテゴリ・ジョブでの検索も利用できます。</value>
+  </data>
+  <data name="InventorySearch_Name" xml:space="preserve">
+    <value>所持品の検索バー</value>
+  </data>
+  <data name="InventorySearch_StrongerDimming" xml:space="preserve">
+    <value>より暗く表示（一致しないアイテムをさらに薄くする）</value>
+  </data>
+  <data name="LayoutWithRows" xml:space="preserve">
+    <value>{0}、{2}枠×{1}行</value>
+  </data>
+  <data name="Left" xml:space="preserve">
+    <value>左</value>
+  </data>
+  <data name="LockWindowSize" xml:space="preserve">
+    <value>ウィンドウサイズを固定</value>
+  </data>
+  <data name="LockWindowSizeSetting" xml:space="preserve">
+    <value>ウィンドウサイズを固定（角のドラッグでサイズを変更できなくなります。ウィンドウの右クリックからも設定可能）</value>
+  </data>
+  <data name="OnIts" xml:space="preserve">
+    <value>位置:</value>
+  </data>
+  <data name="OneInventory" xml:space="preserve">
+    <value>かばん1個（{0}枠）</value>
+  </data>
+  <data name="OpenAllCoffers_Description" xml:space="preserve">
+    <value>所持品から開けられるスタック可能なアイテムの右クリックメニューに、「すべて開ける」を追加します。</value>
+  </data>
+  <data name="OpenAllCoffers_Name" xml:space="preserve">
+    <value>箱に「すべて開ける」を追加</value>
+  </data>
+  <data name="OpenAllCoffers_OpenAll" xml:space="preserve">
+    <value>すべて開ける</value>
+  </data>
+  <data name="PartyFinderShowMore_Description" xml:space="preserve">
+    <value>表示数の上限を50件から、ゲームが実際に許容する100件に引き上げます。</value>
+  </data>
+  <data name="PartyFinderShowMore_Name" xml:space="preserve">
+    <value>パーティ募集の表示数を増加</value>
+  </data>
+  <data name="QuickLowerQuality_Description" xml:space="preserve">
+    <value>「品質を下げる」の確認画面を自動で確定します。</value>
+  </data>
+  <data name="QuickLowerQuality_Name" xml:space="preserve">
+    <value>クイック品質低下</value>
+  </data>
+  <data name="ReduceAll_AetherialReduction" xml:space="preserve">
+    <value>精選</value>
+  </data>
+  <data name="ReduceAll_AetherialReductionComplete" xml:space="preserve">
+    <value>精選が完了しました。</value>
+  </data>
+  <data name="ReduceAll_AetherialReductionStopped" xml:space="preserve">
+    <value>精選を中止しました。</value>
+  </data>
+  <data name="ReduceAll_Description" xml:space="preserve">
+    <value>精選ウィンドウに、すべてのアイテムを精選するボタンを追加します。</value>
+  </data>
+  <data name="ReduceAll_DismountToReduce" xml:space="preserve">
+    <value>降りて精選</value>
+  </data>
+  <data name="ReduceAll_EndReduction" xml:space="preserve">
+    <value>精選を終了</value>
+  </data>
+  <data name="ReduceAll_Name" xml:space="preserve">
+    <value>アイテムをすべて精選</value>
+  </data>
+  <data name="ReduceAll_NoItemsInList" xml:space="preserve">
+    <value>このリストに精選できるアイテムはありません。</value>
+  </data>
+  <data name="ReduceAll_ReduceAll" xml:space="preserve">
+    <value>すべて精選</value>
+  </data>
+  <data name="ReduceAll_ReducingClickToAbort" xml:space="preserve">
+    <value>精選中
+クリックで中止</value>
+  </data>
+  <data name="RefreshPF_Description" xml:space="preserve">
+    <value>パーティ募集を一定間隔で更新します</value>
+  </data>
+  <data name="RefreshPF_Name" xml:space="preserve">
+    <value>パーティ募集の自動更新</value>
+  </data>
+  <data name="RefreshPF_RefreshIntervalSeconds" xml:space="preserve">
+    <value>更新間隔（秒）</value>
+  </data>
+  <data name="ResizeLabel" xml:space="preserve">
+    <value>{0}列、各{1}枠</value>
+  </data>
+  <data name="RetainerLargerPages_CrystalsInTheExpandedRetainerInventory" xml:space="preserve">
+    <value>全展開のリテイナー所持品にクリスタルを表示</value>
+  </data>
+  <data name="RetainerLargerPages_Description" xml:space="preserve">
+    <value>リテイナーの175枠を、35枠×5個のかばんではなく、好きなサイズと列数のかばんで表示します。通常と全展開のどちらのリテイナー所持品にも対応していますが、全展開での使用に最適です。</value>
+  </data>
+  <data name="RetainerLargerPages_Expand" xml:space="preserve">
+    <value>全展開</value>
+  </data>
+  <data name="RetainerLargerPages_ExpandHelp" xml:space="preserve">
+    <value>全展開のリテイナー所持品に切り替えます（ゲーム側の設定も変更されます）</value>
+  </data>
+  <data name="RetainerLargerPages_Name" xml:space="preserve">
+    <value>リテイナー所持品の拡大表示</value>
+  </data>
+  <data name="RetainerLargerPages_NextToInventory" xml:space="preserve">
+    <value>隣に置くかばん</value>
+  </data>
+  <data name="Right" xml:space="preserve">
+    <value>右</value>
+  </data>
+  <data name="ShopSearch_AffordableOnly" xml:space="preserve">
+    <value>交換可能のみ</value>
+  </data>
+  <data name="ShopSearch_BestGear" xml:space="preserve">
+    <value>最強装備</value>
+  </data>
+  <data name="ShopSearch_Description" xml:space="preserve">
+    <value>ギルショップ、通貨交換、アイテム交換、グランドカンパニーの軍票交換ウィンドウに検索欄を追加します。アイテム名で絞り込み、正規表現やカテゴリ・ジョブでの検索も利用できます。所持済み・登録済みのアイテムを隠すこともできます。 アイテム交換ウィンドウでは、交換できるアイテムだけを表示することもできます。 </value>
+  </data>
+  <data name="ShopSearch_DescriptionItemExchange" xml:space="preserve">
+    <value>ロウェナ商会の総合ショップとスクリップ取引のウィンドウでは、所持済みのアイテムや交換できないアイテムを隠す、アイテムレベルで絞り込む（例:「il 130」「il 120-140」「il 130+」と入力）、一致するアイテムがある次のページに移動する、現在のジョブのカテゴリに戻る、といった操作もできます。</value>
+  </data>
+  <data name="ShopSearch_HideOwned" xml:space="preserve">
+    <value>所持済みを隠す</value>
+  </data>
+  <data name="ShopSearch_HideOwnedCountsRetainers" xml:space="preserve">
+    <value>「所持済みを隠す」でリテイナーの所持品も対象にする（MogVault導入時はそのデータを使用）</value>
+  </data>
+  <data name="ShopSearch_MyJob" xml:space="preserve">
+    <value>現在のジョブ</value>
+  </data>
+  <data name="ShopSearch_Name" xml:space="preserve">
+    <value>ショップの検索バー</value>
+  </data>
+  <data name="ShopSearch_NextMatch" xml:space="preserve">
+    <value>次の一致（{0}）</value>
+  </data>
+  <data name="ShopSearch_SearchHelpCategories" xml:space="preserve">
+    <value>部位、ジョブ、カテゴリ（例: 指輪、PLD、ギャザラー）</value>
+  </data>
+  <data name="ShopSearch_SearchHelpCategoriesOff" xml:space="preserve">
+    <value>部位やジョブでも検索するには、Pandora's Boxの設定で「カテゴリとジョブも検索」をオンにしてください。</value>
+  </data>
+  <data name="ShopSearch_SearchHelpIntro" xml:space="preserve">
+    <value>アイテム名を検索します。次の入力にも対応しています:</value>
+  </data>
+  <data name="ShopSearch_SearchHelpItemLevel" xml:space="preserve">
+    <value>il 130 - アイテムレベル130</value>
+  </data>
+  <data name="ShopSearch_SearchHelpItemLevelMinimum" xml:space="preserve">
+    <value>il 130+ - アイテムレベル130以上</value>
+  </data>
+  <data name="ShopSearch_SearchHelpItemLevelRange" xml:space="preserve">
+    <value>il 120-140 - アイテムレベル120～140</value>
+  </data>
+  <data name="ShopSearch_SearchHelpNextMatch" xml:space="preserve">
+    <value>「次の一致」で、一致するアイテムがある別のページに移動します。</value>
+  </data>
+  <data name="ShopSearch_SearchHelpRegex" xml:space="preserve">
+    <value>正規表現が有効です（例: ^Augmented|Choker$）</value>
+  </data>
+  <data name="ShopSearch_ShowHideOwnedCheckbox" xml:space="preserve">
+    <value>ギルショップ、通貨交換、グランドカンパニーの軍票交換でも「所持済みを隠す」チェックボックスを表示</value>
+  </data>
+  <data name="SlotsPerInventory" xml:space="preserve">
+    <value>かばん1つの枠数</value>
+  </data>
+  <data name="StickyQuickPanel_Description" xml:space="preserve">
+    <value>ロード画面でクイックパネルが閉じないようにします。</value>
+  </data>
+  <data name="StickyQuickPanel_Name" xml:space="preserve">
+    <value>クイックパネルの固定表示</value>
+  </data>
+  <data name="TitleSearch_Description" xml:space="preserve">
+    <value>称号の選択ウィンドウに検索欄を追加し、入力した文字を含む称号だけを表示します。</value>
+  </data>
+  <data name="TitleSearch_Name" xml:space="preserve">
+    <value>称号の検索</value>
+  </data>
+  <data name="TradeAllCollectibles_Description" xml:space="preserve">
+    <value>収集品の納品ウィンドウに、選択中の収集品を対象とする「すべて納品」ボタンを追加します。</value>
+  </data>
+  <data name="TradeAllCollectibles_Name" xml:space="preserve">
+    <value>収集品をすべて納品</value>
+  </data>
+  <data name="TradeAllCollectibles_NothingToTrade" xml:space="preserve">
+    <value>選択したアイテムで納品できるものがありません。</value>
+  </data>
+  <data name="TradeAllCollectibles_TradeAll" xml:space="preserve">
+    <value>すべて納品</value>
+  </data>
+  <data name="TradeAllCollectibles_TradingClickToAbort" xml:space="preserve">
+    <value>納品中
+クリックで中止</value>
+  </data>
+  <data name="UnlockWindowSize" xml:space="preserve">
+    <value>ウィンドウサイズの固定を解除</value>
+  </data>
+</root>

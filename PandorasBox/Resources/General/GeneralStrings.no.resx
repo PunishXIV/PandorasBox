@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="BaseFeature_CurrentlyDisabled" xml:space="preserve">
+    <value>Deaktivert for øyeblikket</value>
+  </data>
+  <data name="CommandPalette_Command" xml:space="preserve">
+    <value>Kommando · {0}</value>
+  </data>
+  <data name="CommandPalette_Feature" xml:space="preserve">
+    <value>Funksjon · {0}</value>
+  </data>
+  <data name="CommandPalette_JumpToATabFeatureOrCommand" xml:space="preserve">
+    <value>Hopp til en fane, funksjon eller kommando ...</value>
+  </data>
+  <data name="CommandPalette_NothingFound" xml:space="preserve">
+    <value>Fant ingenting.</value>
+  </data>
+  <data name="CommandPalette_Tab" xml:space="preserve">
+    <value>Fane</value>
+  </data>
+  <data name="DisplayNames_About" xml:space="preserve">
+    <value>Om</value>
+  </data>
+  <data name="DisplayNames_Actions" xml:space="preserve">
+    <value>Handlinger</value>
+  </data>
+  <data name="DisplayNames_Chat" xml:space="preserve">
+    <value>Chat</value>
+  </data>
+  <data name="DisplayNames_Comfortable" xml:space="preserve">
+    <value>Romslig</value>
+  </data>
+  <data name="DisplayNames_Commands" xml:space="preserve">
+    <value>Kommandoer</value>
+  </data>
+  <data name="DisplayNames_Compact" xml:space="preserve">
+    <value>Kompakt</value>
+  </data>
+  <data name="DisplayNames_Debug" xml:space="preserve">
+    <value>Feilsøking</value>
+  </data>
+  <data name="DisplayNames_Dense" xml:space="preserve">
+    <value>Tett</value>
+  </data>
+  <data name="DisplayNames_Other" xml:space="preserve">
+    <value>Annet</value>
+  </data>
+  <data name="DisplayNames_Settings" xml:space="preserve">
+    <value>Innstillinger</value>
+  </data>
+  <data name="DisplayNames_Targeting" xml:space="preserve">
+    <value>Målvalg</value>
+  </data>
+  <data name="DisplayNames_Targets" xml:space="preserve">
+    <value>Mål</value>
+  </data>
+  <data name="DisplayNames_UI" xml:space="preserve">
+    <value>Grensesnitt</value>
+  </data>
+  <data name="FeatureConfigEditor_ZoneWhitelist" xml:space="preserve">
+    <value>Soner som er tillatt (valgt: {0})</value>
+  </data>
+  <data name="ItemSearch_Barding" xml:space="preserve">
+    <value>Barding</value>
+  </data>
+  <data name="ItemSearch_Facewear" xml:space="preserve">
+    <value>Facewear</value>
+  </data>
+  <data name="ItemSearch_FashionAccessory" xml:space="preserve">
+    <value>Fashion Accessory</value>
+  </data>
+  <data name="ItemSearch_FramersKit" xml:space="preserve">
+    <value>Framer's Kit</value>
+  </data>
+  <data name="ItemSearch_Minion" xml:space="preserve">
+    <value>Minion</value>
+  </data>
+  <data name="ItemSearch_Mount" xml:space="preserve">
+    <value>Ridedyr</value>
+  </data>
+  <data name="ItemSearch_OrchestrionRoll" xml:space="preserve">
+    <value>Orchestrion Roll</value>
+  </data>
+  <data name="ItemSearch_TripleTriadCard" xml:space="preserve">
+    <value>Triple Triad-kort</value>
+  </data>
+  <data name="MainWindow_AccentColour" xml:space="preserve">
+    <value>Aksentfarge</value>
+  </data>
+  <data name="MainWindow_Accessibility" xml:space="preserve">
+    <value>Tilgjengelighet</value>
+  </data>
+  <data name="MainWindow_Aliases" xml:space="preserve">
+    <value>Aliaser: {0}</value>
+  </data>
+  <data name="MainWindow_AllFeaturesPaused" xml:space="preserve">
+    <value>Alle funksjoner er satt på pause (Innstillinger).</value>
+  </data>
+  <data name="MainWindow_AlsoSearchCategoriesAndJobs" xml:space="preserve">
+    <value>Søk også i kategorier og jobber</value>
+  </data>
+  <data name="MainWindow_AnimationsOff" xml:space="preserve">
+    <value>Animasjoner er av fordi innstillingen «Reduce motions» i Dalamud er på.</value>
+  </data>
+  <data name="MainWindow_AnimationsOn" xml:space="preserve">
+    <value>Slå på «Reduce motions» i innstillingene til Dalamud for å slå av animasjoner.</value>
+  </data>
+  <data name="MainWindow_Appearance" xml:space="preserve">
+    <value>Utseende</value>
+  </data>
+  <data name="MainWindow_Cancel" xml:space="preserve">
+    <value>Avbryt</value>
+  </data>
+  <data name="MainWindow_ClickToChangeTheKeybind" xml:space="preserve">
+    <value>Klikk for å endre hurtigtasten.</value>
+  </data>
+  <data name="MainWindow_ClickToCopy" xml:space="preserve">
+    <value>Klikk for å kopiere</value>
+  </data>
+  <data name="MainWindow_ClickToPickAnyColour" xml:space="preserve">
+    <value>Klikk for å velge en farge</value>
+  </data>
+  <data name="MainWindow_Custom" xml:space="preserve">
+    <value>Egendefinert</value>
+  </data>
+  <data name="MainWindow_Disabled" xml:space="preserve">
+    <value>Av</value>
+  </data>
+  <data name="MainWindow_Enabled" xml:space="preserve">
+    <value>På</value>
+  </data>
+  <data name="MainWindow_EnabledOnly" xml:space="preserve">
+    <value>Bare aktiverte</value>
+  </data>
+  <data name="MainWindow_EndPauseHelp" xml:space="preserve">
+    <value>Avslutter pausen og slår på funksjonen igjen nå.</value>
+  </data>
+  <data name="MainWindow_FeaturePausedBy" xml:space="preserve">
+    <value>{0}: satt på pause av {1} ({2:0} s igjen)</value>
+  </data>
+  <data name="MainWindow_FeatureTurnedOffBy" xml:space="preserve">
+    <value>{0}: slått av av {1}</value>
+  </data>
+  <data name="MainWindow_FeatureTurnedOnBy" xml:space="preserve">
+    <value>{0}: slått på av {1}</value>
+  </data>
+  <data name="MainWindow_Features" xml:space="preserve">
+    <value>Funksjoner</value>
+  </data>
+  <data name="MainWindow_HighContrast" xml:space="preserve">
+    <value>Høy kontrast</value>
+  </data>
+  <data name="MainWindow_HighContrastHelp" xml:space="preserve">
+    <value>Lysere grå tekst og tydeligere kantlinjer i vinduene til Pandora's Box.</value>
+  </data>
+  <data name="MainWindow_Intensity" xml:space="preserve">
+    <value>Styrke</value>
+  </data>
+  <data name="MainWindow_KeybindRecordingHelp" xml:space="preserve">
+    <value>Trykk på en bokstav, et tall eller en F-tast, eventuelt sammen med Ctrl, Alt og Shift. Escape avbryter.</value>
+  </data>
+  <data name="MainWindow_KeybindToJumpToTheSearchBox" xml:space="preserve">
+    <value>Hurtigtast for å hoppe til søkefeltet</value>
+  </data>
+  <data name="MainWindow_Language" xml:space="preserve">
+    <value>Språk</value>
+  </data>
+  <data name="MainWindow_LanguageHelp" xml:space="preserve">
+    <value>Spillets egen skrifttype støtter ikke alle språk, så tegn kan mangle i spillvinduer og i chatten hvis dette ikke er det samme som språket i spillet.</value>
+  </data>
+  <data name="MainWindow_LargerControls" xml:space="preserve">
+    <value>Større kontroller</value>
+  </data>
+  <data name="MainWindow_LargerControlsHelp" xml:space="preserve">
+    <value>Større brytere og fargeprøver, så de er lettere å klikke på.</value>
+  </data>
+  <data name="MainWindow_LightTheme" xml:space="preserve">
+    <value>Lyst tema</value>
+  </data>
+  <data name="MainWindow_New" xml:space="preserve">
+    <value>Ny</value>
+  </data>
+  <data name="MainWindow_NewAndUpdated" xml:space="preserve">
+    <value>Nytt og oppdatert</value>
+  </data>
+  <data name="MainWindow_NewBadgeHelp" xml:space="preserve">
+    <value>Lagt til siden forrige oppdatering. Klikk for å fjerne merket.</value>
+  </data>
+  <data name="MainWindow_NoCommandsMatchYourSearch" xml:space="preserve">
+    <value>Ingen kommandoer passer med søket.</value>
+  </data>
+  <data name="MainWindow_NoFeaturesMatchYourFilters" xml:space="preserve">
+    <value>Ingen funksjoner passer med filtrene.</value>
+  </data>
+  <data name="MainWindow_NoReasonGiven" xml:space="preserve">
+    <value>Ingen årsak oppgitt.</value>
+  </data>
+  <data name="MainWindow_NothingHereYet" xml:space="preserve">
+    <value>Ingenting her ennå.</value>
+  </data>
+  <data name="MainWindow_OptionsThatApplyToEveryFeature" xml:space="preserve">
+    <value>Valg som gjelder for alle funksjoner.</value>
+  </data>
+  <data name="MainWindow_Parameters" xml:space="preserve">
+    <value>Parametere</value>
+  </data>
+  <data name="MainWindow_PauseAllFeatures" xml:space="preserve">
+    <value>Sett alle funksjoner på pause</value>
+  </data>
+  <data name="MainWindow_PauseAllHelp" xml:space="preserve">
+    <value>Stopper alle funksjoner uten å endre hvilke du har slått på. Slå det av for å starte dem igjen. Pausen varer også etter en omstart, til du slår den av.</value>
+  </data>
+  <data name="MainWindow_Presets" xml:space="preserve">
+    <value>Forhåndsvalg</value>
+  </data>
+  <data name="MainWindow_PressAKey" xml:space="preserve">
+    <value>Trykk på en tast ...</value>
+  </data>
+  <data name="MainWindow_ResumeAllHelp" xml:space="preserve">
+    <value>Starter alle funksjonene du har slått på igjen.</value>
+  </data>
+  <data name="MainWindow_SameAsDalamud" xml:space="preserve">
+    <value>Samme som Dalamud</value>
+  </data>
+  <data name="MainWindow_SearchBoxes" xml:space="preserve">
+    <value>Søkefelt</value>
+  </data>
+  <data name="MainWindow_SearchBoxesHelp" xml:space="preserve">
+    <value>Gjelder alle søkefelt som funksjonene legger til, for eksempel i inventaret og butikker. Med kategorier og jobber gir også en utstyrsplass som «ring» eller en jobb som «PLD» treff.</value>
+  </data>
+  <data name="MainWindow_SearchFeaturesCtrlPlusF" xml:space="preserve">
+    <value>Søk i funksjoner ... (Ctrl+F)</value>
+  </data>
+  <data name="MainWindow_SearchKeybindHelp" xml:space="preserve">
+    <value>Velger vinduet under musepekeren, ellers det fremste. Hvis spillet også bruker hurtigtasten, skjer det fortsatt i tillegg.</value>
+  </data>
+  <data name="MainWindow_SearchResults" xml:space="preserve">
+    <value>Søkeresultater</value>
+  </data>
+  <data name="MainWindow_SettingTurnedOffBy" xml:space="preserve">
+    <value>«{0}» slått av av {1}</value>
+  </data>
+  <data name="MainWindow_SettingTurnedOnBy" xml:space="preserve">
+    <value>«{0}» slått på av {1}</value>
+  </data>
+  <data name="MainWindow_Spacing" xml:space="preserve">
+    <value>Avstand</value>
+  </data>
+  <data name="MainWindow_SpacingHelp" xml:space="preserve">
+    <value>Kompakt og Tett krymper mellomrom, marger og rader så mer får plass på skjermen. Valgene finnes også nederst i sidepanelet.</value>
+  </data>
+  <data name="MainWindow_SwitchToTheDarkTheme" xml:space="preserve">
+    <value>Bytt til mørkt tema</value>
+  </data>
+  <data name="MainWindow_SwitchToTheLightTheme" xml:space="preserve">
+    <value>Bytt til lyst tema</value>
+  </data>
+  <data name="MainWindow_TurnFeatureBackOff" xml:space="preserve">
+    <value>Slår funksjonen av igjen, slik du har lagret den.</value>
+  </data>
+  <data name="MainWindow_TurnFeatureBackOn" xml:space="preserve">
+    <value>Slår funksjonen på igjen, slik du har lagret den.</value>
+  </data>
+  <data name="MainWindow_TurnSettingBackOff" xml:space="preserve">
+    <value>Slår innstillingen av igjen, slik du har lagret den.</value>
+  </data>
+  <data name="MainWindow_TurnSettingBackOn" xml:space="preserve">
+    <value>Slår innstillingen på igjen, slik du har lagret den.</value>
+  </data>
+  <data name="MainWindow_UISpacing" xml:space="preserve">
+    <value>Avstand i grensesnittet</value>
+  </data>
+  <data name="MainWindow_UISpacingHelp" xml:space="preserve">
+    <value>Hvor tett vinduet er satt opp. Kompakt og Tett
+krymper mellomrom, marger og rader så mer får plass på skjermen.</value>
+  </data>
+  <data name="MainWindow_UISpacingValue" xml:space="preserve">
+    <value>Avstand i grensesnittet: {0}</value>
+  </data>
+  <data name="MainWindow_Unavailable" xml:space="preserve">
+    <value>Utilgjengelig</value>
+  </data>
+  <data name="MainWindow_Updated" xml:space="preserve">
+    <value>Oppdatert</value>
+  </data>
+  <data name="MainWindow_UpdatedBadgeHelp" xml:space="preserve">
+    <value>Har fått nye innstillinger siden forrige oppdatering. Klikk for å fjerne merket.</value>
+  </data>
+  <data name="MainWindow_UseRegularExpressions" xml:space="preserve">
+    <value>Bruk regulære uttrykk</value>
+  </data>
+  <data name="PandoraIPC_AnotherPlugin" xml:space="preserve">
+    <value>en annen plugin</value>
+  </data>
+  <data name="PandorasBox_MenuCommandHelp" xml:space="preserve">
+    <value>Åpner Pandora-menyen.</value>
+  </data>
+  <data name="SearchBarNodes_Search" xml:space="preserve">
+    <value>Søk</value>
+  </data>
+</root>

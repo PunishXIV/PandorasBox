@@ -20,6 +20,7 @@ using System.Runtime.InteropServices;
 using ChildAddonInfo = FFXIVClientStructs.FFXIV.Component.GUI.AtkAddonControl.ChildAddonInfo;
 using CrystalSide = PandorasBox.Features.UI.RetainerLargerPages.CrystalSide;
 using GameInventoryType = FFXIVClientStructs.FFXIV.Client.Game.InventoryType;
+using Strings = PandorasBox.Resources.Features.UI.UIStrings;
 
 namespace PandorasBox.Features.UI;
 
@@ -38,9 +39,9 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
         public bool LockSize;
     }
 
-    public override string Name => "Larger Inventory View";
+    public override string Name => Strings.InventoryLargerPages_Name;
 
-    public override string Description => "Lays out your 140 inventory slots in as many columns as you like, and optionally in fewer, larger inventories, in the normal, large and expanded inventory windows.";
+    public override string Description => Strings.InventoryLargerPages_Description;
 
     public override FeatureType FeatureType => FeatureType.UI;
 
@@ -59,11 +60,11 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
         new(WindowKind.Expanded, "InventoryExpansion", GridCount: 4, BagTabNodeIds: [7], OtherTabNodeIds: [8], CrystalOnlyTab: -1),
     ];
 
-    private static readonly (CrystalSide Side, string Label)[] SideChoices = [
-        (CrystalSide.Above, "Above"),
-        (CrystalSide.Below, "Below"),
-        (CrystalSide.Left, "Left"),
-        (CrystalSide.Right, "Right"),
+    private static (CrystalSide Side, string Label)[] SideChoices => [
+        (CrystalSide.Above, Strings.Above),
+        (CrystalSide.Below, Strings.Below),
+        (CrystalSide.Left, Strings.Left),
+        (CrystalSide.Right, Strings.Right),
     ];
 
     private const int CrystalGap = 8;
@@ -109,24 +110,24 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
 
         // Applied on release, not on every step of a drag.
         ImGui.PushItemWidth(300);
-        if (ImGui.SliderInt("Columns", ref columns, NativeColumns, MaxColumns)) Config.Columns = columns;
+        if (ImGui.SliderInt(Strings.Columns, ref columns, NativeColumns, MaxColumns)) Config.Columns = columns;
         if (ImGui.IsItemDeactivatedAfterEdit()) hasChanged = true;
-        if (ImGui.SliderInt("Slots per inventory", ref slots, NativeSlotsPerPage, TotalSlots)) Config.SlotsPerInventory = slots;
+        if (ImGui.SliderInt(Strings.SlotsPerInventory, ref slots, NativeSlotsPerPage, TotalSlots)) Config.SlotsPerInventory = slots;
         if (ImGui.IsItemDeactivatedAfterEdit()) hasChanged = true;
         ImGui.PopItemWidth();
 
         ImGui.TextUnformatted(DescribeLayout(slots, columns));
-        if (Widgets.ToggleSwitchLabeled("Keep the crystals beside the key items, on their tab (expanded window, key items not under the bags)", ref Config.CrystalsWithKeyItems, wrap: true))
+        if (Widgets.ToggleSwitchLabeled(Strings.InventoryLargerPages_KeepCrystalsWithKeyItems, ref Config.CrystalsWithKeyItems, wrap: true))
             hasChanged = true;
         DrawCrystalChoices(Config, PagesFor(slots), ref hasChanged);
-        if (Widgets.ToggleSwitchLabeled("Show key items under the bags, without their own tab (large and expanded windows)", ref Config.CombineKeyItems, wrap: true))
+        if (Widgets.ToggleSwitchLabeled(Strings.InventoryLargerPages_ShowKeyItemsUnderBags, ref Config.CombineKeyItems, wrap: true))
             hasChanged = true;
-        if (Widgets.ToggleSwitchLabeled("Lock the window size (no resizing by dragging its corner; also from right-clicking the window)", ref Config.LockSize, wrap: true))
+        if (Widgets.ToggleSwitchLabeled(Strings.LockWindowSizeSetting, ref Config.LockSize, wrap: true))
             hasChanged = true;
     };
 
     private static void DrawCrystalChoices(Configs layout, int pages, ref bool hasChanged) {
-        ImGui.TextUnformatted("Crystals next to inventory");
+        ImGui.TextUnformatted(Strings.InventoryLargerPages_CrystalsNextToInventory);
         var chosenInventory = Math.Clamp(layout.CrystalInventory, 1, pages);
         for (var inventory = 1; inventory <= pages; inventory++) {
             ImGui.SameLine();
@@ -136,7 +137,7 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
             }
         }
 
-        ImGui.TextUnformatted("On its");
+        ImGui.TextUnformatted(Strings.OnIts);
         foreach (var (side, label) in SideChoices) {
             ImGui.SameLine();
             if (Widgets.Chip($"###CrystalSide{side}", label, layout.CrystalPosition == side)) {
@@ -149,10 +150,10 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
     private static string DescribeLayout(int slots, int columns) {
         var pages = PagesFor(slots);
         var lastPageSlots = TotalSlots - (pages - 1) * slots;
-        var shape = pages == 1 ? $"1 inventory of {slots}"
-            : lastPageSlots == slots ? $"{pages} inventories of {slots}"
-            : $"{pages} inventories: {pages - 1} of {slots} and 1 of {lastPageSlots}";
-        return $"{shape}, {RowsFor(slots, columns)} rows of {columns}";
+        var shape = pages == 1 ? string.Format(Strings.OneInventory, slots)
+            : lastPageSlots == slots ? string.Format(Strings.EqualInventories, pages, slots)
+            : string.Format(Strings.InventoriesWithSmallerLast, pages, pages - 1, slots, lastPageSlots);
+        return string.Format(Strings.LayoutWithRows, shape, RowsFor(slots, columns), columns);
     }
 
     protected override void ConfigChanged() {
@@ -300,7 +301,7 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
         catch (Exception ex) {
             Svc.Log.Error(ex, $"[{Name}] Couldn't find the game functions this needs; it may need updating for this patch.");
             FeatureDisabled = true;
-            DisabledReason = "Game functions not found for this patch.";
+            DisabledReason = Strings.GameFunctionsNotFound;
             return;
         }
 
@@ -436,7 +437,7 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
 
         var item = new MenuItem {
             Prefix = Dalamud.Game.Text.SeIconChar.BoxedLetterP,
-            Name = Config.LockSize ? "Unlock Window Size" : "Lock Window Size",
+            Name = Config.LockSize ? Strings.UnlockWindowSize : Strings.LockWindowSize,
         };
         item.OnClicked += _ => {
             Config.LockSize = !Config.LockSize;
@@ -476,7 +477,7 @@ public unsafe class InventoryLargerPages : Feature<InventoryLargerPages.Configs>
 
         // Layouts of nearly the same size can be arranged quite differently, so it only changes for a clearly closer one.
         if (bestDistance > currentDistance - SwitchMargin) (bestSlots, bestColumns) = current;
-        resizeCorner?.ShowSizeLabel($"{bestColumns} columns, {bestSlots} slots each");
+        resizeCorner?.ShowSizeLabel(string.Format(Strings.ResizeLabel, bestColumns, bestSlots));
         if ((bestSlots, bestColumns) == current) return;
         Config.SlotsPerInventory = bestSlots;
         Config.Columns = bestColumns;

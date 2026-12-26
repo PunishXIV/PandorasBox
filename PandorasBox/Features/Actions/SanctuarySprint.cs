@@ -3,20 +3,21 @@ using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.Game.MJI;
 using PandorasBox.FeaturesSetup;
 using System.Linq;
+using Strings = PandorasBox.Resources.Features.Actions.ActionsStrings;
 
 namespace PandorasBox.Features;
 
 public unsafe class SanctuarySprint : Feature<SanctuarySprint.Configs> {
-    public override string Name => "Auto-Sprint on Island Sanctuary";
+    public override string Name => Strings.SanctuarySprint_Name;
 
-    public override string Description => "Automatically uses Isle Sprint.";
+    public override string Description => Strings.SanctuarySprint_Description;
 
     public override FeatureType FeatureType => FeatureType.Actions;
 
     public override bool UseAutoConfig => true;
 
     public class Configs : FeatureConfig {
-        [FeatureConfigOption("Use whilst walk status is toggled", "", 1)]
+        [FeatureConfigOption(nameof(Strings.UseWhilstWalkStatusIsToggled), "", 1)]
         public bool RPWalk = false;
     }
 

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ATMSolver_Description" xml:space="preserve">
+    <value>畫面上出現即時反應提示時，自動按鍵或連打。</value>
+  </data>
+  <data name="ATMSolver_Name" xml:space="preserve">
+    <value>自動即時反應</value>
+  </data>
+  <data name="AfkDummyReset_Description" xml:space="preserve">
+    <value>在指定時間內沒有使用技能時，自動重設木人的仇恨。</value>
+  </data>
+  <data name="AfkDummyReset_InactivityTimerSeconds" xml:space="preserve">
+    <value>閒置時間（秒）</value>
+  </data>
+  <data name="AfkDummyReset_Name" xml:space="preserve">
+    <value>閒置時重設木人</value>
+  </data>
+  <data name="AutoRecommended_Description" xml:space="preserve">
+    <value>切換職業時自動裝備最強裝備。</value>
+  </data>
+  <data name="AutoRecommended_Name" xml:space="preserve">
+    <value>自動裝備最強裝備</value>
+  </data>
+  <data name="AutoRecommended_UpdateGearset" xml:space="preserve">
+    <value>更新套裝</value>
+  </data>
+  <data name="AutoSwitchGatherer_Description" xml:space="preserve">
+    <value>接近採集點且三角測量和礦脈勘探均已生效時，切換為對應的採集職業。該職業必須有套裝。</value>
+  </data>
+  <data name="AutoSwitchGatherer_Name" xml:space="preserve">
+    <value>自動切換採集職業</value>
+  </data>
+  <data name="AutoSwitchGatherer_SetDelaySeconds" xml:space="preserve">
+    <value>設定延遲（秒）</value>
+  </data>
+  <data name="AutoSyncFate_Description" xml:space="preserve">
+    <value>進入 F.A.T.E. 時，如果等級過高則自動調整。</value>
+  </data>
+  <data name="AutoSyncFate_DontTriggerWhenInCombat" xml:space="preserve">
+    <value>戰鬥中不觸發</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeARealmRebornZones" xml:space="preserve">
+    <value>排除「重生之境」區域</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeEndwalkerZones" xml:space="preserve">
+    <value>排除「曉月的終焉」區域</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeHeavenswardZones" xml:space="preserve">
+    <value>排除「蒼天的伊修加德」區域</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeShadowbringersZones" xml:space="preserve">
+    <value>排除「漆黑的反叛者」區域</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeStormbloodZones" xml:space="preserve">
+    <value>排除「紅蓮的解放者」區域</value>
+  </data>
+  <data name="AutoSyncFate_Name" xml:space="preserve">
+    <value>F.A.T.E. 自動等級調整</value>
+  </data>
+  <data name="PandoraGathering_Description" xml:space="preserve">
+    <value>將高速採集核取方塊換成功能更強的版本。適用於所有採集點，取消勾選即可隨時中斷。還會在下次登入時保留你的設定。</value>
+  </data>
+  <data name="PandoraGathering_DisabledReason" xml:space="preserve">
+    <value>已移至 Gather &amp; Chill。</value>
+  </data>
+  <data name="PandoraGathering_Name" xml:space="preserve">
+    <value>Pandora 高速採集</value>
+  </data>
+  <data name="QueueGearsetChange_Description" xml:space="preserve">
+    <value>如果暫時無法切換套裝（戰鬥中、詠唱中或戰鬥後短暫無法切換職業時），會先記住該套裝，待允許後立即裝備。切換區域會清空佇列。</value>
+  </data>
+  <data name="QueueGearsetChange_GearsetQueued" xml:space="preserve">
+    <value>套裝 {0}（{1}）已排入佇列，可以切換套裝後將自動裝備。</value>
+  </data>
+  <data name="QueueGearsetChange_Name" xml:space="preserve">
+    <value>套裝切換佇列</value>
+  </data>
+  <data name="QueueGearsetChange_OnlyQueueOutOfCombat" xml:space="preserve">
+    <value>僅在非戰鬥時排入佇列</value>
+  </data>
+  <data name="SkipMount_Description" xml:space="preserve">
+    <value>使用包含 /mount 的巨集時，如果已上坐騎則略過該行。對巨集中的隨機坐騎同樣有效</value>
+  </data>
+  <data name="SkipMount_Name" xml:space="preserve">
+    <value>已上坐騎時略過巨集中的「/mount」</value>
+  </data>
+  <data name="TurboController_CrossHotbarHelp" xml:space="preserve">
+    <value>僅在選取十字快速鍵時生效。開啟後，L2 / LT 和 R2 / RT 不受影響。</value>
+  </data>
+  <data name="TurboController_Description" xml:space="preserve">
+    <value>按住控制器按鈕即可連續觸發。</value>
+  </data>
+  <data name="TurboController_ExcludedButtons" xml:space="preserve">
+    <value>排除的按鈕</value>
+  </data>
+  <data name="TurboController_InCombatOnly" xml:space="preserve">
+    <value>僅在戰鬥中</value>
+  </data>
+  <data name="TurboController_IntervalMs" xml:space="preserve">
+    <value>間隔（毫秒）</value>
+  </data>
+  <data name="TurboController_Name" xml:space="preserve">
+    <value>控制器連發</value>
+  </data>
+  <data name="TurboController_OnlyWhileCrossHotbarIsActive" xml:space="preserve">
+    <value>僅在十字快速鍵啟用時</value>
+  </data>
+</root>

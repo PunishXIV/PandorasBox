@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ATMSolver_Description" xml:space="preserve">
+    <value>屏幕上出现即时反应提示时，自动按键或连打。</value>
+  </data>
+  <data name="ATMSolver_Name" xml:space="preserve">
+    <value>自动即时反应</value>
+  </data>
+  <data name="AfkDummyReset_Description" xml:space="preserve">
+    <value>在指定时间内没有使用技能时，自动重置木人的仇恨。</value>
+  </data>
+  <data name="AfkDummyReset_InactivityTimerSeconds" xml:space="preserve">
+    <value>闲置时间（秒）</value>
+  </data>
+  <data name="AfkDummyReset_Name" xml:space="preserve">
+    <value>闲置时重置木人</value>
+  </data>
+  <data name="AutoRecommended_Description" xml:space="preserve">
+    <value>切换职业时自动装备最强装备。</value>
+  </data>
+  <data name="AutoRecommended_Name" xml:space="preserve">
+    <value>自动装备最强装备</value>
+  </data>
+  <data name="AutoRecommended_UpdateGearset" xml:space="preserve">
+    <value>更新套装</value>
+  </data>
+  <data name="AutoSwitchGatherer_Description" xml:space="preserve">
+    <value>接近采集点且三角测量和矿脉勘探均已生效时，切换为对应的采集职业。该职业必须有套装。</value>
+  </data>
+  <data name="AutoSwitchGatherer_Name" xml:space="preserve">
+    <value>自动切换采集职业</value>
+  </data>
+  <data name="AutoSwitchGatherer_SetDelaySeconds" xml:space="preserve">
+    <value>设置延迟（秒）</value>
+  </data>
+  <data name="AutoSyncFate_Description" xml:space="preserve">
+    <value>进入危命任务时，如果等级过高则自动同步。</value>
+  </data>
+  <data name="AutoSyncFate_DontTriggerWhenInCombat" xml:space="preserve">
+    <value>战斗中不触发</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeARealmRebornZones" xml:space="preserve">
+    <value>排除“重生之境”区域</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeEndwalkerZones" xml:space="preserve">
+    <value>排除“晓月之终途”区域</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeHeavenswardZones" xml:space="preserve">
+    <value>排除“苍穹之禁城”区域</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeShadowbringersZones" xml:space="preserve">
+    <value>排除“暗影之逆焰”区域</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeStormbloodZones" xml:space="preserve">
+    <value>排除“红莲之狂潮”区域</value>
+  </data>
+  <data name="AutoSyncFate_Name" xml:space="preserve">
+    <value>危命任务自动等级同步</value>
+  </data>
+  <data name="PandoraGathering_Description" xml:space="preserve">
+    <value>将高速采集复选框替换为功能更强的版本。适用于所有采集点，取消勾选即可随时中断。还会在下次登录时保留你的设置。</value>
+  </data>
+  <data name="PandoraGathering_DisabledReason" xml:space="preserve">
+    <value>已迁移至 Gather &amp; Chill。</value>
+  </data>
+  <data name="PandoraGathering_Name" xml:space="preserve">
+    <value>Pandora 高速采集</value>
+  </data>
+  <data name="QueueGearsetChange_Description" xml:space="preserve">
+    <value>如果暂时无法切换套装（战斗中、咏唱中或战斗后短暂无法切换职业时），会先记住该套装，待允许后立即装备。切换区域会清空队列。</value>
+  </data>
+  <data name="QueueGearsetChange_GearsetQueued" xml:space="preserve">
+    <value>套装 {0}（{1}）已加入队列，可以切换套装后将自动装备。</value>
+  </data>
+  <data name="QueueGearsetChange_Name" xml:space="preserve">
+    <value>套装切换排队</value>
+  </data>
+  <data name="QueueGearsetChange_OnlyQueueOutOfCombat" xml:space="preserve">
+    <value>仅在非战斗时排队</value>
+  </data>
+  <data name="SkipMount_Description" xml:space="preserve">
+    <value>使用包含 /mount 的宏时，如果已上坐骑则跳过该行。对宏中的随机坐骑同样有效</value>
+  </data>
+  <data name="SkipMount_Name" xml:space="preserve">
+    <value>已上坐骑时跳过宏中的“/mount”</value>
+  </data>
+  <data name="TurboController_CrossHotbarHelp" xml:space="preserve">
+    <value>仅在选中十字热键栏时生效。开启后，L2 / LT 和 R2 / RT 不受影响。</value>
+  </data>
+  <data name="TurboController_Description" xml:space="preserve">
+    <value>按住手柄按键即可连续触发。</value>
+  </data>
+  <data name="TurboController_ExcludedButtons" xml:space="preserve">
+    <value>排除的按键</value>
+  </data>
+  <data name="TurboController_InCombatOnly" xml:space="preserve">
+    <value>仅在战斗中</value>
+  </data>
+  <data name="TurboController_IntervalMs" xml:space="preserve">
+    <value>间隔（毫秒）</value>
+  </data>
+  <data name="TurboController_Name" xml:space="preserve">
+    <value>手柄连发</value>
+  </data>
+  <data name="TurboController_OnlyWhileCrossHotbarIsActive" xml:space="preserve">
+    <value>仅在十字热键栏激活时</value>
+  </data>
+</root>

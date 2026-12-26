@@ -4,7 +4,9 @@ using KamiToolKit.UI.Nodes;
 using KamiToolKit.UI.Nodes.Components;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Numerics;
+using Strings = PandorasBox.Resources.General.GeneralStrings;
 
 namespace PandorasBox.Helpers;
 
@@ -12,8 +14,9 @@ namespace PandorasBox.Helpers;
 internal sealed unsafe class SearchBarNodes : IDisposable {
     public const float BoxHeight = 28f;
 
-    private const string LabelText = "Search";
-    private const FontType LabelFont = FontType.Jupiter;
+    private static string LabelText => Strings.SearchBarNodes_Search;
+    // Jupiter only has Latin letters.
+    private static FontType LabelFont => LabelText.All(char.IsAscii) ? FontType.Jupiter : FontType.Axis;
     private const byte LabelFontSize = 18;
     private const float LabelGap = 8f;
     private const string HelpMarkerText = "(?)";

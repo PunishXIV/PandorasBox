@@ -8,24 +8,25 @@ using System;
 using System.Linq;
 using System.Numerics;
 using ECommons.GameFunctions;
+using Strings = PandorasBox.Resources.Features.Targets.TargetsStrings;
 
 namespace PandorasBox.Features.Targets;
 
 public unsafe class ActionTargeting : Feature<ActionTargeting.Configs> {
-    public override string Name => "Action Combat Targeting";
+    public override string Name => Strings.ActionTargeting_Name;
 
-    public override string Description => "Automatically targets and switches your target to the nearest within your line of sight.";
+    public override string Description => Strings.ActionTargeting_Description;
 
     public override FeatureType FeatureType => FeatureType.Targeting;
 
     public class Configs : FeatureConfig {
-        [FeatureConfigOption("Unset Target if not in cone range (all times, use with caution)", "", 1)]
+        [FeatureConfigOption(nameof(Strings.ActionTargeting_UnsetTargetOutOfConeAlways), "", 1)]
         public bool UnsetTargetRange = false;
 
-        [FeatureConfigOption("Unset Target if not in cone range (only in combat)")]
+        [FeatureConfigOption(nameof(Strings.ActionTargeting_UnsetTargetOutOfConeInCombat))]
         public bool UnsetTargetCombat = false;
 
-        [FeatureConfigOption("Max Distance (yalms)", "", 2, FloatMin = 0.1f, FloatMax = 30f, FloatIncrements = 0.1f, EditorSize = 300)]
+        [FeatureConfigOption(nameof(Strings.MaxDistanceYalms), "", 2, FloatMin = 0.1f, FloatMax = 30f, FloatIncrements = 0.1f, EditorSize = 300)]
         public float MaxDistance = 3f;
     }
 
@@ -126,19 +127,19 @@ public unsafe class ActionTargeting : Feature<ActionTargeting.Configs> {
 
     protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) => {
         ImGui.PushItemWidth(300);
-        if (ImGui.SliderFloat("Max Distance (yalms)", ref Config.MaxDistance, 0.1f, 30f, "%.1f")) hasChanged = true;
+        if (ImGui.SliderFloat(Strings.MaxDistanceYalms, ref Config.MaxDistance, 0.1f, 30f, "%.1f")) hasChanged = true;
 
-        if (ImGui.RadioButton("Don't Unset Target", !Config.UnsetTargetRange && !Config.UnsetTargetCombat)) {
+        if (ImGui.RadioButton(Strings.ActionTargeting_DontUnsetTarget, !Config.UnsetTargetRange && !Config.UnsetTargetCombat)) {
             Config.UnsetTargetRange = false;
             Config.UnsetTargetCombat = false;
             hasChanged = true;
         }
-        if (ImGui.RadioButton("Unset Target if not in cone range (all times, use with caution)", Config.UnsetTargetRange)) {
+        if (ImGui.RadioButton(Strings.ActionTargeting_UnsetTargetOutOfConeAlways, Config.UnsetTargetRange)) {
             Config.UnsetTargetRange = true;
             Config.UnsetTargetCombat = false;
             hasChanged = true;
         }
-        if (ImGui.RadioButton("Unset Target if not in cone range (only in combat)", Config.UnsetTargetCombat)) {
+        if (ImGui.RadioButton(Strings.ActionTargeting_UnsetTargetOutOfConeInCombat, Config.UnsetTargetCombat)) {
             Config.UnsetTargetRange = false;
             Config.UnsetTargetCombat = true;
             hasChanged = true;

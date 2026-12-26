@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ActionTargeting_Description" xml:space="preserve">
+    <value>Velger automatisk det nærmeste målet i synsfeltet ditt og bytter mål underveis.</value>
+  </data>
+  <data name="ActionTargeting_DontUnsetTarget" xml:space="preserve">
+    <value>Ikke fjern målet</value>
+  </data>
+  <data name="ActionTargeting_Name" xml:space="preserve">
+    <value>Målvalg som i actionspill</value>
+  </data>
+  <data name="ActionTargeting_UnsetTargetOutOfConeAlways" xml:space="preserve">
+    <value>Fjern målet hvis det er utenfor synskjeglen (alltid, bruk med forsiktighet)</value>
+  </data>
+  <data name="ActionTargeting_UnsetTargetOutOfConeInCombat" xml:space="preserve">
+    <value>Fjern målet hvis det er utenfor synskjeglen (bare i kamp)</value>
+  </data>
+  <data name="AutoInteractDungeons_CooldownAfterInteractingSeconds" xml:space="preserve">
+    <value>Ventetid etter bruk (sekunder)</value>
+  </data>
+  <data name="AutoInteractDungeons_Description" xml:space="preserve">
+    <value>Prøver automatisk å plukke opp nøkler, dra i spaker og bruke andre duppeditter. Prøver også å åpne dører og slikt. (SVÆRT EKSPERIMENTELT)</value>
+  </data>
+  <data name="AutoInteractDungeons_ExcludeCombat" xml:space="preserve">
+    <value>Ikke i kamp</value>
+  </data>
+  <data name="AutoInteractDungeons_ExcludeExits" xml:space="preserve">
+    <value>Utelat utganger</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractBothMethods" xml:space="preserve">
+    <value>Prøv begge metodene (ustabilt på mange ting, bruk med forsiktighet)</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractMethod1" xml:space="preserve">
+    <value>Prøv metode 1 (virker på det meste)</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractMethod2" xml:space="preserve">
+    <value>Prøv metode 2 (virker på ting metode 1 ikke klarer)</value>
+  </data>
+  <data name="AutoInteractDungeons_MaxHeightDifferenceYalms" xml:space="preserve">
+    <value>Maks høydeforskjell (yalms)</value>
+  </data>
+  <data name="AutoInteractDungeons_Name" xml:space="preserve">
+    <value>Bruk objekter i instanser automatisk</value>
+  </data>
+  <data name="AutoInteractDungeons_OnlyAttemptWhilstNotMoving" xml:space="preserve">
+    <value>Prøv bare når du står stille</value>
+  </data>
+  <data name="AutoInteractGathering_CooldownAfterGatheringSeconds" xml:space="preserve">
+    <value>Ventetid etter sanking (sekunder)</value>
+  </data>
+  <data name="AutoInteractGathering_Description" xml:space="preserve">
+    <value>Starter sanking når du er nær nok et sankepunkt og har riktig jobb.</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeBotanistNodes" xml:space="preserve">
+    <value>Utelat sankepunkter for Botanist</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeIslandNodes" xml:space="preserve">
+    <value>Utelat sankepunkter på Island Sanctuary</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeMinerNodes" xml:space="preserve">
+    <value>Utelat sankepunkter for Miner</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeNodesWithoutFullDurability" xml:space="preserve">
+    <value>Utelat sankepunkter uten full holdbarhet</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeSpearfishingNodes" xml:space="preserve">
+    <value>Utelat punkter for spydfiske</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedEphemeralNodes" xml:space="preserve">
+    <value>Utelat tidsbegrensede Ephemeral Nodes</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedLegendaryNodes" xml:space="preserve">
+    <value>Utelat tidsbegrensede Legendary Nodes</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedUnspoiledNodes" xml:space="preserve">
+    <value>Utelat tidsbegrensede Unspoiled Nodes</value>
+  </data>
+  <data name="AutoInteractGathering_Name" xml:space="preserve">
+    <value>Bruk sankepunkter automatisk</value>
+  </data>
+  <data name="AutoInteractGathering_RequiredGPToInteract" xml:space="preserve">
+    <value>Nødvendig GP for å starte (&gt;=)</value>
+  </data>
+  <data name="AutoInteractGathering_ZoneWhitelist" xml:space="preserve">
+    <value>Soner som er tillatt</value>
+  </data>
+  <data name="AutoOpenChests_Description" xml:space="preserve">
+    <value>Gå bort til en kiste for å åpne den automatisk. (Virker ikke på kister i Deep Dungeons)</value>
+  </data>
+  <data name="AutoOpenChests_ImmediatelyCloseLootWindowAfterOpening" xml:space="preserve">
+    <value>Lukk loot-vinduet med en gang kisten er åpnet</value>
+  </data>
+  <data name="AutoOpenChests_Name" xml:space="preserve">
+    <value>Åpne kister automatisk</value>
+  </data>
+  <data name="AutoOpenChests_OpenChestsInHighEndDuties" xml:space="preserve">
+    <value>Åpne kister i High-end Duties</value>
+  </data>
+  <data name="FATETargeting_Description" xml:space="preserve">
+    <value>Velger automatisk fiender som hører til FATE-en når du er i den og kan delta (level sync).</value>
+  </data>
+  <data name="FATETargeting_Name" xml:space="preserve">
+    <value>Målvalg i FATE-er</value>
+  </data>
+  <data name="MaxDistanceYalms" xml:space="preserve">
+    <value>Maks avstand (yalms)</value>
+  </data>
+  <data name="SetDelaySeconds" xml:space="preserve">
+    <value>Forsinkelse (sekunder)</value>
+  </data>
+</root>

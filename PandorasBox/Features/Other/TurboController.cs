@@ -11,12 +11,13 @@ using PandorasBox.FeaturesSetup;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Strings = PandorasBox.Resources.Features.Other.OtherStrings;
 
 namespace PandorasBox.Features.Other;
 
 internal class TurboController : Feature<TurboController.Configs> {
-    public override string Name { get; } = "Turbo Controller";
-    public override string Description { get; } = "Enable rapid fire button presses on controller by holding down a button.";
+    public override string Name => Strings.TurboController_Name;
+    public override string Description => Strings.TurboController_Description;
 
     public override FeatureType FeatureType => FeatureType.Other;
 
@@ -81,18 +82,18 @@ internal class TurboController : Feature<TurboController.Configs> {
     }
 
     protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) => {
-        if (ImGui.InputInt("Interval (ms)", ref Config.Throttle, 10, 50))
+        if (ImGui.InputInt(Strings.TurboController_IntervalMs, ref Config.Throttle, 10, 50))
             hasChanged = true;
 
-        if (ImGui.Checkbox("In Combat Only", ref Config.CombatOnly))
+        if (ImGui.Checkbox(Strings.TurboController_InCombatOnly, ref Config.CombatOnly))
             hasChanged = true;
 
-        if (ImGui.Checkbox("Only While Cross Hotbar Is Active", ref Config.CrossHotbarOnly))
+        if (ImGui.Checkbox(Strings.TurboController_OnlyWhileCrossHotbarIsActive, ref Config.CrossHotbarOnly))
             hasChanged = true;
-        ImGuiComponents.HelpMarker("Only applies while a cross hotbar set is selected. L2 / LT and R2 / RT are never affected with this on.");
+        ImGuiComponents.HelpMarker(Strings.TurboController_CrossHotbarHelp);
 
         ImGui.Spacing();
-        ImGui.Text("Excluded Buttons");
+        ImGui.Text(Strings.TurboController_ExcludedButtons);
         ImGui.Columns(4);
         foreach (var btn in GamePad.ControllerButtons) {
             if (btn.Key == GamepadButtons.None) continue;

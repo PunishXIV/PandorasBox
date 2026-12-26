@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="BaseFeature_CurrentlyDisabled" xml:space="preserve">
+    <value>Desactivada actualmente</value>
+  </data>
+  <data name="CommandPalette_Command" xml:space="preserve">
+    <value>Comando · {0}</value>
+  </data>
+  <data name="CommandPalette_Feature" xml:space="preserve">
+    <value>Función · {0}</value>
+  </data>
+  <data name="CommandPalette_JumpToATabFeatureOrCommand" xml:space="preserve">
+    <value>Ir a una pestaña, función o comando...</value>
+  </data>
+  <data name="CommandPalette_NothingFound" xml:space="preserve">
+    <value>No se encontró nada.</value>
+  </data>
+  <data name="CommandPalette_Tab" xml:space="preserve">
+    <value>Pestaña</value>
+  </data>
+  <data name="DisplayNames_About" xml:space="preserve">
+    <value>Acerca de</value>
+  </data>
+  <data name="DisplayNames_Actions" xml:space="preserve">
+    <value>Acciones</value>
+  </data>
+  <data name="DisplayNames_Chat" xml:space="preserve">
+    <value>Chat</value>
+  </data>
+  <data name="DisplayNames_Comfortable" xml:space="preserve">
+    <value>Cómodo</value>
+  </data>
+  <data name="DisplayNames_Commands" xml:space="preserve">
+    <value>Comandos</value>
+  </data>
+  <data name="DisplayNames_Compact" xml:space="preserve">
+    <value>Compacto</value>
+  </data>
+  <data name="DisplayNames_Debug" xml:space="preserve">
+    <value>Depuración</value>
+  </data>
+  <data name="DisplayNames_Dense" xml:space="preserve">
+    <value>Denso</value>
+  </data>
+  <data name="DisplayNames_Other" xml:space="preserve">
+    <value>Otros</value>
+  </data>
+  <data name="DisplayNames_Settings" xml:space="preserve">
+    <value>Ajustes</value>
+  </data>
+  <data name="DisplayNames_Targeting" xml:space="preserve">
+    <value>Selección de objetivo</value>
+  </data>
+  <data name="DisplayNames_Targets" xml:space="preserve">
+    <value>Objetivos</value>
+  </data>
+  <data name="DisplayNames_UI" xml:space="preserve">
+    <value>Interfaz</value>
+  </data>
+  <data name="FeatureConfigEditor_ZoneWhitelist" xml:space="preserve">
+    <value>Lista blanca de zonas (territorios seleccionados: {0})</value>
+  </data>
+  <data name="ItemSearch_Barding" xml:space="preserve">
+    <value>Barding</value>
+  </data>
+  <data name="ItemSearch_Facewear" xml:space="preserve">
+    <value>Facewear</value>
+  </data>
+  <data name="ItemSearch_FashionAccessory" xml:space="preserve">
+    <value>Accesorio de moda</value>
+  </data>
+  <data name="ItemSearch_FramersKit" xml:space="preserve">
+    <value>Framer's Kit</value>
+  </data>
+  <data name="ItemSearch_Minion" xml:space="preserve">
+    <value>Minion</value>
+  </data>
+  <data name="ItemSearch_Mount" xml:space="preserve">
+    <value>Montura</value>
+  </data>
+  <data name="ItemSearch_OrchestrionRoll" xml:space="preserve">
+    <value>Orchestrion Roll</value>
+  </data>
+  <data name="ItemSearch_TripleTriadCard" xml:space="preserve">
+    <value>Carta de Triple Triad</value>
+  </data>
+  <data name="MainWindow_AccentColour" xml:space="preserve">
+    <value>Color de acento</value>
+  </data>
+  <data name="MainWindow_Accessibility" xml:space="preserve">
+    <value>Accesibilidad</value>
+  </data>
+  <data name="MainWindow_Aliases" xml:space="preserve">
+    <value>Alias: {0}</value>
+  </data>
+  <data name="MainWindow_AllFeaturesPaused" xml:space="preserve">
+    <value>Todas las funciones están en pausa (Ajustes).</value>
+  </data>
+  <data name="MainWindow_AlsoSearchCategoriesAndJobs" xml:space="preserve">
+    <value>Buscar también en categorías y jobs</value>
+  </data>
+  <data name="MainWindow_AnimationsOff" xml:space="preserve">
+    <value>Las animaciones están desactivadas porque el ajuste "Reduce motions" de Dalamud está activado.</value>
+  </data>
+  <data name="MainWindow_AnimationsOn" xml:space="preserve">
+    <value>Para desactivar las animaciones, activa "Reduce motions" en los ajustes de Dalamud.</value>
+  </data>
+  <data name="MainWindow_Appearance" xml:space="preserve">
+    <value>Apariencia</value>
+  </data>
+  <data name="MainWindow_Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="MainWindow_ClickToChangeTheKeybind" xml:space="preserve">
+    <value>Haz clic para cambiar el atajo.</value>
+  </data>
+  <data name="MainWindow_ClickToCopy" xml:space="preserve">
+    <value>Haz clic para copiar</value>
+  </data>
+  <data name="MainWindow_ClickToPickAnyColour" xml:space="preserve">
+    <value>Haz clic para elegir cualquier color</value>
+  </data>
+  <data name="MainWindow_Custom" xml:space="preserve">
+    <value>Personalizado</value>
+  </data>
+  <data name="MainWindow_Disabled" xml:space="preserve">
+    <value>Desactivada</value>
+  </data>
+  <data name="MainWindow_Enabled" xml:space="preserve">
+    <value>Activada</value>
+  </data>
+  <data name="MainWindow_EnabledOnly" xml:space="preserve">
+    <value>Solo activadas</value>
+  </data>
+  <data name="MainWindow_EndPauseHelp" xml:space="preserve">
+    <value>Termina la pausa y vuelve a activar la función ahora.</value>
+  </data>
+  <data name="MainWindow_FeaturePausedBy" xml:space="preserve">
+    <value>{0}: en pausa por {1} (quedan {2:0} s)</value>
+  </data>
+  <data name="MainWindow_FeatureTurnedOffBy" xml:space="preserve">
+    <value>{0}: desactivada por {1}</value>
+  </data>
+  <data name="MainWindow_FeatureTurnedOnBy" xml:space="preserve">
+    <value>{0}: activada por {1}</value>
+  </data>
+  <data name="MainWindow_Features" xml:space="preserve">
+    <value>Funciones</value>
+  </data>
+  <data name="MainWindow_HighContrast" xml:space="preserve">
+    <value>Alto contraste</value>
+  </data>
+  <data name="MainWindow_HighContrastHelp" xml:space="preserve">
+    <value>Texto gris más claro y bordes más marcados en las ventanas de Pandora's Box.</value>
+  </data>
+  <data name="MainWindow_Intensity" xml:space="preserve">
+    <value>Intensidad</value>
+  </data>
+  <data name="MainWindow_KeybindRecordingHelp" xml:space="preserve">
+    <value>Pulsa una letra, un número o una tecla F, con cualquier combinación de Ctrl, Alt y Shift. Escape cancela.</value>
+  </data>
+  <data name="MainWindow_KeybindToJumpToTheSearchBox" xml:space="preserve">
+    <value>Atajo para ir al cuadro de búsqueda</value>
+  </data>
+  <data name="MainWindow_Language" xml:space="preserve">
+    <value>Idioma</value>
+  </data>
+  <data name="MainWindow_LanguageHelp" xml:space="preserve">
+    <value>La fuente del juego no admite todos los idiomas: si este no coincide con el del juego, pueden faltar letras en las ventanas del juego y en el chat.</value>
+  </data>
+  <data name="MainWindow_LargerControls" xml:space="preserve">
+    <value>Controles más grandes</value>
+  </data>
+  <data name="MainWindow_LargerControlsHelp" xml:space="preserve">
+    <value>Interruptores y muestras de color más grandes, para que sea más fácil hacer clic en ellos.</value>
+  </data>
+  <data name="MainWindow_LightTheme" xml:space="preserve">
+    <value>Tema claro</value>
+  </data>
+  <data name="MainWindow_New" xml:space="preserve">
+    <value>Nueva</value>
+  </data>
+  <data name="MainWindow_NewAndUpdated" xml:space="preserve">
+    <value>Nuevas y actualizadas</value>
+  </data>
+  <data name="MainWindow_NewBadgeHelp" xml:space="preserve">
+    <value>Añadida desde tu última actualización. Haz clic para descartar.</value>
+  </data>
+  <data name="MainWindow_NoCommandsMatchYourSearch" xml:space="preserve">
+    <value>Ningún comando coincide con tu búsqueda.</value>
+  </data>
+  <data name="MainWindow_NoFeaturesMatchYourFilters" xml:space="preserve">
+    <value>Ninguna función coincide con tus filtros.</value>
+  </data>
+  <data name="MainWindow_NoReasonGiven" xml:space="preserve">
+    <value>No se indicó ningún motivo.</value>
+  </data>
+  <data name="MainWindow_NothingHereYet" xml:space="preserve">
+    <value>Aún no hay nada aquí.</value>
+  </data>
+  <data name="MainWindow_OptionsThatApplyToEveryFeature" xml:space="preserve">
+    <value>Opciones que se aplican a todas las funciones.</value>
+  </data>
+  <data name="MainWindow_Parameters" xml:space="preserve">
+    <value>Parámetros</value>
+  </data>
+  <data name="MainWindow_PauseAllFeatures" xml:space="preserve">
+    <value>Pausar todas las funciones</value>
+  </data>
+  <data name="MainWindow_PauseAllHelp" xml:space="preserve">
+    <value>Detiene todas las funciones sin cambiar cuáles tienes activadas. Desactívalo para reanudarlas todas. Sigue en pausa después de reiniciar hasta que lo desactives.</value>
+  </data>
+  <data name="MainWindow_Presets" xml:space="preserve">
+    <value>Predefinidos</value>
+  </data>
+  <data name="MainWindow_PressAKey" xml:space="preserve">
+    <value>Pulsa una tecla...</value>
+  </data>
+  <data name="MainWindow_ResumeAllHelp" xml:space="preserve">
+    <value>Reanuda todas las funciones que tienes activadas.</value>
+  </data>
+  <data name="MainWindow_SameAsDalamud" xml:space="preserve">
+    <value>Igual que Dalamud</value>
+  </data>
+  <data name="MainWindow_SearchBoxes" xml:space="preserve">
+    <value>Cuadros de búsqueda</value>
+  </data>
+  <data name="MainWindow_SearchBoxesHelp" xml:space="preserve">
+    <value>Para todos los cuadros de búsqueda que añade una función, como los del inventario y las tiendas. Con categorías y jobs, también coincide una ranura como "ring" o un job como "PLD".</value>
+  </data>
+  <data name="MainWindow_SearchFeaturesCtrlPlusF" xml:space="preserve">
+    <value>Buscar funciones... (Ctrl+F)</value>
+  </data>
+  <data name="MainWindow_SearchKeybindHelp" xml:space="preserve">
+    <value>Elige la ventana bajo el ratón o, si no hay ninguna, la que está delante. Si el juego también tiene asignado ese atajo, su acción se ejecuta igualmente.</value>
+  </data>
+  <data name="MainWindow_SearchResults" xml:space="preserve">
+    <value>Resultados</value>
+  </data>
+  <data name="MainWindow_SettingTurnedOffBy" xml:space="preserve">
+    <value>"{0}" desactivada por {1}</value>
+  </data>
+  <data name="MainWindow_SettingTurnedOnBy" xml:space="preserve">
+    <value>"{0}" activada por {1}</value>
+  </data>
+  <data name="MainWindow_Spacing" xml:space="preserve">
+    <value>Espaciado</value>
+  </data>
+  <data name="MainWindow_SpacingHelp" xml:space="preserve">
+    <value>Compacto y Denso reducen huecos, márgenes y filas para que quepa más en pantalla. También están en la parte inferior de la barra lateral.</value>
+  </data>
+  <data name="MainWindow_SwitchToTheDarkTheme" xml:space="preserve">
+    <value>Cambiar al tema oscuro</value>
+  </data>
+  <data name="MainWindow_SwitchToTheLightTheme" xml:space="preserve">
+    <value>Cambiar al tema claro</value>
+  </data>
+  <data name="MainWindow_TurnFeatureBackOff" xml:space="preserve">
+    <value>Vuelve a desactivar la función, tal como la tienes guardada.</value>
+  </data>
+  <data name="MainWindow_TurnFeatureBackOn" xml:space="preserve">
+    <value>Vuelve a activar la función, tal como la tienes guardada.</value>
+  </data>
+  <data name="MainWindow_TurnSettingBackOff" xml:space="preserve">
+    <value>Vuelve a desactivar el ajuste, tal como lo tienes guardado.</value>
+  </data>
+  <data name="MainWindow_TurnSettingBackOn" xml:space="preserve">
+    <value>Vuelve a activar el ajuste, tal como lo tienes guardado.</value>
+  </data>
+  <data name="MainWindow_UISpacing" xml:space="preserve">
+    <value>Espaciado de la interfaz</value>
+  </data>
+  <data name="MainWindow_UISpacingHelp" xml:space="preserve">
+    <value>Lo ajustada que es la distribución de la ventana. Compacto y Denso
+reducen huecos, márgenes y filas para que quepa más en pantalla.</value>
+  </data>
+  <data name="MainWindow_UISpacingValue" xml:space="preserve">
+    <value>Espaciado de la interfaz: {0}</value>
+  </data>
+  <data name="MainWindow_Unavailable" xml:space="preserve">
+    <value>No disponible</value>
+  </data>
+  <data name="MainWindow_Updated" xml:space="preserve">
+    <value>Actualizada</value>
+  </data>
+  <data name="MainWindow_UpdatedBadgeHelp" xml:space="preserve">
+    <value>Tiene ajustes nuevos desde tu última actualización. Haz clic para descartar.</value>
+  </data>
+  <data name="MainWindow_UseRegularExpressions" xml:space="preserve">
+    <value>Usar expresiones regulares</value>
+  </data>
+  <data name="PandoraIPC_AnotherPlugin" xml:space="preserve">
+    <value>otro plugin</value>
+  </data>
+  <data name="PandorasBox_MenuCommandHelp" xml:space="preserve">
+    <value>Abre el menú de Pandora.</value>
+  </data>
+  <data name="SearchBarNodes_Search" xml:space="preserve">
+    <value>Buscar</value>
+  </data>
+</root>

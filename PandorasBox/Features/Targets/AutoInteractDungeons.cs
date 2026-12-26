@@ -10,13 +10,14 @@ using PandorasBox.FeaturesSetup;
 using PandorasBox.Helpers;
 using System.Collections.Generic;
 using System.Linq;
+using Strings = PandorasBox.Resources.Features.Targets.TargetsStrings;
 
 namespace PandorasBox.Features.Targets;
 
 public unsafe class AutoInteractDungeons : Feature<AutoInteractDungeons.Configs> {
-    public override string Name => "Auto-interact with Objects in Instances";
+    public override string Name => Strings.AutoInteractDungeons_Name;
 
-    public override string Description => "Automatically try to pick all the keys, levers, and other thingymabobs. Also works to try and open doors and stuff. (VERY EXPERIMENTAL)";
+    public override string Description => Strings.AutoInteractDungeons_Description;
 
     public override FeatureType FeatureType => FeatureType.Targeting;
 
@@ -172,23 +173,23 @@ public unsafe class AutoInteractDungeons : Feature<AutoInteractDungeons.Configs>
     protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) => {
         var defaultAttr = new FeatureConfigOptionAttribute("");
         ImGui.PushItemWidth(300);
-        if (ImGui.SliderFloat($"Set delay (seconds)", ref Config.ThrottleF, 0.1f, 10f, defaultAttr.Format)) hasChanged = true;
-        if (ImGui.SliderFloat($"Cooldown after interacting (seconds)", ref Config.Cooldown, 0.1f, 10f, defaultAttr.Format)) hasChanged = true;
-        if (ImGui.SliderFloat($"Max Distance (yalms)", ref Config.MaxDistance, 0.5f, 5f, defaultAttr.Format)) hasChanged = true;
-        if (ImGui.SliderFloat($"Max Height Difference (yalms)", ref Config.MaxHeight, 0.1f, 10f, defaultAttr.Format)) hasChanged = true;
-        if (ImGui.Checkbox($"Exclude Combat", ref Config.ExcludeCombat)) hasChanged = true;
-        if (ImGui.Checkbox($"Exclude Exits", ref Config.ExcludeExit)) hasChanged = true;
-        if (ImGui.Checkbox($"Only Attempt Whilst Not Moving", ref Config.OnlyStanding)) hasChanged = true;
+        if (ImGui.SliderFloat(Strings.SetDelaySeconds, ref Config.ThrottleF, 0.1f, 10f, defaultAttr.Format)) hasChanged = true;
+        if (ImGui.SliderFloat(Strings.AutoInteractDungeons_CooldownAfterInteractingSeconds, ref Config.Cooldown, 0.1f, 10f, defaultAttr.Format)) hasChanged = true;
+        if (ImGui.SliderFloat(Strings.MaxDistanceYalms, ref Config.MaxDistance, 0.5f, 5f, defaultAttr.Format)) hasChanged = true;
+        if (ImGui.SliderFloat(Strings.AutoInteractDungeons_MaxHeightDifferenceYalms, ref Config.MaxHeight, 0.1f, 10f, defaultAttr.Format)) hasChanged = true;
+        if (ImGui.Checkbox(Strings.AutoInteractDungeons_ExcludeCombat, ref Config.ExcludeCombat)) hasChanged = true;
+        if (ImGui.Checkbox(Strings.AutoInteractDungeons_ExcludeExits, ref Config.ExcludeExit)) hasChanged = true;
+        if (ImGui.Checkbox(Strings.AutoInteractDungeons_OnlyAttemptWhilstNotMoving, ref Config.OnlyStanding)) hasChanged = true;
 
-        if (ImGui.RadioButton($"Try Interact Method 1 (interacts with most things)", Config.InteractMethod == 1)) {
+        if (ImGui.RadioButton(Strings.AutoInteractDungeons_InteractMethod1, Config.InteractMethod == 1)) {
             Config.InteractMethod = 1;
             hasChanged = true;
         }
-        if (ImGui.RadioButton($"Try Interact Method 2 (interacts with things method 1 doesn't)", Config.InteractMethod == 2)) {
+        if (ImGui.RadioButton(Strings.AutoInteractDungeons_InteractMethod2, Config.InteractMethod == 2)) {
             Config.InteractMethod = 2;
             hasChanged = true;
         }
-        if (ImGui.RadioButton($"Try Interact with Both Methods (buggy on many things, use with caution)", Config.InteractMethod == 3)) {
+        if (ImGui.RadioButton(Strings.AutoInteractDungeons_InteractBothMethods, Config.InteractMethod == 3)) {
             Config.InteractMethod = 3;
             hasChanged = true;
         }

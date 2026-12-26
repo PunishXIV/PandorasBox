@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AutoChocobo_Description" xml:space="preserve">
+    <value>フィールドでチョコボを呼び出していないとき、ギサールの野菜を自動で使用します。</value>
+  </data>
+  <data name="AutoChocobo_Name" xml:space="preserve">
+    <value>チョコボ自動呼び出し</value>
+  </data>
+  <data name="AutoChocobo_PreventUseAfter5MinutesIdle" xml:space="preserve">
+    <value>5分間操作がない場合は使用しない</value>
+  </data>
+  <data name="AutoChocobo_SetTimeLeftToResummonSeconds" xml:space="preserve">
+    <value>再使用する残り時間（秒）</value>
+  </data>
+  <data name="AutoChocobo_UseWhilstInAParty" xml:space="preserve">
+    <value>パーティ参加中も使用</value>
+  </data>
+  <data name="AutoChocobo_UseWhilstInCombat" xml:space="preserve">
+    <value>戦闘中も使用</value>
+  </data>
+  <data name="AutoCollect_Description" xml:space="preserve">
+    <value>FSHに切り替えたとき、「収集品採集」が常にオンになるようにします。</value>
+  </data>
+  <data name="AutoCollect_Name" xml:space="preserve">
+    <value>収集品採集の自動発動</value>
+  </data>
+  <data name="AutoConsumables_AlsoUseInCombat" xml:space="preserve">
+    <value>戦闘中も使用</value>
+  </data>
+  <data name="AutoConsumables_Description" xml:space="preserve">
+    <value>選択した食事や、エンジニアマニュアル・サバイバルマニュアルの効果が切れたとき、または残り10秒未満になったときに自動で使用します。プレイ中（直近5秒以内に操作があった場合）のみ動作します。</value>
+  </data>
+  <data name="AutoConsumables_FoodForCombatJobs" xml:space="preserve">
+    <value>戦闘ジョブ用の食事</value>
+  </data>
+  <data name="AutoConsumables_FoodForCrafters" xml:space="preserve">
+    <value>クラフター用の食事</value>
+  </data>
+  <data name="AutoConsumables_FoodForGatherers" xml:space="preserve">
+    <value>ギャザラー用の食事</value>
+  </data>
+  <data name="AutoConsumables_FoodWithItemLevel" xml:space="preserve">
+    <value>{0}（IL{1}）</value>
+  </data>
+  <data name="AutoConsumables_FoodWithStats" xml:space="preserve">
+    <value>{0}（IL{1}）- {2}</value>
+  </data>
+  <data name="AutoConsumables_Name" xml:space="preserve">
+    <value>食事とマニュアルの自動使用</value>
+  </data>
+  <data name="AutoConsumables_None" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="AutoConsumables_OnlyShowFoodInMyInventory" xml:space="preserve">
+    <value>所持している食事のみ表示</value>
+  </data>
+  <data name="AutoConsumables_OtherPluginsWarning" xml:space="preserve">
+    <value>食事やマニュアルを管理する他のプラグインと併用しないでください。両方がアイテムを使おうとして、無駄に消費することがあります。</value>
+  </data>
+  <data name="AutoConsumables_Search" xml:space="preserve">
+    <value>検索...</value>
+  </data>
+  <data name="AutoConsumables_UnknownItem" xml:space="preserve">
+    <value>アイテム {0}</value>
+  </data>
+  <data name="AutoConsumables_UseEngineeringManualsOnCrafters" xml:space="preserve">
+    <value>クラフターでエンジニアマニュアルを使用</value>
+  </data>
+  <data name="AutoConsumables_UseSurvivalManualsOnGatherers" xml:space="preserve">
+    <value>ギャザラーでサバイバルマニュアルを使用</value>
+  </data>
+  <data name="AutoCordial_Description" xml:space="preserve">
+    <value>GPが設定値を下回ると、コーディアルを自動で使用します。</value>
+  </data>
+  <data name="AutoCordial_GPThreshold" xml:space="preserve">
+    <value>GPのしきい値</value>
+  </data>
+  <data name="AutoCordial_InvertPriorityWateredRegularHi" xml:space="preserve">
+    <value>優先順位を逆にする（ライト → 通常 → ハイ）</value>
+  </data>
+  <data name="AutoCordial_Name" xml:space="preserve">
+    <value>コーディアル自動使用</value>
+  </data>
+  <data name="AutoCordial_PreventOvercap" xml:space="preserve">
+    <value>GPがあふれる場合は使用しない</value>
+  </data>
+  <data name="AutoCordial_UseOnFisher" xml:space="preserve">
+    <value>漁師でも使用</value>
+  </data>
+  <data name="AutoDismountFate_Description" xml:space="preserve">
+    <value>F.A.T.E.の範囲に入ると、すぐにマウントから降ります。</value>
+  </data>
+  <data name="AutoDismountFate_DontDismountWhileFlying" xml:space="preserve">
+    <value>飛行中は降りない</value>
+  </data>
+  <data name="AutoDismountFate_Name" xml:space="preserve">
+    <value>F.A.T.E.参加時に自動でマウントから降りる</value>
+  </data>
+  <data name="AutoDismountFate_OnlyDismountOnceEligible" xml:space="preserve">
+    <value>F.A.T.E.に参加できる状態になってから降りる（レベルが上限を超えている場合はレベルシンク後）</value>
+  </data>
+  <data name="AutoFairy_Description" xml:space="preserve">
+    <value>SCHまたはSMNに切り替えたとき、フェアリーまたはカーバンクルを自動で召喚します。</value>
+  </data>
+  <data name="AutoFairy_Name" xml:space="preserve">
+    <value>フェアリー/カーバンクル自動召喚</value>
+  </data>
+  <data name="AutoFairy_TriggerAtDutyStart" xml:space="preserve">
+    <value>コンテンツ開始時に実行</value>
+  </data>
+  <data name="AutoFairy_TriggerOnJobChange" xml:space="preserve">
+    <value>ジョブ変更時に実行</value>
+  </data>
+  <data name="AutoFairy_TriggerOnRespawn" xml:space="preserve">
+    <value>復活時に実行</value>
+  </data>
+  <data name="AutoFollowFairy_Description" xml:space="preserve">
+    <value>戦闘終了後、フェアリーを自動で追従に戻します。手動で配置した場合に便利です。</value>
+  </data>
+  <data name="AutoFollowFairy_Name" xml:space="preserve">
+    <value>フェアリー自動追従</value>
+  </data>
+  <data name="AutoMeditation_Description" xml:space="preserve">
+    <value>非戦闘時に「鉄山闘気」などの闘気アクションを自動で使用します。</value>
+  </data>
+  <data name="AutoMeditation_Name" xml:space="preserve">
+    <value>闘気の自動使用</value>
+  </data>
+  <data name="AutoMotif_AlsoUseInHousingZones" xml:space="preserve">
+    <value>ハウジングエリアでも使用</value>
+  </data>
+  <data name="AutoMotif_Description" xml:space="preserve">
+    <value>非戦闘時、レストエリア外にいるときにモチーフを自動で描きます。</value>
+  </data>
+  <data name="AutoMotif_Name" xml:space="preserve">
+    <value>モチーフ自動描画（非戦闘時）</value>
+  </data>
+  <data name="AutoMount_AlsoInTownsAndSanctuaries" xml:space="preserve">
+    <value>街（騎乗可能な場所）やその他のレストエリアでも使用</value>
+  </data>
+  <data name="AutoMount_Description" xml:space="preserve">
+    <value>戦闘後、採集後、エリア移動時、NPCとの会話やオブジェクトの使用後、または移動開始時にマウントに乗ります。待機時間の経過後、最大3秒間実行を試みます。</value>
+  </data>
+  <data name="AutoMount_DisableAfterFishing" xml:space="preserve">
+    <value>釣りの後は無効（刺突漁の後は騎乗）</value>
+  </data>
+  <data name="AutoMount_DisableInFates" xml:space="preserve">
+    <value>F.A.T.E.中は無効</value>
+  </data>
+  <data name="AutoMount_JumpAfterMounting" xml:space="preserve">
+    <value>騎乗後にジャンプ</value>
+  </data>
+  <data name="AutoMount_MountAfterCombat" xml:space="preserve">
+    <value>戦闘後に騎乗</value>
+  </data>
+  <data name="AutoMount_MountAfterGathering" xml:space="preserve">
+    <value>採集後に騎乗</value>
+  </data>
+  <data name="AutoMount_MountAfterInteractingWithObjects" xml:space="preserve">
+    <value>オブジェクトの使用後に騎乗</value>
+  </data>
+  <data name="AutoMount_MountAfterTalkingToNPCs" xml:space="preserve">
+    <value>NPCとの会話後に騎乗</value>
+  </data>
+  <data name="AutoMount_MountOnZoneChange" xml:space="preserve">
+    <value>エリア移動時に騎乗</value>
+  </data>
+  <data name="AutoMount_MountWhenYouStartMoving" xml:space="preserve">
+    <value>移動開始時に騎乗</value>
+  </data>
+  <data name="AutoMount_Name" xml:space="preserve">
+    <value>自動マウント</value>
+  </data>
+  <data name="AutoMount_SelectMount" xml:space="preserve">
+    <value>マウントを選択</value>
+  </data>
+  <data name="AutoMount_StartMovingAfterMounting" xml:space="preserve">
+    <value>騎乗後に移動を開始</value>
+  </data>
+  <data name="AutoMount_UseOnIslandSanctuary" xml:space="preserve">
+    <value>無人島で使用</value>
+  </data>
+  <data name="AutoPeloton_AbortPendingPelotonUseDuringCountdown" xml:space="preserve">
+    <value>カウントダウン中は予定されたプロトンの使用を取り消す</value>
+  </data>
+  <data name="AutoPeloton_Description" xml:space="preserve">
+    <value>非戦闘時に「プロトン」を自動で使用します。（遠隔物理DPSのみ）</value>
+  </data>
+  <data name="AutoPeloton_ExcludeUsingInHousingDistricts" xml:space="preserve">
+    <value>ハウジングエリアでは使用しない</value>
+  </data>
+  <data name="AutoPeloton_Name" xml:space="preserve">
+    <value>プロトン自動使用</value>
+  </data>
+  <data name="AutoProspectTriangulate_Description" xml:space="preserve">
+    <value>MINまたはBTNに切り替えたとき、もう一方のジョブの探索アクションを自動で発動します。</value>
+  </data>
+  <data name="AutoProspectTriangulate_IncludeTruthOfMountainsForests" xml:space="preserve">
+    <value>トゥルー・オブ・ミネラル/フォレストも使用</value>
+  </data>
+  <data name="AutoProspectTriangulate_Name" xml:space="preserve">
+    <value>プロスペクト/トライアングレート自動使用</value>
+  </data>
+  <data name="AutoSoulsow_Description" xml:space="preserve">
+    <value>非戦闘時、レストエリア外にいるときに「ソウルソウ」を自動で使用します。</value>
+  </data>
+  <data name="AutoSoulsow_Name" xml:space="preserve">
+    <value>ソウルソウ自動使用（非戦闘時）</value>
+  </data>
+  <data name="AutoSprint_Description" xml:space="preserve">
+    <value>街などのレストエリアにいるとき、「スプリント」を自動で使用します。</value>
+  </data>
+  <data name="AutoSprint_DontUseOnJobsThatHavePeloton" xml:space="preserve">
+    <value>プロトンを使えるジョブでは使用しない</value>
+  </data>
+  <data name="AutoSprint_DontUseWhileJogIsActive" xml:space="preserve">
+    <value>ジョグの効果中は使用しない</value>
+  </data>
+  <data name="AutoSprint_DontUseWhilePelotonIsActive" xml:space="preserve">
+    <value>プロトンの効果中は使用しない</value>
+  </data>
+  <data name="AutoSprint_Name" xml:space="preserve">
+    <value>レストエリアでスプリント自動使用</value>
+  </data>
+  <data name="AutoTankStance_ActivateAtPartySizeOrLess" xml:space="preserve">
+    <value>パーティ人数が次の値以下のときに発動</value>
+  </data>
+  <data name="AutoTankStance_ActivateIfMainTankDies" xml:space="preserve">
+    <value>メインタンクが戦闘不能になったら発動（パーティ人数の設定に従う）</value>
+  </data>
+  <data name="AutoTankStance_ActivateWhenSyncedToAFate" xml:space="preserve">
+    <value>F.A.T.E.でレベルシンクしたときに発動</value>
+  </data>
+  <data name="AutoTankStance_Description" xml:space="preserve">
+    <value>ジョブの切り替え時やダンジョン突入時に、タンクスタンスを自動で発動します。</value>
+  </data>
+  <data name="AutoTankStance_Name" xml:space="preserve">
+    <value>タンクスタンス自動発動</value>
+  </data>
+  <data name="AutoTankStance_OnlyIfNoOtherTankHasStance" xml:space="preserve">
+    <value>突入時、他のタンクがスタンスを発動していない場合のみ発動</value>
+  </data>
+  <data name="ExcludeHousingZones" xml:space="preserve">
+    <value>ハウジングエリアを除外</value>
+  </data>
+  <data name="FunctionOnlyInADuty" xml:space="preserve">
+    <value>コンテンツ内でのみ動作</value>
+  </data>
+  <data name="HotbarMapDecipher_AutomaticallyDecipher" xml:space="preserve">
+    <value>自動でディサイファー</value>
+  </data>
+  <data name="HotbarMapDecipher_Description" xml:space="preserve">
+    <value>ホットバーから宝の地図を「ディサイファー」できるようにします。</value>
+  </data>
+  <data name="HotbarMapDecipher_Name" xml:space="preserve">
+    <value>ホットバーから地図を解読</value>
+  </data>
+  <data name="SanctuarySprint_Description" xml:space="preserve">
+    <value>「アイルスプリント」を自動で使用します。</value>
+  </data>
+  <data name="SanctuarySprint_Name" xml:space="preserve">
+    <value>無人島でスプリント自動使用</value>
+  </data>
+  <data name="SetDelaySeconds" xml:space="preserve">
+    <value>待機時間（秒）</value>
+  </data>
+  <data name="UseWhilstWalkStatusIsToggled" xml:space="preserve">
+    <value>歩き状態でも使用</value>
+  </data>
+</root>

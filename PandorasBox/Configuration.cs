@@ -23,6 +23,9 @@ public class Configuration : IPluginConfiguration {
 
     public bool LightMode = false;
 
+    // Dalamud's code for the language, or null to use the one Dalamud is set to.
+    public string? Language;
+
     public UI.UiSpacing UiSpacing = UI.UiSpacing.Comfortable;
 
     // Moves the cursor into the search box of a game window that one of the features added it to.

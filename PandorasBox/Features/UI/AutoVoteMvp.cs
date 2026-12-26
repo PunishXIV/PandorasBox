@@ -14,12 +14,13 @@ using System.Runtime.InteropServices;
 using ECommons.ExcelServices;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
+using Strings = PandorasBox.Resources.Features.UI.UIStrings;
 
 namespace PandorasBox.Features.UI;
 
 public unsafe class AutoVoteMvp : Feature<AutoVoteMvp.Configs> {
-    public override string Name => "Auto-Commendation after Duty";
-    public override string Description => "Automatically give a commendation to a random player in your party at the end of a duty.";
+    public override string Name => Strings.AutoVoteMvp_Name;
+    public override string Description => Strings.AutoVoteMvp_Description;
     public override FeatureType FeatureType => FeatureType.UI;
 
     public override bool UseAutoConfig => false;
@@ -175,7 +176,7 @@ public unsafe class AutoVoteMvp : Feature<AutoVoteMvp.Configs> {
             var payload = PandoraPayload.Payloads.ToList();
             payload.AddRange(
             [
-                new TextPayload("Commend given to "),
+                new TextPayload(Strings.AutoVoteMvp_CommendGivenTo),
                 voteTarget.ClassJob.Value.Role switch
                 {
                     1 => new IconPayload(BitmapFontIcon.Tank),
@@ -231,35 +232,35 @@ public unsafe class AutoVoteMvp : Feature<AutoVoteMvp.Configs> {
 
     protected override DrawConfigDelegate DrawConfigTree => (ref bool _) => {
         bool hasChanged = false;
-        if (ImGui.RadioButton("Prioritize Tank Vote", Config.Priority == 0)) {
+        if (ImGui.RadioButton(Strings.AutoVoteMvp_PrioritizeTankVote, Config.Priority == 0)) {
             Config.Priority = 0;
             hasChanged = true;
         }
 
-        if (ImGui.RadioButton("Prioritize Healer Vote", Config.Priority == 1)) {
+        if (ImGui.RadioButton(Strings.AutoVoteMvp_PrioritizeHealerVote, Config.Priority == 1)) {
             Config.Priority = 1;
             hasChanged = true;
         }
 
-        if (ImGui.RadioButton("Prioritize DPS Vote", Config.Priority == 2)) {
+        if (ImGui.RadioButton(Strings.AutoVoteMvp_PrioritizeDPSVote, Config.Priority == 2)) {
             Config.Priority = 2;
             hasChanged = true;
         }
 
-        if (ImGui.RadioButton("No Priority", Config.Priority == 3)) {
+        if (ImGui.RadioButton(Strings.AutoVoteMvp_NoPriority, Config.Priority == 3)) {
             Config.Priority = 3;
             hasChanged = true;
         }
 
-        if (ImGui.Checkbox("Hide Chat Message", ref Config.HideChat))
+        if (ImGui.Checkbox(Strings.AutoVoteMvp_HideChatMessage, ref Config.HideChat))
             hasChanged = true;
 
-        if (ImGui.Checkbox("Exclude Party Members That Die", ref Config.ExcludeDeaths))
+        if (ImGui.Checkbox(Strings.AutoVoteMvp_ExcludePartyMembersThatDie, ref Config.ExcludeDeaths))
             hasChanged = true;
 
         if (Config.ExcludeDeaths) {
-            if (ImGui.DragInt("How Many Times?", ref Config.HowManyDeaths, 0.01f, 1, 100)) hasChanged = true;
-            if (ImGui.Checkbox("Reset Death Tracker on Wipe", ref Config.ResetOnWipe)) hasChanged = true;
+            if (ImGui.DragInt(Strings.AutoVoteMvp_HowManyTimes, ref Config.HowManyDeaths, 0.01f, 1, 100)) hasChanged = true;
+            if (ImGui.Checkbox(Strings.AutoVoteMvp_ResetDeathTrackerOnWipe, ref Config.ResetOnWipe)) hasChanged = true;
         }
 
         if (hasChanged)

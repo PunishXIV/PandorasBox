@@ -10,28 +10,29 @@ using PandorasBox.IPC;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Strings = PandorasBox.Resources.Features.Chat.ChatStrings;
 
 namespace PandorasBox.Features.ChatFeature;
 
 internal class AutoTPCoords : Feature<AutoTPCoords.Configs> {
-    public override string Name => "Auto-Teleport to Map Coords";
+    public override string Name => Strings.AutoTPCoords_Name;
 
-    public override string Description => "Automatically teleports to the nearest aetheryte to a map link posted in chat. Requires \"Teleporter\" plugin installed.";
+    public override string Description => Strings.AutoTPCoords_Description;
 
     public override FeatureType FeatureType => FeatureType.ChatFeature;
 
     public override bool UseAutoConfig => false;
 
     public class Configs : FeatureConfig {
-        [FeatureConfigOption("Include Sonar links")]
+        [FeatureConfigOption(nameof(Strings.IncludeSonarLinks))]
         public bool IncludeSonar = false;
 
-        [FeatureConfigOption("Ignore <pos> flags")]
+        [FeatureConfigOption(nameof(Strings.IgnorePosFlags))]
         public bool IgnorePOS = false;
 
         public List<XivChatType> FilteredChannels = [];
 
-        [FeatureConfigOption("Disable in same zone")]
+        [FeatureConfigOption(nameof(Strings.AutoTPCoords_DisableInSameZone))]
         public bool DisableSameZone = false;
     }
 
@@ -230,10 +231,10 @@ internal class AutoTPCoords : Feature<AutoTPCoords.Configs> {
     }
 
     protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) => {
-        if (ImGui.Checkbox("Include Sonar links", ref Config.IncludeSonar)) hasChanged = true;
-        if (ImGui.Checkbox("Ignore <pos> flags", ref Config.IgnorePOS)) hasChanged = true;
+        if (ImGui.Checkbox(Strings.IncludeSonarLinks, ref Config.IncludeSonar)) hasChanged = true;
+        if (ImGui.Checkbox(Strings.IgnorePosFlags, ref Config.IgnorePOS)) hasChanged = true;
 
-        if (ImGui.CollapsingHeader("Channel Filters (Whitelist)")) {
+        if (ImGui.CollapsingHeader(Strings.ChannelFiltersWhitelist)) {
             ImGui.Indent();
             foreach (XivChatType chatType in Enum.GetValues(typeof(XivChatType))) {
                 if (HiddenChatType.IndexOf(chatType) != -1) continue;

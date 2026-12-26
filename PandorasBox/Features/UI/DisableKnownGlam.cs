@@ -11,12 +11,13 @@ using PandorasBox.FeaturesSetup;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Strings = PandorasBox.Resources.Features.UI.UIStrings;
 
 namespace PandorasBox.Features.UI {
     internal class DisableKnownGlam : Feature {
-        public override string Name => "Disable Known Glamours in Glamour Creation";
+        public override string Name => Strings.DisableKnownGlam_Name;
 
-        public override string Description => "Disables items from being transferred to the glamour dresser if it already exists in it";
+        public override string Description => Strings.DisableKnownGlam_Description;
 
         public override FeatureType FeatureType => FeatureType.UI;
 

@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AutoChocobo_Description" xml:space="preserve">
+    <value>在野外且尚未召喚陸行鳥時，自動使用基薩爾野菜。</value>
+  </data>
+  <data name="AutoChocobo_Name" xml:space="preserve">
+    <value>自動召喚陸行鳥</value>
+  </data>
+  <data name="AutoChocobo_PreventUseAfter5MinutesIdle" xml:space="preserve">
+    <value>閒置 5 分鐘後不再使用</value>
+  </data>
+  <data name="AutoChocobo_SetTimeLeftToResummonSeconds" xml:space="preserve">
+    <value>剩餘多少時間時重新召喚（秒）</value>
+  </data>
+  <data name="AutoChocobo_UseWhilstInAParty" xml:space="preserve">
+    <value>組隊時使用</value>
+  </data>
+  <data name="AutoChocobo_UseWhilstInCombat" xml:space="preserve">
+    <value>戰鬥中使用</value>
+  </data>
+  <data name="AutoCollect_Description" xml:space="preserve">
+    <value>切換為漁師時，確保收藏品採集一律開啟。</value>
+  </data>
+  <data name="AutoCollect_Name" xml:space="preserve">
+    <value>自動收藏品採集</value>
+  </data>
+  <data name="AutoConsumables_AlsoUseInCombat" xml:space="preserve">
+    <value>戰鬥中也使用</value>
+  </data>
+  <data name="AutoConsumables_Description" xml:space="preserve">
+    <value>所選食物、工程學指南或生存學指南的效果消失或剩餘不到 10 秒時，自動再次使用。僅在你正在操作遊戲時生效（最近 5 秒內有輸入）。</value>
+  </data>
+  <data name="AutoConsumables_FoodForCombatJobs" xml:space="preserve">
+    <value>戰鬥職業的食物</value>
+  </data>
+  <data name="AutoConsumables_FoodForCrafters" xml:space="preserve">
+    <value>能工巧匠的食物</value>
+  </data>
+  <data name="AutoConsumables_FoodForGatherers" xml:space="preserve">
+    <value>大地使者的食物</value>
+  </data>
+  <data name="AutoConsumables_FoodWithItemLevel" xml:space="preserve">
+    <value>{0}（品級 {1}）</value>
+  </data>
+  <data name="AutoConsumables_FoodWithStats" xml:space="preserve">
+    <value>{0}（品級 {1}）- {2}</value>
+  </data>
+  <data name="AutoConsumables_Name" xml:space="preserve">
+    <value>自動使用食物和指南</value>
+  </data>
+  <data name="AutoConsumables_None" xml:space="preserve">
+    <value>無</value>
+  </data>
+  <data name="AutoConsumables_OnlyShowFoodInMyInventory" xml:space="preserve">
+    <value>僅顯示物品欄中的食物</value>
+  </data>
+  <data name="AutoConsumables_OtherPluginsWarning" xml:space="preserve">
+    <value>請勿與其他管理食物或指南的插件同時使用。它們會同時嘗試使用道具，可能造成浪費。</value>
+  </data>
+  <data name="AutoConsumables_Search" xml:space="preserve">
+    <value>搜尋...</value>
+  </data>
+  <data name="AutoConsumables_UnknownItem" xml:space="preserve">
+    <value>道具 {0}</value>
+  </data>
+  <data name="AutoConsumables_UseEngineeringManualsOnCrafters" xml:space="preserve">
+    <value>能工巧匠使用工程學指南</value>
+  </data>
+  <data name="AutoConsumables_UseSurvivalManualsOnGatherers" xml:space="preserve">
+    <value>大地使者使用生存學指南</value>
+  </data>
+  <data name="AutoCordial_Description" xml:space="preserve">
+    <value>GP 低於設定值時自動使用強心劑。</value>
+  </data>
+  <data name="AutoCordial_GPThreshold" xml:space="preserve">
+    <value>GP 門檻</value>
+  </data>
+  <data name="AutoCordial_InvertPriorityWateredRegularHi" xml:space="preserve">
+    <value>反轉優先順序（輕型 -&gt; 普通 -&gt; 高級）</value>
+  </data>
+  <data name="AutoCordial_Name" xml:space="preserve">
+    <value>自動使用強心劑</value>
+  </data>
+  <data name="AutoCordial_PreventOvercap" xml:space="preserve">
+    <value>避免 GP 溢出</value>
+  </data>
+  <data name="AutoCordial_UseOnFisher" xml:space="preserve">
+    <value>漁師也使用</value>
+  </data>
+  <data name="AutoDismountFate_Description" xml:space="preserve">
+    <value>進入 F.A.T.E. 範圍後立即下坐騎。</value>
+  </data>
+  <data name="AutoDismountFate_DontDismountWhileFlying" xml:space="preserve">
+    <value>飛行時不下坐騎</value>
+  </data>
+  <data name="AutoDismountFate_Name" xml:space="preserve">
+    <value>參加 F.A.T.E. 時自動下坐騎</value>
+  </data>
+  <data name="AutoDismountFate_OnlyDismountOnceEligible" xml:space="preserve">
+    <value>僅在符合 F.A.T.E. 參加條件後下坐騎（超出等級範圍時需已等級調整）</value>
+  </data>
+  <data name="AutoFairy_Description" xml:space="preserve">
+    <value>切換為學者或召喚士時，自動召喚小仙女或寶石獸。</value>
+  </data>
+  <data name="AutoFairy_Name" xml:space="preserve">
+    <value>自動召喚小仙女/寶石獸</value>
+  </data>
+  <data name="AutoFairy_TriggerAtDutyStart" xml:space="preserve">
+    <value>副本開始時觸發</value>
+  </data>
+  <data name="AutoFairy_TriggerOnJobChange" xml:space="preserve">
+    <value>切換職業時觸發</value>
+  </data>
+  <data name="AutoFairy_TriggerOnRespawn" xml:space="preserve">
+    <value>復活時觸發</value>
+  </data>
+  <data name="AutoFollowFairy_Description" xml:space="preserve">
+    <value>戰鬥結束後，自動讓小仙女跟隨你。適合曾手動放置小仙女的情況。</value>
+  </data>
+  <data name="AutoFollowFairy_Name" xml:space="preserve">
+    <value>小仙女自動跟隨</value>
+  </data>
+  <data name="AutoMeditation_Description" xml:space="preserve">
+    <value>非戰鬥狀態下自動使用鬥氣技能。</value>
+  </data>
+  <data name="AutoMeditation_Name" xml:space="preserve">
+    <value>自動鬥氣</value>
+  </data>
+  <data name="AutoMotif_AlsoUseInHousingZones" xml:space="preserve">
+    <value>在住宅區也使用</value>
+  </data>
+  <data name="AutoMotif_Description" xml:space="preserve">
+    <value>在非戰鬥狀態且不在休息區時，自動繪製彩繪。</value>
+  </data>
+  <data name="AutoMotif_Name" xml:space="preserve">
+    <value>自動繪製彩繪（非戰鬥時）</value>
+  </data>
+  <data name="AutoMount_AlsoInTownsAndSanctuaries" xml:space="preserve">
+    <value>在城鎮（允許時）和其他休息區也生效</value>
+  </data>
+  <data name="AutoMount_Description" xml:space="preserve">
+    <value>在戰鬥後、採集後、切換區域時、與 NPC 對話或使用物件後，或開始移動時上坐騎。延遲結束後最多嘗試 3 秒。</value>
+  </data>
+  <data name="AutoMount_DisableAfterFishing" xml:space="preserve">
+    <value>釣魚後不上坐騎（刺魚後仍會上坐騎）</value>
+  </data>
+  <data name="AutoMount_DisableInFates" xml:space="preserve">
+    <value>F.A.T.E. 中停用</value>
+  </data>
+  <data name="AutoMount_JumpAfterMounting" xml:space="preserve">
+    <value>上坐騎後跳躍</value>
+  </data>
+  <data name="AutoMount_MountAfterCombat" xml:space="preserve">
+    <value>戰鬥後上坐騎</value>
+  </data>
+  <data name="AutoMount_MountAfterGathering" xml:space="preserve">
+    <value>採集後上坐騎</value>
+  </data>
+  <data name="AutoMount_MountAfterInteractingWithObjects" xml:space="preserve">
+    <value>與物件互動後上坐騎</value>
+  </data>
+  <data name="AutoMount_MountAfterTalkingToNPCs" xml:space="preserve">
+    <value>與 NPC 對話後上坐騎</value>
+  </data>
+  <data name="AutoMount_MountOnZoneChange" xml:space="preserve">
+    <value>切換區域時上坐騎</value>
+  </data>
+  <data name="AutoMount_MountWhenYouStartMoving" xml:space="preserve">
+    <value>開始移動時上坐騎</value>
+  </data>
+  <data name="AutoMount_Name" xml:space="preserve">
+    <value>自動上坐騎</value>
+  </data>
+  <data name="AutoMount_SelectMount" xml:space="preserve">
+    <value>選擇坐騎</value>
+  </data>
+  <data name="AutoMount_StartMovingAfterMounting" xml:space="preserve">
+    <value>上坐騎後開始移動</value>
+  </data>
+  <data name="AutoMount_UseOnIslandSanctuary" xml:space="preserve">
+    <value>在無人島使用</value>
+  </data>
+  <data name="AutoPeloton_AbortPendingPelotonUseDuringCountdown" xml:space="preserve">
+    <value>倒數期間取消待使用的速行</value>
+  </data>
+  <data name="AutoPeloton_Description" xml:space="preserve">
+    <value>非戰鬥狀態下自動使用速行。（僅限遠程物理職業）</value>
+  </data>
+  <data name="AutoPeloton_ExcludeUsingInHousingDistricts" xml:space="preserve">
+    <value>在住宅區不使用</value>
+  </data>
+  <data name="AutoPeloton_Name" xml:space="preserve">
+    <value>自動速行</value>
+  </data>
+  <data name="AutoProspectTriangulate_Description" xml:space="preserve">
+    <value>切換為採掘師或園藝師時，自動啟用另一職業的探索技能。</value>
+  </data>
+  <data name="AutoProspectTriangulate_IncludeTruthOfMountainsForests" xml:space="preserve">
+    <value>包含山岳之相/叢林之相</value>
+  </data>
+  <data name="AutoProspectTriangulate_Name" xml:space="preserve">
+    <value>自動礦脈勘探/三角測量</value>
+  </data>
+  <data name="AutoSoulsow_Description" xml:space="preserve">
+    <value>在非戰鬥狀態且不在休息區時，自動使用播魂種。</value>
+  </data>
+  <data name="AutoSoulsow_Name" xml:space="preserve">
+    <value>自動播魂種（非戰鬥時）</value>
+  </data>
+  <data name="AutoSprint_Description" xml:space="preserve">
+    <value>在城鎮等可累積休息獎勵經驗值的區域自動使用衝刺。</value>
+  </data>
+  <data name="AutoSprint_DontUseOnJobsThatHavePeloton" xml:space="preserve">
+    <value>擁有速行的職業不使用</value>
+  </data>
+  <data name="AutoSprint_DontUseWhileJogIsActive" xml:space="preserve">
+    <value>慢跑生效時不使用</value>
+  </data>
+  <data name="AutoSprint_DontUseWhilePelotonIsActive" xml:space="preserve">
+    <value>速行生效時不使用</value>
+  </data>
+  <data name="AutoSprint_Name" xml:space="preserve">
+    <value>休息區自動衝刺</value>
+  </data>
+  <data name="AutoTankStance_ActivateAtPartySizeOrLess" xml:space="preserve">
+    <value>隊伍人數小於或等於以下數值時開啟</value>
+  </data>
+  <data name="AutoTankStance_ActivateIfMainTankDies" xml:space="preserve">
+    <value>主坦克陣亡時開啟（依照隊伍人數選項）</value>
+  </data>
+  <data name="AutoTankStance_ActivateWhenSyncedToAFate" xml:space="preserve">
+    <value>F.A.T.E. 等級調整後開啟</value>
+  </data>
+  <data name="AutoTankStance_Description" xml:space="preserve">
+    <value>切換職業或進入副本時自動開啟盾姿。</value>
+  </data>
+  <data name="AutoTankStance_Name" xml:space="preserve">
+    <value>自動開啟盾姿</value>
+  </data>
+  <data name="AutoTankStance_OnlyIfNoOtherTankHasStance" xml:space="preserve">
+    <value>進入時僅在沒有其他防護職業開啟盾姿的情況下開啟</value>
+  </data>
+  <data name="ExcludeHousingZones" xml:space="preserve">
+    <value>排除住宅區</value>
+  </data>
+  <data name="FunctionOnlyInADuty" xml:space="preserve">
+    <value>僅在副本中生效</value>
+  </data>
+  <data name="HotbarMapDecipher_AutomaticallyDecipher" xml:space="preserve">
+    <value>自動解讀</value>
+  </data>
+  <data name="HotbarMapDecipher_Description" xml:space="preserve">
+    <value>可以從快速鍵解讀寶物地圖。</value>
+  </data>
+  <data name="HotbarMapDecipher_Name" xml:space="preserve">
+    <value>快速鍵解讀地圖</value>
+  </data>
+  <data name="SanctuarySprint_Description" xml:space="preserve">
+    <value>自動使用無人島的衝刺技能。</value>
+  </data>
+  <data name="SanctuarySprint_Name" xml:space="preserve">
+    <value>無人島自動衝刺</value>
+  </data>
+  <data name="SetDelaySeconds" xml:space="preserve">
+    <value>設定延遲（秒）</value>
+  </data>
+  <data name="UseWhilstWalkStatusIsToggled" xml:space="preserve">
+    <value>切換為步行時也使用</value>
+  </data>
+</root>

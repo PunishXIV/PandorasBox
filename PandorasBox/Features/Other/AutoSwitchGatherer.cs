@@ -5,18 +5,19 @@ using Lumina.Excel.Sheets;
 using PandorasBox.FeaturesSetup;
 using PandorasBox.Helpers;
 using System.Linq;
+using Strings = PandorasBox.Resources.Features.Other.OtherStrings;
 
 namespace PandorasBox.Features.Other;
 
 public unsafe class AutoSwitchGatherer : Feature<AutoSwitchGatherer.Configs> {
-    public override string Name => "Switch Gatherers Automatically";
+    public override string Name => Strings.AutoSwitchGatherer_Name;
 
-    public override string Description => "Switches to the appropriate gathering job when approaching a gathering spot and you have both Triangulate & Prospect active. Must have a gearset for the job to switch to.";
+    public override string Description => Strings.AutoSwitchGatherer_Description;
 
     public override FeatureType FeatureType => FeatureType.Other;
 
     public class Configs : FeatureConfig {
-        [FeatureConfigOption("Set delay (seconds)", FloatMin = 0.1f, FloatMax = 10f, EditorSize = 300, EnforcedLimit = true)]
+        [FeatureConfigOption(nameof(Strings.AutoSwitchGatherer_SetDelaySeconds), FloatMin = 0.1f, FloatMax = 10f, EditorSize = 300, EnforcedLimit = true)]
         public float Throttle = 0.1f;
     }
 

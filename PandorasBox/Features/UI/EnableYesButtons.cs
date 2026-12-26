@@ -4,13 +4,14 @@ using ECommons.DalamudServices;
 using FFXIVClientStructs.FFXIV.Client.UI;
 using PandorasBox.FeaturesSetup;
 using static ECommons.GenericHelpers;
+using Strings = PandorasBox.Resources.Features.UI.UIStrings;
 
 namespace PandorasBox.Features.UI;
 
 public unsafe class EnableYesButtons : Feature {
-    public override string Name => "Automatically Enabled Yes Buttons";
+    public override string Name => Strings.EnableYesButtons_Name;
 
-    public override string Description => "Sets the Yes button on Yes/No prompts to automatically be enabled if normally a checkbox needed checked.";
+    public override string Description => Strings.EnableYesButtons_Description;
 
     public override FeatureType FeatureType => FeatureType.UI;
 

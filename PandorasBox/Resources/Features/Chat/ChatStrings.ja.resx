@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AutoOpenCoords_Description" xml:space="preserve">
+    <value>チャットに投稿された座標のマップを自動で開きます。</value>
+  </data>
+  <data name="AutoOpenCoords_DisableWhileInCombat" xml:space="preserve">
+    <value>戦闘中は無効</value>
+  </data>
+  <data name="AutoOpenCoords_Name" xml:space="preserve">
+    <value>マップ座標を自動で開く</value>
+  </data>
+  <data name="AutoOpenCoords_SetFlagWithoutOpeningTheMap" xml:space="preserve">
+    <value>マップを開かずに &lt;flag&gt; を設定</value>
+  </data>
+  <data name="AutoTPCoords_Description" xml:space="preserve">
+    <value>チャットに投稿されたマップリンクに最も近いエーテライトへ自動でテレポします。「Teleporter」プラグインが必要です。</value>
+  </data>
+  <data name="AutoTPCoords_DisableInSameZone" xml:space="preserve">
+    <value>同じエリアでは無効</value>
+  </data>
+  <data name="AutoTPCoords_Name" xml:space="preserve">
+    <value>マップ座標へ自動テレポ</value>
+  </data>
+  <data name="ChannelFiltersWhitelist" xml:space="preserve">
+    <value>チャンネルフィルター（ホワイトリスト）</value>
+  </data>
+  <data name="CoordsToMapLink_Description" xml:space="preserve">
+    <value>マップリンクの書式を維持し、貼り付けた後もクリックできるようにします。</value>
+  </data>
+  <data name="CoordsToMapLink_Name" xml:space="preserve">
+    <value>クリップボードのマップリンクを維持</value>
+  </data>
+  <data name="IgnorePosFlags" xml:space="preserve">
+    <value>&lt;pos&gt; のフラッグを無視</value>
+  </data>
+  <data name="IncludeSonarLinks" xml:space="preserve">
+    <value>Sonarのリンクも対象にする</value>
+  </data>
+</root>

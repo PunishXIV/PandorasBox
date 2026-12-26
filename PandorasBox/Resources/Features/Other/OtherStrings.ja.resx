@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ATMSolver_Description" xml:space="preserve">
+    <value>アクティブタイムマニューバの表示中、ボタン入力や連打を自動で行います。</value>
+  </data>
+  <data name="ATMSolver_Name" xml:space="preserve">
+    <value>アクティブタイムマニューバ自動入力</value>
+  </data>
+  <data name="AfkDummyReset_Description" xml:space="preserve">
+    <value>指定した時間アクションを実行しなかった場合、木人からの敵視を自動でリセットします。</value>
+  </data>
+  <data name="AfkDummyReset_InactivityTimerSeconds" xml:space="preserve">
+    <value>無操作時間（秒）</value>
+  </data>
+  <data name="AfkDummyReset_Name" xml:space="preserve">
+    <value>無操作時の木人リセット</value>
+  </data>
+  <data name="AutoRecommended_Description" xml:space="preserve">
+    <value>ジョブ変更時に「さいきょう」装備を自動で着用します。</value>
+  </data>
+  <data name="AutoRecommended_Name" xml:space="preserve">
+    <value>「さいきょう」装備の自動着用</value>
+  </data>
+  <data name="AutoRecommended_UpdateGearset" xml:space="preserve">
+    <value>ギアセットを更新</value>
+  </data>
+  <data name="AutoSwitchGatherer_Description" xml:space="preserve">
+    <value>「トライアングレート」と「プロスペクト」が両方有効なとき、採集場所に近づくと適切なギャザラーに切り替えます。切り替え先のギアセットが必要です。</value>
+  </data>
+  <data name="AutoSwitchGatherer_Name" xml:space="preserve">
+    <value>ギャザラー自動切り替え</value>
+  </data>
+  <data name="AutoSwitchGatherer_SetDelaySeconds" xml:space="preserve">
+    <value>待機時間（秒）</value>
+  </data>
+  <data name="AutoSyncFate_Description" xml:space="preserve">
+    <value>F.A.T.E.の範囲に入ったとき、レベルが上限を超えていればレベルシンクします。</value>
+  </data>
+  <data name="AutoSyncFate_DontTriggerWhenInCombat" xml:space="preserve">
+    <value>戦闘中は実行しない</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeARealmRebornZones" xml:space="preserve">
+    <value>「新生エオルゼア」のエリアを除外</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeEndwalkerZones" xml:space="preserve">
+    <value>「暁月のフィナーレ」のエリアを除外</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeHeavenswardZones" xml:space="preserve">
+    <value>「蒼天のイシュガルド」のエリアを除外</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeShadowbringersZones" xml:space="preserve">
+    <value>「漆黒のヴィランズ」のエリアを除外</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeStormbloodZones" xml:space="preserve">
+    <value>「紅蓮のリベレーター」のエリアを除外</value>
+  </data>
+  <data name="AutoSyncFate_Name" xml:space="preserve">
+    <value>F.A.T.E.自動レベルシンク</value>
+  </data>
+  <data name="PandoraGathering_Description" xml:space="preserve">
+    <value>簡易採集のチェックボックスを、より便利な簡易採集ができるものに置き換えます。すべての採集場所で使え、チェックを外せばいつでも中断できます。設定は次回以降も保持されます。</value>
+  </data>
+  <data name="PandoraGathering_DisabledReason" xml:space="preserve">
+    <value>Gather &amp; Chillに移行しました。</value>
+  </data>
+  <data name="PandoraGathering_Name" xml:space="preserve">
+    <value>Pandora簡易採集</value>
+  </data>
+  <data name="QueueGearsetChange_Description" xml:space="preserve">
+    <value>ギアセットをすぐに変更できない場合（戦闘中、詠唱中、戦闘直後のジョブ変更制限中など）に内容を記憶し、可能になり次第変更します。エリアを移動すると予約は解除されます。</value>
+  </data>
+  <data name="QueueGearsetChange_GearsetQueued" xml:space="preserve">
+    <value>ギアセット{0}（{1}）を予約しました。変更可能になり次第、着用します。</value>
+  </data>
+  <data name="QueueGearsetChange_Name" xml:space="preserve">
+    <value>ギアセット変更の予約</value>
+  </data>
+  <data name="QueueGearsetChange_OnlyQueueOutOfCombat" xml:space="preserve">
+    <value>非戦闘時のみ予約</value>
+  </data>
+  <data name="SkipMount_Description" xml:space="preserve">
+    <value>/mount を含むマクロを使用したとき、すでに騎乗中ならその行をスキップします。マウント・ルーレットのマクロにも対応しています。</value>
+  </data>
+  <data name="SkipMount_Name" xml:space="preserve">
+    <value>騎乗中はマクロの「/mount」をスキップ</value>
+  </data>
+  <data name="TurboController_CrossHotbarHelp" xml:space="preserve">
+    <value>クロスホットバーを選択している間だけ適用します。オンの場合、L2 / LT と R2 / RT は対象になりません。</value>
+  </data>
+  <data name="TurboController_Description" xml:space="preserve">
+    <value>コントローラーのボタンを押し続けると連射します。</value>
+  </data>
+  <data name="TurboController_ExcludedButtons" xml:space="preserve">
+    <value>除外するボタン</value>
+  </data>
+  <data name="TurboController_InCombatOnly" xml:space="preserve">
+    <value>戦闘中のみ</value>
+  </data>
+  <data name="TurboController_IntervalMs" xml:space="preserve">
+    <value>間隔（ミリ秒）</value>
+  </data>
+  <data name="TurboController_Name" xml:space="preserve">
+    <value>コントローラー連射</value>
+  </data>
+  <data name="TurboController_OnlyWhileCrossHotbarIsActive" xml:space="preserve">
+    <value>クロスホットバー使用中のみ</value>
+  </data>
+</root>

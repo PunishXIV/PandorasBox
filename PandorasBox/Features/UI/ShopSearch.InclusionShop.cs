@@ -17,6 +17,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using static ECommons.GenericHelpers;
+using Strings = PandorasBox.Resources.Features.UI.UIStrings;
 
 namespace PandorasBox.Features.UI;
 
@@ -54,7 +55,6 @@ public unsafe partial class ShopSearch {
 
     private (InclusionShopFilter Filter, uint ShopId) pagesCountedFor;
     private (uint ShopId, byte JobId) myJobPageFoundFor;
-    private bool? lastUseMogVaultForOwned;
     private InclusionShopPage? myJobPage;
     private List<InclusionShopPage> pagesWithMatches = [];
     private (int CategoryTab, int SubCategoryIndex, int FramesWaited)? pendingJump;
@@ -63,31 +63,23 @@ public unsafe partial class ShopSearch {
         buildInclusionShopItemsHook ??= GameHooks.FromSignature<BuildInclusionShopItemsDelegate>(BuildInclusionShopItemsSig, BuildInclusionShopItemsDetour);
         buildInclusionShopItemsHook.Enable();
 
-        var hideRegistered = new HideRegisteredSetting(() => Config.ShowHideRegisteredCheckbox, () => Config.HideRegistered, value => {
-            Config.HideRegistered = value;
-            SaveConfig();
-        });
-        inclusionShopSearch = new SearchRow(InclusionShopLayout, hideWhenListHidden: false, hideRegistered, RefreshInclusionShop, () => [
-            new SearchBarNodes.Checkbox("Affordable only", Config.AffordableOnly, value => SetInclusionShopOption(ref Config.AffordableOnly, value)),
-            new SearchBarNodes.Checkbox("Hide owned", Config.HideOwned, value => SetInclusionShopOption(ref Config.HideOwned, value)),
-        ], BuildInclusionShopSearchHelp);
+        inclusionShopSearch = new SearchRow(InclusionShopLayout, hideWhenListHidden: false, CreateHideOwnedSetting(isCheckboxShown: () => true), RefreshInclusionShop,
+            () => [new SearchBarNodes.Checkbox(Strings.ShopSearch_AffordableOnly, Config.AffordableOnly, SetInclusionShopAffordableOnly)],
+            BuildInclusionShopSearchHelp);
 
         myJobButton = new AddonButton(InclusionShopLayout.AddonName, addon => addon->GetNodeById(CategoryDropDownNodeId), AddonButton.Placement.RightOfAnchor,
             // On the job's own category already, all the button still does is open the best gear.
-            label: () => FindMyJobPage() is { } page && IsCategoryOpen(page.CategoryTab) ? "Best gear" : "My job",
+            label: () => FindMyJobPage() is { } page && IsCategoryOpen(page.CategoryTab) ? Strings.ShopSearch_BestGear : Strings.ShopSearch_MyJob,
             onClick: JumpToMyJob,
             enabled: () => pendingJump is null && FindMyJobPage() is { } page && !IsMyJobPageOpen(page),
             minWidth: DropDownButtonWidth);
         myJobButton.Enable();
 
         nextMatchButton = new AddonButton(InclusionShopLayout.AddonName, addon => addon->GetNodeById(SubCategoryDropDownNodeId), AddonButton.Placement.RightOfAnchor,
-            label: () => $"Next match ({CountMatchesOnOtherPages()})",
+            label: () => string.Format(Strings.ShopSearch_NextMatch, CountMatchesOnOtherPages()),
             onClick: JumpToNextMatch,
             enabled: () => pendingJump is null && CountMatchesOnOtherPages() > 0,
-            onUpdate: addon => {
-                RefreshIfMogVaultSettingChanged();
-                ContinueJump(addon);
-            },
+            onUpdate: ContinueJump,
             minWidth: DropDownButtonWidth);
         nextMatchButton.Enable();
     }
@@ -107,28 +99,21 @@ public unsafe partial class ShopSearch {
     // Reflects the feature's options, as the row is rebuilt each time the window opens.
     private string BuildInclusionShopSearchHelp() {
         var lines = new List<string> {
-            "Searches item names. You can also type:",
-            "il 130 - item level 130",
-            "il 120-140 - item levels 120 to 140",
-            "il 130+ - item level 130 and above",
+            Strings.ShopSearch_SearchHelpIntro,
+            Strings.ShopSearch_SearchHelpItemLevel,
+            Strings.ShopSearch_SearchHelpItemLevelRange,
+            Strings.ShopSearch_SearchHelpItemLevelMinimum,
         };
         lines.Add(PandorasBox.Config.SearchCategoriesAndJobs
-            ? "A slot, job or category, e.g. ring, PLD or Disciple of the Land"
-            : "Turn on \"Also search categories and jobs\" in Pandora's Box Settings to search by slot or job too.");
-        if (PandorasBox.Config.SearchUseRegex) lines.Add("Regular expressions are on, e.g. ^Augmented|Choker$");
-        lines.Add("Next match jumps to another page with matches.");
+            ? Strings.ShopSearch_SearchHelpCategories
+            : Strings.ShopSearch_SearchHelpCategoriesOff);
+        if (PandorasBox.Config.SearchUseRegex) lines.Add(Strings.ShopSearch_SearchHelpRegex);
+        lines.Add(Strings.ShopSearch_SearchHelpNextMatch);
         return string.Join("\n", lines);
     }
 
-    // The settings page saves that option without telling the feature, so the open window watches for it.
-    private void RefreshIfMogVaultSettingChanged() {
-        var hasChanged = lastUseMogVaultForOwned is { } last && last != Config.UseMogVaultForOwned;
-        lastUseMogVaultForOwned = Config.UseMogVaultForOwned;
-        if (hasChanged && Config.HideOwned) inclusionShopSearch?.RequestRefresh();
-    }
-
-    private void SetInclusionShopOption(ref bool option, bool value) {
-        option = value;
+    private void SetInclusionShopAffordableOnly(bool value) {
+        Config.AffordableOnly = value;
         SaveConfig();
         inclusionShopSearch?.RequestRefresh();
     }
@@ -145,14 +130,14 @@ public unsafe partial class ShopSearch {
             search = lastSearch;
         }
 
-        var filter = new InclusionShopFilter(search, itemLevels, Config.ShowHideRegisteredCheckbox && Config.HideRegistered,
-            Config.HideOwned, Config.HideOwned && Config.UseMogVaultForOwned, Config.AffordableOnly);
+        var filter = new InclusionShopFilter(search, itemLevels, Config.HideOwned,
+            Config.HideOwned && Config.UseMogVaultForOwned, Config.AffordableOnly);
         return filter.IsEmpty ? null : filter;
     }
 
-    private sealed record InclusionShopFilter(ItemSearch? Search, ItemLevelFilter? ItemLevels, bool HideRegistered, bool HideOwned,
+    private sealed record InclusionShopFilter(ItemSearch? Search, ItemLevelFilter? ItemLevels, bool HideOwned,
         bool CountRetainersAsOwned, bool AffordableOnly) {
-        public bool IsEmpty => Search is null && ItemLevels is null && !HideRegistered && !HideOwned && !AffordableOnly;
+        public bool IsEmpty => Search is null && ItemLevels is null && !HideOwned && !AffordableOnly;
 
         // Whether there's anything to search for, as opposed to only hiding things; only then are other pages counted.
         public bool IsSearching => Search is not null || ItemLevels is not null;
@@ -161,8 +146,7 @@ public unsafe partial class ShopSearch {
         public bool Shows(uint itemId) {
             if (Search is not null && !Search.Matches(itemId)) return false;
             if (ItemLevels is { } levels && !levels.Matches(itemId)) return false;
-            if (HideRegistered && IsRegistered(itemId)) return false;
-            return !(HideOwned && (IsOwned(itemId) || CountRetainersAsOwned && MogVault.IsOwned(itemId)));
+            return !(HideOwned && IsOwnedOrRegistered(itemId, CountRetainersAsOwned));
         }
     }
 
@@ -184,7 +168,10 @@ public unsafe partial class ShopSearch {
     }
 
     // Counts what's worn, in the armoury and in the bags, high quality or not.
-    private static bool IsOwned(uint itemId) {
+    private static bool IsOwned(uint itemId, bool countRetainers) {
+        if (itemId == 0) return false;
+        if (countRetainers && MogVault.IsOwned(itemId)) return true;
+
         var inventory = InventoryManager.Instance();
         return inventory->GetInventoryItemCount(itemId, false, true, true, 0) + inventory->GetInventoryItemCount(itemId, true, true, true, 0) > 0;
     }

@@ -13,12 +13,13 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using static ECommons.GenericHelpers;
+using Strings = PandorasBox.Resources.Features.UI.UIStrings;
 
 namespace PandorasBox.Features.UI;
 
 public unsafe class EntrustChocoboDuplicates : Feature {
-    public override string Name => "Saddlebag Entrust Duplicates";
-    public override string Description => "Adds a button to the bottom of the saddlebag to entrust duplicates.";
+    public override string Name => Strings.EntrustChocoboDuplicates_Name;
+    public override string Description => Strings.EntrustChocoboDuplicates_Description;
     public override FeatureType FeatureType => FeatureType.UI;
 
     private readonly InventoryType[] playerInventory = [InventoryType.Inventory1, InventoryType.Inventory2, InventoryType.Inventory3, InventoryType.Inventory4];
@@ -29,7 +30,7 @@ public unsafe class EntrustChocoboDuplicates : Feature {
     public override void Enable() {
         button?.Dispose();
         button = new AddonButton("InventoryBuddy", addon => addon->RootNode, AddonButton.Placement.InsideBottomLeft,
-            label: () => "Entrust Duplicates",
+            label: () => Strings.EntrustChocoboDuplicates_EntrustDuplicates,
             onClick: EntrustDuplicates,
             // The root node extends well below the visible window; this lines the button up with the item counter.
             cornerMargin: new Vector2(16f, 32f),
@@ -73,7 +74,7 @@ public unsafe class EntrustChocoboDuplicates : Feature {
         }
 
         if (queued == 0)
-            PrintModuleMessage("Nothing in your inventory matches an item already in the saddlebag.");
+            PrintModuleMessage(Strings.EntrustChocoboDuplicates_NoDuplicates);
     }
 
     private static void FireInventoryMenu(InventoryType inventory, InventoryItem* item, int eventId) {

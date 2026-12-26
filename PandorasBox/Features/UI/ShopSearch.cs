@@ -2,6 +2,7 @@ using Dalamud.Game.Addon.Lifecycle;
 using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using Dalamud.Hooking;
 using Dalamud.Memory;
+using Dalamud.Utility;
 using ECommons.DalamudServices;
 using FFXIVClientStructs.FFXIV.Client.Game.Event;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
@@ -19,14 +20,15 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using FFXIVClientStructs.FFXIV.Client.System.String;
 using static ECommons.GenericHelpers;
+using Strings = PandorasBox.Resources.Features.UI.UIStrings;
 
 namespace PandorasBox.Features.UI;
 
 public unsafe partial class ShopSearch : Feature<ShopSearch.Configs> {
-    public override string Name => "Shop Search Bar";
+    public override string Name => Strings.ShopSearch_Name;
 
-    public override string Description => "Adds a search box to gil shop, currency exchange, item exchange and Grand Company exchange windows. Filters by item name, with optional regex and category or job matching, and can hide items already registered. " +
-        "In the Sundry Splendors and scrip Item Exchange window it can also hide items you own or can't afford, filter by item level (type e.g. \"il 130\", \"il 120-140\" or \"il 130+\"), jump to the next page with matches, and go back to your job's category.";
+    public override string Description => Strings.ShopSearch_Description +
+        Strings.ShopSearch_DescriptionItemExchange;
 
     public override FeatureType FeatureType => FeatureType.UI;
 
@@ -36,14 +38,17 @@ public unsafe partial class ShopSearch : Feature<ShopSearch.Configs> {
         public bool SearchCategories = false;
         public bool CopiedSearchOptionsToSettings = false;
 
-        [FeatureConfigOption("Show \"Hide registered\" checkbox")]
+        [FeatureConfigOption(nameof(Strings.ShopSearch_ShowHideOwnedCheckbox))]
+        // The item exchange windows always show the checkbox.
         public bool ShowHideRegisteredCheckbox = false;
 
-        [FeatureConfigOption("\"Hide owned\" also counts your retainers, via MogVault if installed")]
+        [FeatureConfigOption(nameof(Strings.ShopSearch_HideOwnedCountsRetainers))]
         public bool UseMogVaultForOwned = true;
 
-        // Set from the checkboxes in the shop windows.
+        // Now part of HideOwned; kept to carry over what was set here.
         public bool HideRegistered = false;
+
+        // Set from the checkboxes in the shop windows.
         public bool HideOwned = false;
         public bool AffordableOnly = false;
     }
@@ -85,6 +90,9 @@ public unsafe partial class ShopSearch : Feature<ShopSearch.Configs> {
     private const int ItemCountIndex = 4;
     private const int FirstItemNameIndex = 90;
     private const int FirstItemFlagsIndex = 1554;
+    // Each listed row's index in AgentShop.ItemReceive.
+    private const int FirstListingIndexIndex = 1310;
+    private const int CostsPerListing = 3;
     private const int MaxExchangeItems = 122;
     // OnRefresh leaves out items with this flag.
     private const uint HiddenItemFlag = 2;
@@ -110,6 +118,12 @@ public unsafe partial class ShopSearch : Feature<ShopSearch.Configs> {
             SaveConfig();
         }
 
+        if (Config.HideRegistered) {
+            Config.HideOwned |= Config.ShowHideRegisteredCheckbox;
+            Config.HideRegistered = false;
+            SaveConfig();
+        }
+
         try {
             openOrRefreshShopHook ??= GameHooks.FromSignature<OpenOrRefreshShopDelegate>(OpenOrRefreshShopSig, OpenOrRefreshShopDetour);
             sendGrandCompanyItemsHook ??= GameHooks.FromSignature<SendGrandCompanyItemsDelegate>(SendGrandCompanyItemsSig, SendGrandCompanyItemsDetour);
@@ -118,7 +132,7 @@ public unsafe partial class ShopSearch : Feature<ShopSearch.Configs> {
         catch (Exception ex) {
             Svc.Log.Error(ex, $"[{Name}] Couldn't find the game functions this needs; it may need updating for this patch.");
             FeatureDisabled = true;
-            DisabledReason = "Game functions not found for this patch.";
+            DisabledReason = Strings.GameFunctionsNotFound;
             return;
         }
 
@@ -128,14 +142,12 @@ public unsafe partial class ShopSearch : Feature<ShopSearch.Configs> {
         Svc.AddonLifecycle.RegisterListener(AddonEvent.PreRefresh, ExchangeAddonNames, FilterExchangeList);
 
         // The buyback tab lists what was sold, which the search doesn't cover.
-        var hideRegistered = new HideRegisteredSetting(() => Config.ShowHideRegisteredCheckbox, () => Config.HideRegistered, value => {
-            Config.HideRegistered = value;
-            SaveConfig();
-        });
-        gilShopSearch = new SearchRow(GilShopLayout, hideWhenListHidden: true, hideRegistered, RefreshGilShop);
-        currencyExchangeSearch = new SearchRow(CurrencyExchangeLayout, hideWhenListHidden: false, hideRegistered, () => RefreshExchangeList(CurrencyExchangeLayout));
-        itemExchangeSearch = new SearchRow(ItemExchangeLayout, hideWhenListHidden: false, hideRegistered, () => RefreshExchangeList(ItemExchangeLayout));
-        grandCompanyExchangeSearch = new SearchRow(GrandCompanyExchangeLayout, hideWhenListHidden: false, hideRegistered, RefreshGrandCompanyExchange);
+        var hideOwned = CreateHideOwnedSetting(isCheckboxShown: () => Config.ShowHideRegisteredCheckbox);
+        gilShopSearch = new SearchRow(GilShopLayout, hideWhenListHidden: true, hideOwned, RefreshGilShop);
+        currencyExchangeSearch = new SearchRow(CurrencyExchangeLayout, hideWhenListHidden: false, hideOwned, () => RefreshExchangeList(CurrencyExchangeLayout));
+        itemExchangeSearch = new SearchRow(ItemExchangeLayout, hideWhenListHidden: false, CreateHideOwnedSetting(isCheckboxShown: () => true), () => RefreshExchangeList(ItemExchangeLayout),
+            () => [new SearchBarNodes.Checkbox(Strings.ShopSearch_AffordableOnly, Config.AffordableOnly, SetItemExchangeAffordableOnly)]);
+        grandCompanyExchangeSearch = new SearchRow(GrandCompanyExchangeLayout, hideWhenListHidden: false, hideOwned, RefreshGrandCompanyExchange);
         grandCompanyTabBadges = new GrandCompanyTabBadges(() => CreateFilter(grandCompanyExchangeSearch));
         try {
             EnableInclusionShop();
@@ -179,6 +191,12 @@ public unsafe partial class ShopSearch : Feature<ShopSearch.Configs> {
         base.Dispose();
     }
 
+    private void SetItemExchangeAffordableOnly(bool value) {
+        Config.AffordableOnly = value;
+        SaveConfig();
+        itemExchangeSearch?.RequestRefresh();
+    }
+
     private ItemSearch? lastSearch;
 
     // Null when the shop lists everything.
@@ -186,24 +204,39 @@ public unsafe partial class ShopSearch : Feature<ShopSearch.Configs> {
         if (row is null) return null;
 
         // Without the checkbox there'd be no way to see them again.
-        var hideRegistered = Config.ShowHideRegisteredCheckbox && Config.HideRegistered;
-        if (row.Text.Length == 0) return hideRegistered ? new ShopFilter(null, HideRegistered: true) : null;
+        var isItemExchange = row == itemExchangeSearch;
+        var hideOwned = Config.HideOwned && (isItemExchange || Config.ShowHideRegisteredCheckbox);
+        var filter = new ShopFilter(null, hideOwned, Config.UseMogVaultForOwned, isItemExchange && Config.AffordableOnly);
+        if (row.Text.Length == 0) return filter.IsEmpty ? null : filter;
 
         var settings = (row.Text, PandorasBox.Config.SearchUseRegex, PandorasBox.Config.SearchCategoriesAndJobs);
         if (lastSearch?.Settings != settings) lastSearch = new ItemSearch(settings);
-        return new ShopFilter(lastSearch, hideRegistered);
+        return filter with { Search = lastSearch };
     }
 
-    private sealed record ShopFilter(ItemSearch? Search, bool HideRegistered) {
+    private sealed record ShopFilter(ItemSearch? Search, bool HideOwned, bool CountRetainersAsOwned, bool AffordableOnly) {
+        public bool IsEmpty => Search is null && !HideOwned && !AffordableOnly;
+
+        // Affordability is checked separately, from the costs the agent keeps for each listing.
         public bool Shows(uint itemId, string fallbackName = "")
-            => (Search is null || Search.Matches(itemId, fallbackName)) && !(HideRegistered && IsRegistered(itemId));
+            => (Search is null || Search.Matches(itemId, fallbackName)) && !(HideOwned && IsOwnedOrRegistered(itemId, CountRetainersAsOwned));
+    }
+
+    private static bool IsOwnedOrRegistered(uint itemId, bool countRetainers) {
+        var baseItemId = ItemUtil.GetBaseId(itemId).ItemId;
+        return IsRegistered(baseItemId) || IsOwned(baseItemId, countRetainers);
     }
 
     // Mounts, minions, orchestrion rolls, cards and the like that the character has already learned.
     private static bool IsRegistered(uint itemId)
         => Svc.Data.GetExcelSheet<Item>().TryGetRow(itemId, out var item) && Svc.UnlockState.IsItemUnlockable(item) && Svc.UnlockState.IsItemUnlocked(item);
 
-    private sealed record HideRegisteredSetting(Func<bool> IsCheckboxShown, Func<bool> Get, Action<bool> Set);
+    private sealed record HideOwnedSetting(Func<bool> IsCheckboxShown, Func<bool> Get, Action<bool> Set, Func<bool> CountsRetainers);
+
+    private HideOwnedSetting CreateHideOwnedSetting(Func<bool> isCheckboxShown) => new(isCheckboxShown, () => Config.HideOwned, value => {
+        Config.HideOwned = value;
+        SaveConfig();
+    }, () => Config.UseMogVaultForOwned);
 
     // Returns false when the shop is busy and the refresh has to wait.
     private bool RefreshGilShop() {
@@ -276,6 +309,8 @@ public unsafe partial class ShopSearch : Feature<ShopSearch.Configs> {
     // Builds the window's list from the shop's items and numbers each listed item's row, which is how a
     // purchase finds its item, so hidden items can't be bought by mistake.
     private void SendGrandCompanyItemsDetour(GrandCompanyShop* shop) {
+        // Bought items may be owned now.
+        grandCompanyTabBadges?.Recount();
         var filter = CreateFilter(grandCompanyExchangeSearch);
         if (filter is null) {
             sendGrandCompanyItemsHook!.Original(shop);
@@ -331,7 +366,7 @@ public unsafe partial class ShopSearch : Feature<ShopSearch.Configs> {
 
     // Only items whose tab byte matches the selected tab get listed. Matches are moved onto the selected tab
     // so a search covers every tab; each row still carries its item's real index, so purchases are unaffected.
-    // Hiding registered items alone keeps the tabs as they are; the window's refresh leaves those out.
+    // Hiding owned items alone keeps the tabs as they are; the window's refresh leaves those out.
     private void BuildExchangeItemValuesDetour(AgentShop* agent, AtkValue* values) {
         var filter = CreateFilter(currencyExchangeSearch);
         var tabs = (AgentShopListState*)agent;
@@ -393,7 +428,8 @@ public unsafe partial class ShopSearch : Feature<ShopSearch.Configs> {
         // The window is only sent names, so items (and so their categories) are found by name in the shop's list.
         var itemIdsByName = new Dictionary<string, uint>();
         var agent = (AgentShop*)AgentModule.Instance()->GetAgentByInternalId(AgentId.Shop);
-        if (agent != null && agent->ItemReceive != null && IsShownBy(agent, layout))
+        var hasShopData = agent != null && agent->ItemReceive != null && IsShownBy(agent, layout);
+        if (hasShopData)
             for (var i = 0; i < Math.Min(agent->ItemReceiveCount, MaxExchangeItemsReceived); i++)
                 itemIdsByName.TryAdd(ReadName(agent->ItemReceive[i].ItemName), agent->ItemReceive[i].ItemId);
 
@@ -403,13 +439,23 @@ public unsafe partial class ShopSearch : Feature<ShopSearch.Configs> {
             var name = nameValue.Type is AtkValueType.String or AtkValueType.ManagedString && nameValue.String.Value != null
                 ? MemoryHelper.ReadSeStringNullTerminated((nint)nameValue.String.Value).TextValue
                 : string.Empty;
-            if (filter.Shows(itemIdsByName.GetValueOrDefault(name), name)) continue;
+            var isTooExpensive = filter.AffordableOnly && hasShopData && !IsAffordable(agent, ReadUInt(values[FirstListingIndexIndex + i]));
+            if (!isTooExpensive && filter.Shows(itemIdsByName.GetValueOrDefault(name), name)) continue;
 
             ref var flags = ref values[FirstItemFlagsIndex + i];
             var hiddenFlags = ReadUInt(flags) | HiddenItemFlag;
             flags.Type = AtkValueType.UInt;
             flags.UInt = hiddenFlags;
         }
+    }
+
+    // AgentShop.Update keeps the owned counts current and resends the list when they change.
+    private static bool IsAffordable(AgentShop* agent, uint listingIndex) {
+        var costs = agent->ItemCostSpan;
+        var firstCost = (int)listingIndex * CostsPerListing;
+        for (var i = firstCost; i < firstCost + CostsPerListing && i < costs.Length; i++)
+            if (costs[i].ItemId != 0 && costs[i].OwnedItemCount < costs[i].ItemCount) return false;
+        return true;
     }
 
     private static uint ReadUInt(AtkValue value) => value.Type switch {
@@ -470,6 +516,8 @@ public unsafe partial class ShopSearch : Feature<ShopSearch.Configs> {
             for (var i = 0; i < rankBadges.Length; i++) rankBadges[i] = CreateBadge(addon, RankBadgeStyle);
             for (var i = 0; i < categoryBadges.Length; i++) categoryBadges[i] = CreateBadge(addon, CategoryBadgeStyle);
         }
+
+        public void Recount() => countedFor = default;
 
         private static TextNode CreateBadge(AtkUnitBase* addon, BadgeStyle style) {
             var badge = new TextNode {
@@ -570,7 +618,7 @@ public unsafe partial class ShopSearch : Feature<ShopSearch.Configs> {
 
         private readonly ShopLayout layout;
         private readonly bool hideWhenListHidden;
-        private readonly HideRegisteredSetting hideRegistered;
+        private readonly HideOwnedSetting hideOwned;
         private readonly Func<bool> refreshList;
         private readonly Func<SearchBarNodes.Checkbox[]>? extraCheckboxes;
         private readonly Func<string>? helpText;
@@ -578,19 +626,20 @@ public unsafe partial class ShopSearch : Feature<ShopSearch.Configs> {
 
         private SearchBarNodes? searchBar;
         private bool searchBarHasCheckbox;
+        private bool countedRetainers;
         private nint enlargedAddon;
         private bool refreshPending;
         private bool refocusAfterRefresh;
 
         public string Text { get; private set; } = string.Empty;
 
-        /// <param name="extraCheckboxes">Builds any more checkboxes for the row, placed left of "Hide registered".</param>
+        /// <param name="extraCheckboxes">Builds any more checkboxes for the row, placed left of "Hide owned".</param>
         /// <param name="helpText">Builds the text shown on hovering the "(?)" after the search label; no "(?)" without it.</param>
-        public SearchRow(ShopLayout layout, bool hideWhenListHidden, HideRegisteredSetting hideRegistered, Func<bool> refreshList,
+        public SearchRow(ShopLayout layout, bool hideWhenListHidden, HideOwnedSetting hideOwned, Func<bool> refreshList,
             Func<SearchBarNodes.Checkbox[]>? extraCheckboxes = null, Func<string>? helpText = null) {
             this.layout = layout;
             this.hideWhenListHidden = hideWhenListHidden;
-            this.hideRegistered = hideRegistered;
+            this.hideOwned = hideOwned;
             this.refreshList = refreshList;
             this.extraCheckboxes = extraCheckboxes;
             this.helpText = helpText;
@@ -628,11 +677,12 @@ public unsafe partial class ShopSearch : Feature<ShopSearch.Configs> {
             var list = addon->GetNodeById(layout.ListNodeId);
             if (rowAnchor == null || list == null) return;
 
-            searchBarHasCheckbox = hideRegistered.IsCheckboxShown();
+            searchBarHasCheckbox = hideOwned.IsCheckboxShown();
+            countedRetainers = hideOwned.CountsRetainers();
             var rowY = rowAnchor->Y + rowAnchor->Height + RowPadding;
             // The label takes the colours of the window's column headers.
             searchBar = new SearchBarNodes(addon, new Vector2(list->X, rowY), list->Width, addon->GetTextNodeById(layout.HeaderTextNodeId), ApplySearch,
-                searchBarHasCheckbox ? new SearchBarNodes.Checkbox("Hide registered", hideRegistered.Get(), ApplyHideRegistered) : null,
+                searchBarHasCheckbox ? new SearchBarNodes.Checkbox(Strings.ShopSearch_HideOwned, hideOwned.Get(), ApplyHideOwned) : null,
                 extraCheckboxes?.Invoke(), helpText?.Invoke());
             if (!string.IsNullOrEmpty(Text)) searchBar.Text = Text;
         }
@@ -644,11 +694,17 @@ public unsafe partial class ShopSearch : Feature<ShopSearch.Configs> {
             }
 
             // The setting can change while the window is open; the typed text carries over to the new row.
-            if (searchBarHasCheckbox != hideRegistered.IsCheckboxShown()) {
+            if (searchBarHasCheckbox != hideOwned.IsCheckboxShown()) {
                 searchBar.Dispose();
                 CreateSearchBar(addon);
                 if (searchBar is null) return;
-                if (hideRegistered.Get()) refreshPending = true;
+                if (hideOwned.Get()) refreshPending = true;
+            }
+
+            // The settings page saves that option without telling the feature.
+            if (countedRetainers != hideOwned.CountsRetainers()) {
+                countedRetainers = hideOwned.CountsRetainers();
+                if (hideOwned.Get()) refreshPending = true;
             }
 
             if (hideWhenListHidden) {
@@ -680,8 +736,8 @@ public unsafe partial class ShopSearch : Feature<ShopSearch.Configs> {
             refreshPending = !refreshList();
         }
 
-        private void ApplyHideRegistered(bool hide) {
-            hideRegistered.Set(hide);
+        private void ApplyHideOwned(bool hide) {
+            hideOwned.Set(hide);
             RequestRefresh();
         }
 

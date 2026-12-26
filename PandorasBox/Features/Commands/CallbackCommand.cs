@@ -5,16 +5,17 @@ using System.Collections.Generic;
 using System.Linq;
 using static ECommons.GenericHelpers;
 using PandorasBox.UI;
+using Strings = PandorasBox.Resources.Features.Commands.CommandsStrings;
 
 namespace PandorasBox.Features.Commands;
 
 public unsafe class CallbackCommand : CommandFeature {
-    public override string Name => "Callback";
+    public override string Name => Strings.CallbackCommand_Name;
     public override string Command { get; set; } = "/pcallback";
     public override string[] Alias => ["/pcall"];
 
     public override List<string> Parameters => ["addonName", "updateStateBool", "atkValues"];
-    public override string Description => "Fires arbitrary callbacks to any addon of your choosing. Play with responsibly.";
+    public override string Description => Strings.CallbackCommand_Description;
 
     private string debugAddon = string.Empty;
     private string debugValues = string.Empty;

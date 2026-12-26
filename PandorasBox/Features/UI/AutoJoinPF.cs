@@ -6,13 +6,14 @@ using FFXIVClientStructs.FFXIV.Component.GUI;
 using PandorasBox.FeaturesSetup;
 using System;
 using static ECommons.GenericHelpers;
+using Strings = PandorasBox.Resources.Features.UI.UIStrings;
 
 namespace PandorasBox.Features.UI;
 
 public unsafe class AutoJoinPF : Feature {
-    public override string Name => "Auto-Join Party Finder Groups";
+    public override string Name => Strings.AutoJoinPF_Name;
 
-    public override string Description => "Whenever you click a Party Finder listing, this will bypass the description window and auto click the join button.";
+    public override string Description => Strings.AutoJoinPF_Description;
 
     public override FeatureType FeatureType => FeatureType.UI;
 

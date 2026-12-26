@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
+using Strings = PandorasBox.Resources.General.GeneralStrings;
 
 namespace PandorasBox.UI;
 
@@ -60,7 +61,7 @@ internal static class CommandPalette {
     }
 
     private static void DrawContents(MainWindow window) {
-        Widgets.SearchBox("##paletteInput", "Jump to a tab, feature or command...", ref _query,
+        Widgets.SearchBox("##paletteInput", Strings.CommandPalette_JumpToATabFeatureOrCommand, ref _query,
             ImGui.GetContentRegionAvail().X, maxLength: 60, focus: _focusInput);
         _focusInput = false;
 
@@ -74,7 +75,7 @@ internal static class CommandPalette {
 
         if (_results.Count == 0) {
             ImGui.PushStyleColor(ImGuiCol.Text, Theme.TextMuted);
-            ImGui.TextUnformatted("Nothing found.");
+            ImGui.TextUnformatted(Strings.CommandPalette_NothingFound);
             ImGui.PopStyleColor();
             return;
         }
@@ -154,20 +155,20 @@ internal static class CommandPalette {
             && t != OpenWindow.Debug
 #endif
         );
-        foreach (var tab in Ranked(tabs, t => t.ToString()))
-            results.Add(new Result(tab.ToString(), "Tab", () => window.GoTo(tab)));
+        foreach (var tab in Ranked(tabs, DisplayNames.Of))
+            results.Add(new Result(DisplayNames.Of(tab), Strings.CommandPalette_Tab, () => window.GoTo(tab)));
 
         if (query.Length < 2) return results;
 
         foreach (var feature in Ranked(P.Features.Where(x => x.FeatureType != FeatureType.Commands), f => f.Name).Take(8)) {
             var captured = feature;
-            results.Add(new Result(feature.Name, $"Feature · {feature.FeatureType}",
+            results.Add(new Result(feature.Name, string.Format(Strings.CommandPalette_Feature, DisplayNames.Of(feature.FeatureType)),
                 () => window.GoTo(TabFor(captured.FeatureType), captured.Name)));
         }
 
         foreach (var cmd in Ranked(P.Features.OfType<CommandFeature>().Where(c => !c.Disabled), c => c.Name + " " + c.Command).Take(4)) {
             var captured = cmd;
-            results.Add(new Result(cmd.Name, $"Command · {cmd.Command}",
+            results.Add(new Result(cmd.Name, string.Format(Strings.CommandPalette_Command, cmd.Command),
                 () => window.GoTo(OpenWindow.Commands, captured.Name)));
         }
 

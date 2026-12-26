@@ -3,20 +3,21 @@ using FFXIVClientStructs.FFXIV.Client.Game;
 using PandorasBox.FeaturesSetup;
 using System.Linq;
 using Dalamud.Game.ClientState.Conditions;
+using Strings = PandorasBox.Resources.Features.Actions.ActionsStrings;
 
 namespace PandorasBox.Features.Actions;
 
 public unsafe class AutoCollect : Feature<AutoCollect.Configs> {
-    public override string Name => "Auto-Collect";
+    public override string Name => Strings.AutoCollect_Name;
 
-    public override string Description => "When switching to FSH, ensures Collector's Glove will always be on.";
+    public override string Description => Strings.AutoCollect_Description;
 
     public override FeatureType FeatureType => FeatureType.Actions;
 
     public override bool UseAutoConfig => true;
 
     public class Configs : FeatureConfig {
-        [FeatureConfigOption("Set delay (seconds)", FloatMin = 0.1f, FloatMax = 10f, EditorSize = 300)]
+        [FeatureConfigOption(nameof(Strings.SetDelaySeconds), FloatMin = 0.1f, FloatMax = 10f, EditorSize = 300)]
         public float ThrottleF = 0.1f;
     }
 

@@ -14,13 +14,14 @@ using System;
 using System.IO;
 using System.Linq;
 using PlayerState = FFXIVClientStructs.FFXIV.Client.Game.UI.PlayerState;
+using Strings = PandorasBox.Resources.Features.Actions.ActionsStrings;
 
 namespace PandorasBox.Features.Actions;
 
 public unsafe class AutoMount : Feature<AutoMount.Configs> {
-    public override string Name => "Auto-Mount";
+    public override string Name => Strings.AutoMount_Name;
 
-    public override string Description => "Mounts after combat, after gathering, on zone change, after talking to an NPC or using an object, or when you start moving. Will try to execute for up to 3 seconds after the delay.";
+    public override string Description => Strings.AutoMount_Description;
 
     public override FeatureType FeatureType => FeatureType.Actions;
 
@@ -370,7 +371,7 @@ public unsafe class AutoMount : Feature<AutoMount.Configs> {
             ? selectedMount.Singular.ExtractText().ToTitleCase()
             : string.Empty;
 
-        if (ImGui.BeginCombo("Select Mount", preview)) {
+        if (ImGui.BeginCombo(Strings.AutoMount_SelectMount, preview)) {
             if (ImGui.Selectable("##noMount", Config.SelectedMount == 0)) {
                 Config.SelectedMount = 0;
                 hasChanged = true;
@@ -388,53 +389,53 @@ public unsafe class AutoMount : Feature<AutoMount.Configs> {
             ImGui.EndCombo();
         }
 
-        hasChanged |= ImGui.Checkbox("Jump after mounting", ref Config.JumpAfterMount);
-        hasChanged |= ImGui.Checkbox("Exclude Housing Zones", ref Config.ExcludeHousing);
+        hasChanged |= ImGui.Checkbox(Strings.AutoMount_JumpAfterMounting, ref Config.JumpAfterMount);
+        hasChanged |= ImGui.Checkbox(Strings.ExcludeHousingZones, ref Config.ExcludeHousing);
 
         ImGui.Separator();
 
-        hasChanged |= ImGui.Checkbox("Mount after combat", ref Config.AfterCombat);
+        hasChanged |= ImGui.Checkbox(Strings.AutoMount_MountAfterCombat, ref Config.AfterCombat);
         if (Config.AfterCombat) {
             using var _ = ImRaii.PushIndent();
-            hasChanged |= ImGui.SliderFloat("Set Delay (seconds)##Combat", ref Config.CombatDelay, 0.1f, 10f, "%.1f");
-            hasChanged |= ImGui.Checkbox("Disable in fates", ref Config.DisableInFates);
+            hasChanged |= ImGui.SliderFloat($"{Strings.SetDelaySeconds}##Combat", ref Config.CombatDelay, 0.1f, 10f, "%.1f");
+            hasChanged |= ImGui.Checkbox(Strings.AutoMount_DisableInFates, ref Config.DisableInFates);
         }
 
-        hasChanged |= ImGui.Checkbox("Mount after gathering", ref Config.AfterGathering);
+        hasChanged |= ImGui.Checkbox(Strings.AutoMount_MountAfterGathering, ref Config.AfterGathering);
         if (Config.AfterGathering) {
             using var _ = ImRaii.PushIndent();
-            hasChanged |= ImGui.SliderFloat("Set Delay (seconds)##Gathering", ref Config.GatheringDelay, 0.1f, 10f, "%.1f");
-            hasChanged |= ImGui.Checkbox("Use on Island Sanctuary", ref Config.UseOnIsland);
-            hasChanged |= ImGui.Checkbox("Start moving after mounting", ref Config.MoveAfterMount);
-            hasChanged |= ImGui.Checkbox("Disable after fishing (spearfishing still mounts)", ref Config.DisableAfterFishing);
+            hasChanged |= ImGui.SliderFloat($"{Strings.SetDelaySeconds}##Gathering", ref Config.GatheringDelay, 0.1f, 10f, "%.1f");
+            hasChanged |= ImGui.Checkbox(Strings.AutoMount_UseOnIslandSanctuary, ref Config.UseOnIsland);
+            hasChanged |= ImGui.Checkbox(Strings.AutoMount_StartMovingAfterMounting, ref Config.MoveAfterMount);
+            hasChanged |= ImGui.Checkbox(Strings.AutoMount_DisableAfterFishing, ref Config.DisableAfterFishing);
         }
 
-        hasChanged |= ImGui.Checkbox("Mount on zone change", ref Config.OnZoneChange);
+        hasChanged |= ImGui.Checkbox(Strings.AutoMount_MountOnZoneChange, ref Config.OnZoneChange);
         if (Config.OnZoneChange) {
             using var _ = ImRaii.PushIndent();
-            hasChanged |= ImGui.SliderFloat("Set Delay (seconds)##ZoneChange", ref Config.ZoneChangeDelay, 0.1f, 10f, "%.1f");
+            hasChanged |= ImGui.SliderFloat($"{Strings.SetDelaySeconds}##ZoneChange", ref Config.ZoneChangeDelay, 0.1f, 10f, "%.1f");
         }
 
-        hasChanged |= ImGui.Checkbox("Mount after talking to NPCs", ref Config.AfterNpc);
+        hasChanged |= ImGui.Checkbox(Strings.AutoMount_MountAfterTalkingToNPCs, ref Config.AfterNpc);
         if (Config.AfterNpc) {
             using var _ = ImRaii.PushIndent();
-            hasChanged |= ImGui.SliderFloat("Set Delay (seconds)##Npc", ref Config.NpcDelay, 0.1f, 10f, "%.1f");
-            hasChanged |= ImGui.Checkbox("Also in towns (where able) and other sanctuaries##Npc", ref Config.NpcInSanctuaries);
+            hasChanged |= ImGui.SliderFloat($"{Strings.SetDelaySeconds}##Npc", ref Config.NpcDelay, 0.1f, 10f, "%.1f");
+            hasChanged |= ImGui.Checkbox($"{Strings.AutoMount_AlsoInTownsAndSanctuaries}##Npc", ref Config.NpcInSanctuaries);
         }
 
-        hasChanged |= ImGui.Checkbox("Mount after interacting with objects", ref Config.AfterObject);
+        hasChanged |= ImGui.Checkbox(Strings.AutoMount_MountAfterInteractingWithObjects, ref Config.AfterObject);
         if (Config.AfterObject) {
             using var _ = ImRaii.PushIndent();
-            hasChanged |= ImGui.SliderFloat("Set Delay (seconds)##Object", ref Config.ObjectDelay, 0.1f, 10f, "%.1f");
-            hasChanged |= ImGui.Checkbox("Also in towns (where able) and other sanctuaries##Object", ref Config.ObjectInSanctuaries);
+            hasChanged |= ImGui.SliderFloat($"{Strings.SetDelaySeconds}##Object", ref Config.ObjectDelay, 0.1f, 10f, "%.1f");
+            hasChanged |= ImGui.Checkbox($"{Strings.AutoMount_AlsoInTownsAndSanctuaries}##Object", ref Config.ObjectInSanctuaries);
         }
 
-        hasChanged |= ImGui.Checkbox("Mount when you start moving", ref Config.OnMove);
+        hasChanged |= ImGui.Checkbox(Strings.AutoMount_MountWhenYouStartMoving, ref Config.OnMove);
         if (Config.OnMove) {
             using var _ = ImRaii.PushIndent();
-            hasChanged |= ImGui.SliderFloat("Set Delay (seconds)##Move", ref Config.MoveDelay, 0.1f, 10f, "%.1f");
-            hasChanged |= ImGui.Checkbox("Also in towns (where able) and other sanctuaries##Move", ref Config.MoveInSanctuaries);
-            hasChanged |= ImGui.Checkbox("Disable in fates##Move", ref Config.MoveDisableInFates);
+            hasChanged |= ImGui.SliderFloat($"{Strings.SetDelaySeconds}##Move", ref Config.MoveDelay, 0.1f, 10f, "%.1f");
+            hasChanged |= ImGui.Checkbox($"{Strings.AutoMount_AlsoInTownsAndSanctuaries}##Move", ref Config.MoveInSanctuaries);
+            hasChanged |= ImGui.Checkbox($"{Strings.AutoMount_DisableInFates}##Move", ref Config.MoveDisableInFates);
         }
     };
 

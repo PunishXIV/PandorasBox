@@ -6,12 +6,13 @@ using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using static ECommons.GenericHelpers;
+using Strings = PandorasBox.Resources.Features.Other.OtherStrings;
 
 namespace PandorasBox.Features.Other;
 
 internal class ATMSolver : Feature {
-    public override string Name { get; } = "Auto Active Time Maneuver";
-    public override string Description { get; } = "Automatically hits a button or mashes for you when the ATM is on screen.";
+    public override string Name => Strings.ATMSolver_Name;
+    public override string Description => Strings.ATMSolver_Description;
 
     public override FeatureType FeatureType => FeatureType.Other;
     private static readonly string[] KeepAddonNames = ["_QTEKeep", "_QTEKeepTime"];

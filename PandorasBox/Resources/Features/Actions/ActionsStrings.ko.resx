@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AutoChocobo_Description" xml:space="preserve">
+    <value>필드에서 초코보를 불러내지 않은 상태이면 기살의 야채를 자동으로 사용합니다.</value>
+  </data>
+  <data name="AutoChocobo_Name" xml:space="preserve">
+    <value>초코보 자동 호출</value>
+  </data>
+  <data name="AutoChocobo_PreventUseAfter5MinutesIdle" xml:space="preserve">
+    <value>5분간 조작이 없으면 사용하지 않기</value>
+  </data>
+  <data name="AutoChocobo_SetTimeLeftToResummonSeconds" xml:space="preserve">
+    <value>다시 호출할 남은 시간(초)</value>
+  </data>
+  <data name="AutoChocobo_UseWhilstInAParty" xml:space="preserve">
+    <value>파티 중에도 사용</value>
+  </data>
+  <data name="AutoChocobo_UseWhilstInCombat" xml:space="preserve">
+    <value>전투 중에도 사용</value>
+  </data>
+  <data name="AutoCollect_Description" xml:space="preserve">
+    <value>FSH로 변경하면 '소장품 채집'이 항상 켜져 있도록 합니다.</value>
+  </data>
+  <data name="AutoCollect_Name" xml:space="preserve">
+    <value>소장품 채집 자동 사용</value>
+  </data>
+  <data name="AutoConsumables_AlsoUseInCombat" xml:space="preserve">
+    <value>전투 중에도 사용</value>
+  </data>
+  <data name="AutoConsumables_Description" xml:space="preserve">
+    <value>선택한 음식이나 제작술·채집술 설명서의 효과가 끝났거나 10초 미만으로 남았을 때 자동으로 사용합니다. 실제로 플레이 중일 때(최근 5초 이내에 입력이 있을 때)만 작동합니다.</value>
+  </data>
+  <data name="AutoConsumables_FoodForCombatJobs" xml:space="preserve">
+    <value>전투 직업용 음식</value>
+  </data>
+  <data name="AutoConsumables_FoodForCrafters" xml:space="preserve">
+    <value>제작자용 음식</value>
+  </data>
+  <data name="AutoConsumables_FoodForGatherers" xml:space="preserve">
+    <value>채집가용 음식</value>
+  </data>
+  <data name="AutoConsumables_FoodWithItemLevel" xml:space="preserve">
+    <value>{0}(IL {1})</value>
+  </data>
+  <data name="AutoConsumables_FoodWithStats" xml:space="preserve">
+    <value>{0}(IL {1}) - {2}</value>
+  </data>
+  <data name="AutoConsumables_Name" xml:space="preserve">
+    <value>음식 및 설명서 자동 사용</value>
+  </data>
+  <data name="AutoConsumables_None" xml:space="preserve">
+    <value>없음</value>
+  </data>
+  <data name="AutoConsumables_OnlyShowFoodInMyInventory" xml:space="preserve">
+    <value>소지품에 있는 음식만 표시</value>
+  </data>
+  <data name="AutoConsumables_OtherPluginsWarning" xml:space="preserve">
+    <value>음식이나 설명서를 관리하는 다른 플러그인과 함께 사용하지 마십시오. 양쪽에서 아이템을 사용하려 하여 낭비될 수 있습니다.</value>
+  </data>
+  <data name="AutoConsumables_Search" xml:space="preserve">
+    <value>검색...</value>
+  </data>
+  <data name="AutoConsumables_UnknownItem" xml:space="preserve">
+    <value>아이템 {0}</value>
+  </data>
+  <data name="AutoConsumables_UseEngineeringManualsOnCrafters" xml:space="preserve">
+    <value>제작자일 때 제작술 설명서 사용</value>
+  </data>
+  <data name="AutoConsumables_UseSurvivalManualsOnGatherers" xml:space="preserve">
+    <value>채집가일 때 채집술 설명서 사용</value>
+  </data>
+  <data name="AutoCordial_Description" xml:space="preserve">
+    <value>GP가 설정값보다 낮아지면 강장제를 자동으로 사용합니다.</value>
+  </data>
+  <data name="AutoCordial_GPThreshold" xml:space="preserve">
+    <value>GP 기준값</value>
+  </data>
+  <data name="AutoCordial_InvertPriorityWateredRegularHi" xml:space="preserve">
+    <value>우선순위 반전(희석된 → 일반 → 고성능)</value>
+  </data>
+  <data name="AutoCordial_Name" xml:space="preserve">
+    <value>강장제 자동 사용</value>
+  </data>
+  <data name="AutoCordial_PreventOvercap" xml:space="preserve">
+    <value>GP 초과 회복 방지</value>
+  </data>
+  <data name="AutoCordial_UseOnFisher" xml:space="preserve">
+    <value>어부일 때도 사용</value>
+  </data>
+  <data name="AutoDismountFate_Description" xml:space="preserve">
+    <value>돌발 임무 구역에 들어가면 바로 탈것에서 내립니다.</value>
+  </data>
+  <data name="AutoDismountFate_DontDismountWhileFlying" xml:space="preserve">
+    <value>비행 중에는 내리지 않기</value>
+  </data>
+  <data name="AutoDismountFate_Name" xml:space="preserve">
+    <value>돌발 임무 참가 시 자동으로 탈것에서 내리기</value>
+  </data>
+  <data name="AutoDismountFate_OnlyDismountOnceEligible" xml:space="preserve">
+    <value>돌발 임무에 참가할 수 있을 때만 내리기(제한 레벨을 넘으면 레벨 조율 후)</value>
+  </data>
+  <data name="AutoFairy_Description" xml:space="preserve">
+    <value>SCH 또는 SMN으로 변경하면 요정 또는 카벙클을 자동으로 소환합니다.</value>
+  </data>
+  <data name="AutoFairy_Name" xml:space="preserve">
+    <value>요정/카벙클 자동 소환</value>
+  </data>
+  <data name="AutoFairy_TriggerAtDutyStart" xml:space="preserve">
+    <value>임무 시작 시 실행</value>
+  </data>
+  <data name="AutoFairy_TriggerOnJobChange" xml:space="preserve">
+    <value>직업 변경 시 실행</value>
+  </data>
+  <data name="AutoFairy_TriggerOnRespawn" xml:space="preserve">
+    <value>부활 시 실행</value>
+  </data>
+  <data name="AutoFollowFairy_Description" xml:space="preserve">
+    <value>전투가 끝나면 요정이 자동으로 따라오게 합니다. 요정을 직접 배치했을 때 유용합니다.</value>
+  </data>
+  <data name="AutoFollowFairy_Name" xml:space="preserve">
+    <value>요정 자동 따라오기</value>
+  </data>
+  <data name="AutoMeditation_Description" xml:space="preserve">
+    <value>비전투 중에 '철산투기' 등의 투기 기술을 자동으로 사용합니다.</value>
+  </data>
+  <data name="AutoMeditation_Name" xml:space="preserve">
+    <value>투기 자동 사용</value>
+  </data>
+  <data name="AutoMotif_AlsoUseInHousingZones" xml:space="preserve">
+    <value>주거 구역에서도 사용</value>
+  </data>
+  <data name="AutoMotif_Description" xml:space="preserve">
+    <value>비전투 중이고 휴식 지역이 아닐 때 그림을 자동으로 그립니다.</value>
+  </data>
+  <data name="AutoMotif_Name" xml:space="preserve">
+    <value>그림 자동 그리기(비전투 중)</value>
+  </data>
+  <data name="AutoMount_AlsoInTownsAndSanctuaries" xml:space="preserve">
+    <value>도시(탑승 가능한 곳) 및 기타 휴식 지역에서도 사용</value>
+  </data>
+  <data name="AutoMount_Description" xml:space="preserve">
+    <value>전투 후, 채집 후, 지역 이동 시, NPC와 대화하거나 사물을 사용한 후, 또는 이동을 시작할 때 탈것에 탑니다. 대기 시간이 지난 뒤 최대 3초 동안 시도합니다.</value>
+  </data>
+  <data name="AutoMount_DisableAfterFishing" xml:space="preserve">
+    <value>낚시 후에는 사용 안 함(작살낚시 후에는 탑승)</value>
+  </data>
+  <data name="AutoMount_DisableInFates" xml:space="preserve">
+    <value>돌발 임무 중에는 사용 안 함</value>
+  </data>
+  <data name="AutoMount_JumpAfterMounting" xml:space="preserve">
+    <value>탑승 후 점프</value>
+  </data>
+  <data name="AutoMount_MountAfterCombat" xml:space="preserve">
+    <value>전투 후 탑승</value>
+  </data>
+  <data name="AutoMount_MountAfterGathering" xml:space="preserve">
+    <value>채집 후 탑승</value>
+  </data>
+  <data name="AutoMount_MountAfterInteractingWithObjects" xml:space="preserve">
+    <value>사물 사용 후 탑승</value>
+  </data>
+  <data name="AutoMount_MountAfterTalkingToNPCs" xml:space="preserve">
+    <value>NPC와 대화 후 탑승</value>
+  </data>
+  <data name="AutoMount_MountOnZoneChange" xml:space="preserve">
+    <value>지역 이동 시 탑승</value>
+  </data>
+  <data name="AutoMount_MountWhenYouStartMoving" xml:space="preserve">
+    <value>이동을 시작할 때 탑승</value>
+  </data>
+  <data name="AutoMount_Name" xml:space="preserve">
+    <value>탈것 자동 탑승</value>
+  </data>
+  <data name="AutoMount_SelectMount" xml:space="preserve">
+    <value>탈것 선택</value>
+  </data>
+  <data name="AutoMount_StartMovingAfterMounting" xml:space="preserve">
+    <value>탑승 후 이동 시작</value>
+  </data>
+  <data name="AutoMount_UseOnIslandSanctuary" xml:space="preserve">
+    <value>무인도에서 사용</value>
+  </data>
+  <data name="AutoPeloton_AbortPendingPelotonUseDuringCountdown" xml:space="preserve">
+    <value>초읽기 중에는 대기 중인 단체 질주 사용 취소</value>
+  </data>
+  <data name="AutoPeloton_Description" xml:space="preserve">
+    <value>비전투 중에 '단체 질주'를 자동으로 사용합니다. (원거리 물리 공격 직업 전용)</value>
+  </data>
+  <data name="AutoPeloton_ExcludeUsingInHousingDistricts" xml:space="preserve">
+    <value>주거 구역에서는 사용 안 함</value>
+  </data>
+  <data name="AutoPeloton_Name" xml:space="preserve">
+    <value>단체 질주 자동 사용</value>
+  </data>
+  <data name="AutoProspectTriangulate_Description" xml:space="preserve">
+    <value>MIN 또는 BTN으로 변경하면 다른 쪽 직업의 탐색 기술을 자동으로 사용합니다.</value>
+  </data>
+  <data name="AutoProspectTriangulate_IncludeTruthOfMountainsForests" xml:space="preserve">
+    <value>광산의 탐구자/숲의 탐구자도 사용</value>
+  </data>
+  <data name="AutoProspectTriangulate_Name" xml:space="preserve">
+    <value>광부의 눈/원예가의 눈 자동 사용</value>
+  </data>
+  <data name="AutoSoulsow_Description" xml:space="preserve">
+    <value>비전투 중이고 휴식 지역이 아닐 때 '영혼 심기'를 자동으로 사용합니다.</value>
+  </data>
+  <data name="AutoSoulsow_Name" xml:space="preserve">
+    <value>영혼 심기 자동 사용(비전투 중)</value>
+  </data>
+  <data name="AutoSprint_Description" xml:space="preserve">
+    <value>도시처럼 휴식 경험치를 얻는 지역에 있을 때 '전력 질주'를 자동으로 사용합니다.</value>
+  </data>
+  <data name="AutoSprint_DontUseOnJobsThatHavePeloton" xml:space="preserve">
+    <value>단체 질주가 있는 직업은 사용 안 함</value>
+  </data>
+  <data name="AutoSprint_DontUseWhileJogIsActive" xml:space="preserve">
+    <value>느린 달리기 효과 중에는 사용 안 함</value>
+  </data>
+  <data name="AutoSprint_DontUseWhilePelotonIsActive" xml:space="preserve">
+    <value>단체 질주 효과 중에는 사용 안 함</value>
+  </data>
+  <data name="AutoSprint_Name" xml:space="preserve">
+    <value>휴식 지역에서 전력 질주 자동 사용</value>
+  </data>
+  <data name="AutoTankStance_ActivateAtPartySizeOrLess" xml:space="preserve">
+    <value>파티 인원이 다음 수 이하일 때 사용</value>
+  </data>
+  <data name="AutoTankStance_ActivateIfMainTankDies" xml:space="preserve">
+    <value>메인 탱커가 전투불능이 되면 사용(파티 인원 설정 적용)</value>
+  </data>
+  <data name="AutoTankStance_ActivateWhenSyncedToAFate" xml:space="preserve">
+    <value>돌발 임무에서 레벨 조율 시 사용</value>
+  </data>
+  <data name="AutoTankStance_Description" xml:space="preserve">
+    <value>직업을 변경하거나 던전에 입장하면 방어 역할의 태세 기술을 자동으로 켭니다.</value>
+  </data>
+  <data name="AutoTankStance_Name" xml:space="preserve">
+    <value>방어 태세 자동 사용</value>
+  </data>
+  <data name="AutoTankStance_OnlyIfNoOtherTankHasStance" xml:space="preserve">
+    <value>입장 시 다른 탱커가 태세를 켜지 않은 경우에만 사용</value>
+  </data>
+  <data name="ExcludeHousingZones" xml:space="preserve">
+    <value>주거 구역 제외</value>
+  </data>
+  <data name="FunctionOnlyInADuty" xml:space="preserve">
+    <value>임무 중에만 작동</value>
+  </data>
+  <data name="HotbarMapDecipher_AutomaticallyDecipher" xml:space="preserve">
+    <value>자동으로 해독</value>
+  </data>
+  <data name="HotbarMapDecipher_Description" xml:space="preserve">
+    <value>단축바에서 보물지도를 해독할 수 있게 합니다.</value>
+  </data>
+  <data name="HotbarMapDecipher_Name" xml:space="preserve">
+    <value>단축바에서 지도 해독</value>
+  </data>
+  <data name="SanctuarySprint_Description" xml:space="preserve">
+    <value>'무인도 질주'를 자동으로 사용합니다.</value>
+  </data>
+  <data name="SanctuarySprint_Name" xml:space="preserve">
+    <value>무인도에서 질주 자동 사용</value>
+  </data>
+  <data name="SetDelaySeconds" xml:space="preserve">
+    <value>대기 시간(초)</value>
+  </data>
+  <data name="UseWhilstWalkStatusIsToggled" xml:space="preserve">
+    <value>걷기 상태에서도 사용</value>
+  </data>
+</root>

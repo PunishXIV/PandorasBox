@@ -9,13 +9,14 @@ using Lumina.Excel.Sheets;
 using PandorasBox.FeaturesSetup;
 using System;
 using System.Linq;
+using Strings = PandorasBox.Resources.Features.UI.UIStrings;
 
 namespace PandorasBox.Features.UI;
 
 public unsafe class QuickLowerQuality : Feature {
-    public override string Name => "Quick Lower Quality";
+    public override string Name => Strings.QuickLowerQuality_Name;
 
-    public override string Description => "Automatically confirms the lower quality popup menu.";
+    public override string Description => Strings.QuickLowerQuality_Description;
 
     public override FeatureType FeatureType => FeatureType.UI;
 

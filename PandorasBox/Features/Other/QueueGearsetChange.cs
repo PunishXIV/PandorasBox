@@ -5,13 +5,14 @@ using ECommons.DalamudServices;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.UI.Misc;
 using PandorasBox.FeaturesSetup;
+using Strings = PandorasBox.Resources.Features.Other.OtherStrings;
 
 namespace PandorasBox.Features.Other;
 
 internal unsafe class QueueGearsetChange : Feature<QueueGearsetChange.Configs> {
-    public override string Name => "Queue Blocked Gearset Changes";
+    public override string Name => Strings.QueueGearsetChange_Name;
 
-    public override string Description => "If a gearset can't be equipped yet (in combat, casting, or during the short job change lockout after combat), it's remembered and equipped as soon as it's allowed. Changing zone clears the queue.";
+    public override string Description => Strings.QueueGearsetChange_Description;
 
     public override FeatureType FeatureType => FeatureType.Other;
 
@@ -19,7 +20,7 @@ internal unsafe class QueueGearsetChange : Feature<QueueGearsetChange.Configs> {
 
     public class Configs : FeatureConfig {
         // In combat, nothing is queued and anything already queued is dropped.
-        [FeatureConfigOption("Only queue out of combat")]
+        [FeatureConfigOption(nameof(Strings.QueueGearsetChange_OnlyQueueOutOfCombat))]
         public bool OnlyOutOfCombat = false;
     }
 
@@ -59,7 +60,7 @@ internal unsafe class QueueGearsetChange : Feature<QueueGearsetChange.Configs> {
         if (!QueueingDisabled && module->IsValidGearset(gearsetId) && IsBlocked(module, gearsetId)) {
             queuedGearset = gearsetId;
             queuedGlamourPlate = glamourPlateId;
-            Svc.Chat.Print($"Gearset {gearsetId + 1} ({module->GetGearset(gearsetId)->NameString}) queued. It will be equipped once gearset changes are allowed.");
+            Svc.Chat.Print(string.Format(Strings.QueueGearsetChange_GearsetQueued, gearsetId + 1, module->GetGearset(gearsetId)->NameString));
             return 0;
         }
 

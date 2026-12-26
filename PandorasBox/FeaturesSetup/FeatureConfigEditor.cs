@@ -4,6 +4,7 @@ using ECommons.ImGuiMethods.TerritorySelection;
 using Dalamud.Bindings.ImGui;
 using System.Collections.Generic;
 using System.Numerics;
+using Strings = PandorasBox.Resources.General.GeneralStrings;
 
 namespace PandorasBox.FeaturesSetup;
 
@@ -44,7 +45,7 @@ public static class FeatureConfigEditor {
                 return true;
             }
             ImGui.SameLine();
-            ImGui.TextUnformatted($"Zone Whitelist ({territories.Count} territories selected)");
+            ImGui.TextUnformatted(string.Format(Strings.FeatureConfigEditor_ZoneWhitelist, territories.Count));
         }
         return false;
     }

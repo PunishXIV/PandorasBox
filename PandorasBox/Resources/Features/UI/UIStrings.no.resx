@@ -1,0 +1,513 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Above" xml:space="preserve">
+    <value>Over</value>
+  </data>
+  <data name="AutoJoinPF_Description" xml:space="preserve">
+    <value>Når du klikker på en oppføring i Party Finder, hoppes beskrivelsesvinduet over og knappen for å bli med trykkes automatisk.</value>
+  </data>
+  <data name="AutoJoinPF_Name" xml:space="preserve">
+    <value>Bli med i Party Finder-grupper automatisk</value>
+  </data>
+  <data name="AutoSelectTurnin_AutomaticallyConfirm" xml:space="preserve">
+    <value>Bekreft automatisk</value>
+  </data>
+  <data name="AutoSelectTurnin_Description" xml:space="preserve">
+    <value>Fyller automatisk ut vinduet når du må velge en gjenstand å levere inn.</value>
+  </data>
+  <data name="AutoSelectTurnin_Name" xml:space="preserve">
+    <value>Velg gjenstander til innlevering automatisk</value>
+  </data>
+  <data name="AutoVoteMvp_CommendGivenTo" xml:space="preserve">
+    <value>Commendation gitt til </value>
+  </data>
+  <data name="AutoVoteMvp_Description" xml:space="preserve">
+    <value>Gir automatisk en commendation til en tilfeldig spiller i partyet ditt på slutten av en duty.</value>
+  </data>
+  <data name="AutoVoteMvp_ExcludePartyMembersThatDie" xml:space="preserve">
+    <value>Utelat partymedlemmer som dør</value>
+  </data>
+  <data name="AutoVoteMvp_HideChatMessage" xml:space="preserve">
+    <value>Skjul chatmelding</value>
+  </data>
+  <data name="AutoVoteMvp_HowManyTimes" xml:space="preserve">
+    <value>Hvor mange ganger?</value>
+  </data>
+  <data name="AutoVoteMvp_Name" xml:space="preserve">
+    <value>Automatisk commendation etter duty</value>
+  </data>
+  <data name="AutoVoteMvp_NoPriority" xml:space="preserve">
+    <value>Ingen prioritet</value>
+  </data>
+  <data name="AutoVoteMvp_PrioritizeDPSVote" xml:space="preserve">
+    <value>Prioriter DPS</value>
+  </data>
+  <data name="AutoVoteMvp_PrioritizeHealerVote" xml:space="preserve">
+    <value>Prioriter healer</value>
+  </data>
+  <data name="AutoVoteMvp_PrioritizeTankVote" xml:space="preserve">
+    <value>Prioriter tank</value>
+  </data>
+  <data name="AutoVoteMvp_ResetDeathTrackerOnWipe" xml:space="preserve">
+    <value>Nullstill dødstelleren ved wipe</value>
+  </data>
+  <data name="Below" xml:space="preserve">
+    <value>Under</value>
+  </data>
+  <data name="CloseMapOnTeleport_Description" xml:space="preserve">
+    <value>Lukker kartvinduet når du begynner å caste Teleport.</value>
+  </data>
+  <data name="CloseMapOnTeleport_Name" xml:space="preserve">
+    <value>Lukk kartet ved teleportering</value>
+  </data>
+  <data name="CloseMapOnTeleport_SetDelaySeconds" xml:space="preserve">
+    <value>Forsinkelse (sekunder)</value>
+  </data>
+  <data name="Columns" xml:space="preserve">
+    <value>Kolonner</value>
+  </data>
+  <data name="DefaultVendorValue_DefaultValue" xml:space="preserve">
+    <value>Standardverdi</value>
+  </data>
+  <data name="DefaultVendorValue_Description" xml:space="preserve">
+    <value>Angir standardantallet når du kjøper gjenstander fra NPC-selgere</value>
+  </data>
+  <data name="DefaultVendorValue_Name" xml:space="preserve">
+    <value>Standardantall ved kjøp fra NPC</value>
+  </data>
+  <data name="Desynth_AllItemsExcluded" xml:space="preserve">
+    <value>Ingenting å bruke desynthesis på: Alle gjenstandene i listen er blokkert, med i et utstyrssett eller utelatt av kvalitetsvalget.</value>
+  </data>
+  <data name="Desynth_Auto" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="Desynth_AutoColumnHelp" xml:space="preserve">
+    <value>Gjenstander med hake blir med når du klikker på «Desynth alle». Gjenstander med kryss hoppes over (blokkert, med i et utstyrssett eller feil kvalitet).</value>
+  </data>
+  <data name="Desynth_BlockFromDesynthAll" xml:space="preserve">
+    <value>Blokker {0} i «Desynth alle»</value>
+  </data>
+  <data name="Desynth_BlockListSettingHelp" xml:space="preserve">
+    <value>Høyreklikk på en gjenstand i desynthesis-vinduet for å legge den til i blokkeringslisten. «Desynth alle» rører aldri blokkerte gjenstander.</value>
+  </data>
+  <data name="Desynth_BlockListWindowHelp" xml:space="preserve">
+    <value>«Desynth alle» hopper over disse gjenstandene. Høyreklikk på en gjenstand i desynthesis-vinduet for å legge den til.</value>
+  </data>
+  <data name="Desynth_Description" xml:space="preserve">
+    <value>Legger til en knapp i desynthesis-vinduet som kjører desynthesis på alt i den valgte listen. (Ansvarsfraskrivelse: Pandora tar ikke ansvar for tap av Ultimate-våpen eller andre sjeldne gjenstander. Bruk med omhu.)</value>
+  </data>
+  <data name="Desynth_DesynthAll" xml:space="preserve">
+    <value>Desynth alle</value>
+  </data>
+  <data name="Desynth_DesynthAllBlockList" xml:space="preserve">
+    <value>Blokkeringsliste for «Desynth alle»</value>
+  </data>
+  <data name="Desynth_DesynthesisComplete" xml:space="preserve">
+    <value>Desynthesis fullført.</value>
+  </data>
+  <data name="Desynth_DesynthesisStopped" xml:space="preserve">
+    <value>Desynthesis stoppet.</value>
+  </data>
+  <data name="Desynth_DesynthingClickToAbort" xml:space="preserve">
+    <value>Pågår. Klikk for å avbryte.</value>
+  </data>
+  <data name="Desynth_DismountToDesynth" xml:space="preserve">
+    <value>Stig av først</value>
+  </data>
+  <data name="Desynth_EndDesynthesis" xml:space="preserve">
+    <value>Avslutt desynthesis</value>
+  </data>
+  <data name="Desynth_GuaranteeNQHelp" xml:space="preserve">
+    <value>Krysser av for spillets eget valg «Guarantee NQ item results.» i desynthesis-dialogen for hver gjenstand, så ingenting du får tilbake er av høy kvalitet.</value>
+  </data>
+  <data name="Desynth_GuaranteeNQItemResults" xml:space="preserve">
+    <value>Garanter NQ-resultater</value>
+  </data>
+  <data name="Desynth_HighQualityOnly" xml:space="preserve">
+    <value>Bare høy kvalitet</value>
+  </data>
+  <data name="Desynth_ItemQualityToDesynth" xml:space="preserve">
+    <value>Kvalitet på gjenstander til desynthesis</value>
+  </data>
+  <data name="Desynth_Name" xml:space="preserve">
+    <value>Desynth alle</value>
+  </data>
+  <data name="Desynth_NoItemsBlocked" xml:space="preserve">
+    <value>Ingen blokkerte gjenstander.</value>
+  </data>
+  <data name="Desynth_NoItemsInList" xml:space="preserve">
+    <value>Det er ingen gjenstander i denne listen å bruke desynthesis på.</value>
+  </data>
+  <data name="Desynth_NormalAndHighQuality" xml:space="preserve">
+    <value>Normal og høy kvalitet</value>
+  </data>
+  <data name="Desynth_NormalQualityOnly" xml:space="preserve">
+    <value>Bare normal kvalitet</value>
+  </data>
+  <data name="Desynth_OpenBlockList" xml:space="preserve">
+    <value>Åpne blokkeringslisten ({0})</value>
+  </data>
+  <data name="Desynth_OpenDesynthAllBlockList" xml:space="preserve">
+    <value>Åpne blokkeringslisten for «Desynth alle»</value>
+  </data>
+  <data name="Desynth_Remove" xml:space="preserve">
+    <value>Fjern</value>
+  </data>
+  <data name="Desynth_SkipGearsetItems" xml:space="preserve">
+    <value>Ikke bruk desynthesis på gjenstander i et utstyrssett</value>
+  </data>
+  <data name="Desynth_UnblockFromDesynthAll" xml:space="preserve">
+    <value>Opphev blokkering av {0} i «Desynth alle»</value>
+  </data>
+  <data name="Desynth_UnknownItem" xml:space="preserve">
+    <value>Gjenstand {0}</value>
+  </data>
+  <data name="DisableKnownGlam_Description" xml:space="preserve">
+    <value>Hindrer at gjenstander overføres til Glamour Dresser hvis de allerede finnes der</value>
+  </data>
+  <data name="DisableKnownGlam_Name" xml:space="preserve">
+    <value>Deaktiver kjente glamours i Glamour Creation</value>
+  </data>
+  <data name="EnableYesButtons_Description" xml:space="preserve">
+    <value>Gjør Ja-knappen i Ja/Nei-dialoger aktiv automatisk, også når du vanligvis må krysse av i en boks først.</value>
+  </data>
+  <data name="EnableYesButtons_Name" xml:space="preserve">
+    <value>Ja-knapper alltid aktive</value>
+  </data>
+  <data name="EntrustChocoboDuplicates_Description" xml:space="preserve">
+    <value>Legger til en knapp nederst i saltasken for å legge inn duplikater.</value>
+  </data>
+  <data name="EntrustChocoboDuplicates_EntrustDuplicates" xml:space="preserve">
+    <value>Legg inn like</value>
+  </data>
+  <data name="EntrustChocoboDuplicates_Name" xml:space="preserve">
+    <value>Legg duplikater i saltasken</value>
+  </data>
+  <data name="EntrustChocoboDuplicates_NoDuplicates" xml:space="preserve">
+    <value>Ingenting i inventaret ditt finnes allerede i saltasken.</value>
+  </data>
+  <data name="EqualInventories" xml:space="preserve">
+    <value>{0} inventarer à {1}</value>
+  </data>
+  <data name="ExtractAll_Description" xml:space="preserve">
+    <value>Legger til en knapp i vinduet for uthenting av materia som henter ut alt.</value>
+  </data>
+  <data name="ExtractAll_EarsNeck" xml:space="preserve">
+    <value>Ører / hals</value>
+  </data>
+  <data name="ExtractAll_EndExtraction" xml:space="preserve">
+    <value>Avslutt uthenting</value>
+  </data>
+  <data name="ExtractAll_Equipped" xml:space="preserve">
+    <value>På deg</value>
+  </data>
+  <data name="ExtractAll_ExtractAll" xml:space="preserve">
+    <value>Hent ut alt</value>
+  </data>
+  <data name="ExtractAll_Extracting" xml:space="preserve">
+    <value>Henter ut: {0}</value>
+  </data>
+  <data name="ExtractAll_ExtractingClickToAbort" xml:space="preserve">
+    <value>Henter ut.
+Klikk for å avbryte.</value>
+  </data>
+  <data name="ExtractAll_HeadBodyHands" xml:space="preserve">
+    <value>Hode / kropp / hender</value>
+  </data>
+  <data name="ExtractAll_Inventory" xml:space="preserve">
+    <value>Inventar</value>
+  </data>
+  <data name="ExtractAll_LegsFeet" xml:space="preserve">
+    <value>Bein / føtter</value>
+  </data>
+  <data name="ExtractAll_MainHandOffHand" xml:space="preserve">
+    <value>Main Hand / Off Hand</value>
+  </data>
+  <data name="ExtractAll_MateriaExtraction" xml:space="preserve">
+    <value>Uthenting av materia</value>
+  </data>
+  <data name="ExtractAll_MateriaExtractionComplete" xml:space="preserve">
+    <value>Uthenting av materia fullført.</value>
+  </data>
+  <data name="ExtractAll_MateriaExtractionStopped" xml:space="preserve">
+    <value>Uthenting av materia stoppet.</value>
+  </data>
+  <data name="ExtractAll_Name" xml:space="preserve">
+    <value>Hent ut all materia</value>
+  </data>
+  <data name="ExtractAll_NothingToExtract" xml:space="preserve">
+    <value>Ingenting av utstyret ditt har full spiritbond, så det er ingenting å hente ut.</value>
+  </data>
+  <data name="ExtractAll_WristsRings" xml:space="preserve">
+    <value>Håndledd / ringer</value>
+  </data>
+  <data name="FCChestQuickDeposit_CtrlPlusRightClickShortcut" xml:space="preserve">
+    <value>Snarvei: Ctrl + høyreklikk</value>
+  </data>
+  <data name="FCChestQuickDeposit_DepositIntoFCChest" xml:space="preserve">
+    <value>Legg i FC-kisten</value>
+  </data>
+  <data name="FCChestQuickDeposit_Description" xml:space="preserve">
+    <value>Legger til valg i høyreklikkmenyen for gjenstander mens FC-kisten er åpen, så du raskt kan legge dem inn i eller ta dem ut av kisten.</value>
+  </data>
+  <data name="FCChestQuickDeposit_Name" xml:space="preserve">
+    <value>Raske innskudd og uttak i FC-kisten</value>
+  </data>
+  <data name="FCChestQuickDeposit_WithdrawFromFCChest" xml:space="preserve">
+    <value>Ta ut av FC-kisten</value>
+  </data>
+  <data name="GCVendorDefault_BottomTab" xml:space="preserve">
+    <value>Nederste fane</value>
+  </data>
+  <data name="GCVendorDefault_Description" xml:space="preserve">
+    <value>Angir hvilken fane som er valgt når du åpner Grand Company-menyen.</value>
+  </data>
+  <data name="GCVendorDefault_MiddleTab" xml:space="preserve">
+    <value>Midterste fane</value>
+  </data>
+  <data name="GCVendorDefault_Name" xml:space="preserve">
+    <value>Standardfane i Grand Company-butikken</value>
+  </data>
+  <data name="GCVendorDefault_SelectCategory" xml:space="preserve">
+    <value>Velg kategori</value>
+  </data>
+  <data name="GCVendorDefault_SelectRank" xml:space="preserve">
+    <value>Velg rang</value>
+  </data>
+  <data name="GCVendorDefault_TopTab" xml:space="preserve">
+    <value>Øverste fane</value>
+  </data>
+  <data name="GameFunctionsNotFound" xml:space="preserve">
+    <value>Fant ikke spillfunksjonene for denne patchen.</value>
+  </data>
+  <data name="InventoriesWithSmallerLast" xml:space="preserve">
+    <value>{0} inventarer: {1} à {2} og 1 à {3}</value>
+  </data>
+  <data name="InventoryLargerPages_CrystalsNextToInventory" xml:space="preserve">
+    <value>Krystaller ved inventar</value>
+  </data>
+  <data name="InventoryLargerPages_Description" xml:space="preserve">
+    <value>Viser de 140 inventarplassene dine i så mange kolonner du vil, og eventuelt i færre og større inventarer, i det normale, store og utvidede inventarvinduet.</value>
+  </data>
+  <data name="InventoryLargerPages_KeepCrystalsWithKeyItems" xml:space="preserve">
+    <value>Behold krystallene ved siden av nøkkelgjenstandene, i fanen deres (utvidet vindu, når nøkkelgjenstander ikke er under inventarene)</value>
+  </data>
+  <data name="InventoryLargerPages_Name" xml:space="preserve">
+    <value>Større inventarvisning</value>
+  </data>
+  <data name="InventoryLargerPages_ShowKeyItemsUnderBags" xml:space="preserve">
+    <value>Vis nøkkelgjenstander under inventarene, uten egen fane (stort og utvidet vindu)</value>
+  </data>
+  <data name="InventorySearch_Description" xml:space="preserve">
+    <value>Legger til et søkefelt i inventaret, chocobo-saltasken, retainer-inventaret og Armoury Chest. Gjenstander som ikke passer, blir grå. Valgfri støtte for regex og for søk på kategori eller jobb.</value>
+  </data>
+  <data name="InventorySearch_Name" xml:space="preserve">
+    <value>Søkefelt i inventaret</value>
+  </data>
+  <data name="InventorySearch_StrongerDimming" xml:space="preserve">
+    <value>Sterkere nedtoning (gjør gjenstander som ikke passer enda svakere)</value>
+  </data>
+  <data name="LayoutWithRows" xml:space="preserve">
+    <value>{0}, rader: {1} × {2}</value>
+  </data>
+  <data name="Left" xml:space="preserve">
+    <value>Venstre</value>
+  </data>
+  <data name="LockWindowSize" xml:space="preserve">
+    <value>Lås vindusstørrelsen</value>
+  </data>
+  <data name="LockWindowSizeSetting" xml:space="preserve">
+    <value>Lås vindusstørrelsen (kan ikke endres ved å dra i hjørnet; finnes også når du høyreklikker på vinduet)</value>
+  </data>
+  <data name="OnIts" xml:space="preserve">
+    <value>Plassering:</value>
+  </data>
+  <data name="OneInventory" xml:space="preserve">
+    <value>1 inventar à {0}</value>
+  </data>
+  <data name="OpenAllCoffers_Description" xml:space="preserve">
+    <value>Legger til valget «Åpne alle» i høyreklikkmenyen for ulike gjenstander som kan stables og åpnes fra inventaret.</value>
+  </data>
+  <data name="OpenAllCoffers_Name" xml:space="preserve">
+    <value>Legg til «Åpne alle» på Coffers</value>
+  </data>
+  <data name="OpenAllCoffers_OpenAll" xml:space="preserve">
+    <value>Åpne alle</value>
+  </data>
+  <data name="PartyFinderShowMore_Description" xml:space="preserve">
+    <value>Hever visningsgrensen fra 50 til 100, som er det spillet faktisk tillater.</value>
+  </data>
+  <data name="PartyFinderShowMore_Name" xml:space="preserve">
+    <value>Vis flere i Party Finder</value>
+  </data>
+  <data name="QuickLowerQuality_Description" xml:space="preserve">
+    <value>Bekrefter automatisk dialogen for å senke kvaliteten.</value>
+  </data>
+  <data name="QuickLowerQuality_Name" xml:space="preserve">
+    <value>Rask Lower Quality</value>
+  </data>
+  <data name="ReduceAll_AetherialReduction" xml:space="preserve">
+    <value>Aetherial Reduction</value>
+  </data>
+  <data name="ReduceAll_AetherialReductionComplete" xml:space="preserve">
+    <value>Aetherial Reduction fullført.</value>
+  </data>
+  <data name="ReduceAll_AetherialReductionStopped" xml:space="preserve">
+    <value>Aetherial Reduction stoppet.</value>
+  </data>
+  <data name="ReduceAll_Description" xml:space="preserve">
+    <value>Legger til en knapp i Aetherial Reduction som behandler alle gjenstander.</value>
+  </data>
+  <data name="ReduceAll_DismountToReduce" xml:space="preserve">
+    <value>Stig av først</value>
+  </data>
+  <data name="ReduceAll_EndReduction" xml:space="preserve">
+    <value>Avslutt reduksjon</value>
+  </data>
+  <data name="ReduceAll_Name" xml:space="preserve">
+    <value>Reduser alle gjenstander</value>
+  </data>
+  <data name="ReduceAll_NoItemsInList" xml:space="preserve">
+    <value>Det er ingen gjenstander i denne listen å redusere.</value>
+  </data>
+  <data name="ReduceAll_ReduceAll" xml:space="preserve">
+    <value>Reduser alle</value>
+  </data>
+  <data name="ReduceAll_ReducingClickToAbort" xml:space="preserve">
+    <value>Reduserer.
+Klikk for å avbryte.</value>
+  </data>
+  <data name="RefreshPF_Description" xml:space="preserve">
+    <value>Oppdaterer Party Finder med faste mellomrom</value>
+  </data>
+  <data name="RefreshPF_Name" xml:space="preserve">
+    <value>Oppdater Party Finder automatisk</value>
+  </data>
+  <data name="RefreshPF_RefreshIntervalSeconds" xml:space="preserve">
+    <value>Oppdateringsintervall (sekunder)</value>
+  </data>
+  <data name="ResizeLabel" xml:space="preserve">
+    <value>Kolonner: {0}, plasser per inventar: {1}</value>
+  </data>
+  <data name="RetainerLargerPages_CrystalsInTheExpandedRetainerInventory" xml:space="preserve">
+    <value>Krystaller i det utvidede retainer-inventaret</value>
+  </data>
+  <data name="RetainerLargerPages_Description" xml:space="preserve">
+    <value>Viser de 175 inventarplassene til en retainer i inventarer med størrelsen og antallet kolonner du velger, i stedet for 5 inventarer à 35, både i det normale og det utvidede retainer-inventaret. Virker best med utvidet visning.</value>
+  </data>
+  <data name="RetainerLargerPages_Expand" xml:space="preserve">
+    <value>Utvid</value>
+  </data>
+  <data name="RetainerLargerPages_ExpandHelp" xml:space="preserve">
+    <value>Bytt til det utvidede retainer-inventaret (endrer også spillets egen innstilling for det)</value>
+  </data>
+  <data name="RetainerLargerPages_Name" xml:space="preserve">
+    <value>Større visning av retainer-inventar</value>
+  </data>
+  <data name="RetainerLargerPages_NextToInventory" xml:space="preserve">
+    <value>Ved inventar</value>
+  </data>
+  <data name="Right" xml:space="preserve">
+    <value>Høyre</value>
+  </data>
+  <data name="ShopSearch_AffordableOnly" xml:space="preserve">
+    <value>Bare det jeg har råd til</value>
+  </data>
+  <data name="ShopSearch_BestGear" xml:space="preserve">
+    <value>Beste utstyr</value>
+  </data>
+  <data name="ShopSearch_Description" xml:space="preserve">
+    <value>Legger til et søkefelt i vinduene for gil-butikker, valutaveksling, gjenstandsbytte og Grand Company-bytte. Filtrerer på navn, med valgfri støtte for regex og for søk på kategori eller jobb, og kan skjule gjenstander du eier eller allerede har registrert. I vinduene for gjenstandsbytte kan det også vise bare det du har råd til. </value>
+  </data>
+  <data name="ShopSearch_DescriptionItemExchange" xml:space="preserve">
+    <value>I Sundry Splendors og Item Exchange-vinduet for scrips kan det også skjule gjenstander du eier eller ikke har råd til, filtrere på item level (skriv f.eks. «il 130», «il 120-140» eller «il 130+»), hoppe til neste side med treff og gå tilbake til kategorien for jobben din.</value>
+  </data>
+  <data name="ShopSearch_HideOwned" xml:space="preserve">
+    <value>Skjul det jeg eier</value>
+  </data>
+  <data name="ShopSearch_HideOwnedCountsRetainers" xml:space="preserve">
+    <value>«Skjul det jeg eier» teller også med retainerne dine, via MogVault hvis det er installert</value>
+  </data>
+  <data name="ShopSearch_MyJob" xml:space="preserve">
+    <value>Min jobb</value>
+  </data>
+  <data name="ShopSearch_Name" xml:space="preserve">
+    <value>Søkefelt i butikker</value>
+  </data>
+  <data name="ShopSearch_NextMatch" xml:space="preserve">
+    <value>Neste treff ({0})</value>
+  </data>
+  <data name="ShopSearch_SearchHelpCategories" xml:space="preserve">
+    <value>En utstyrsplass, jobb eller kategori, f.eks. ring, PLD eller Disciple of the Land</value>
+  </data>
+  <data name="ShopSearch_SearchHelpCategoriesOff" xml:space="preserve">
+    <value>Slå på «Søk også i kategorier og jobber» i innstillingene til Pandora's Box for å søke på utstyrsplass eller jobb også.</value>
+  </data>
+  <data name="ShopSearch_SearchHelpIntro" xml:space="preserve">
+    <value>Søker i navn på gjenstander. Du kan også skrive:</value>
+  </data>
+  <data name="ShopSearch_SearchHelpItemLevel" xml:space="preserve">
+    <value>il 130 – item level 130</value>
+  </data>
+  <data name="ShopSearch_SearchHelpItemLevelMinimum" xml:space="preserve">
+    <value>il 130+ – item level 130 og høyere</value>
+  </data>
+  <data name="ShopSearch_SearchHelpItemLevelRange" xml:space="preserve">
+    <value>il 120-140 – item level 120 til 140</value>
+  </data>
+  <data name="ShopSearch_SearchHelpNextMatch" xml:space="preserve">
+    <value>Neste treff hopper til en annen side med treff.</value>
+  </data>
+  <data name="ShopSearch_SearchHelpRegex" xml:space="preserve">
+    <value>Regulære uttrykk er på, f.eks. ^Augmented|Choker$</value>
+  </data>
+  <data name="ShopSearch_ShowHideOwnedCheckbox" xml:space="preserve">
+    <value>Vis avkrysningsboksen «Skjul det jeg eier» også i gil-butikker, valutaveksling og Grand Company-bytte</value>
+  </data>
+  <data name="SlotsPerInventory" xml:space="preserve">
+    <value>Plasser per inventar</value>
+  </data>
+  <data name="StickyQuickPanel_Description" xml:space="preserve">
+    <value>Hindrer at Command Panel lukkes under lasteskjermer.</value>
+  </data>
+  <data name="StickyQuickPanel_Name" xml:space="preserve">
+    <value>Fast Command Panel</value>
+  </data>
+  <data name="TitleSearch_Description" xml:space="preserve">
+    <value>Legger til et søkefelt i vinduet for valg av tittel, som bare viser titler som inneholder det du skriver.</value>
+  </data>
+  <data name="TitleSearch_Name" xml:space="preserve">
+    <value>Tittelsøk</value>
+  </data>
+  <data name="TradeAllCollectibles_Description" xml:space="preserve">
+    <value>Legger til knappen «Bytt inn alle» i Collectables-vinduet for den valgte gjenstanden.</value>
+  </data>
+  <data name="TradeAllCollectibles_Name" xml:space="preserve">
+    <value>Bytt inn alle Collectables</value>
+  </data>
+  <data name="TradeAllCollectibles_NothingToTrade" xml:space="preserve">
+    <value>Du har ingenting å bytte inn for den valgte gjenstanden.</value>
+  </data>
+  <data name="TradeAllCollectibles_TradeAll" xml:space="preserve">
+    <value>Bytt inn alle</value>
+  </data>
+  <data name="TradeAllCollectibles_TradingClickToAbort" xml:space="preserve">
+    <value>Bytter inn.
+Klikk for å avbryte.</value>
+  </data>
+  <data name="UnlockWindowSize" xml:space="preserve">
+    <value>Lås opp vindusstørrelsen</value>
+  </data>
+</root>

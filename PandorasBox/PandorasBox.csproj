@@ -26,6 +26,22 @@
         <EmbeddedResource Include="PandorasBox.json" CopyToOutputDirectory="Always" />
     </ItemGroup>
 
+    <!-- Each English *Strings.resx gets a class of the same name, made at build time in the namespace of its folder. -->
+    <PropertyGroup>
+        <CoreCompileDependsOn>PrepareResources;$(CoreCompileDependsOn)</CoreCompileDependsOn>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <EmbeddedResource Update="Resources\**\*Strings.resx">
+            <Generator>MSBuild:Compile</Generator>
+            <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+            <StronglyTypedClassName>%(Filename)</StronglyTypedClassName>
+            <StronglyTypedNamespace>$(RootNamespace).$([System.String]::Copy('%(RelativeDir)').Replace('\', '.').TrimEnd('.'))</StronglyTypedNamespace>
+            <StronglyTypedManifestPrefix>%(StronglyTypedNamespace)</StronglyTypedManifestPrefix>
+            <StronglyTypedFileName>$(IntermediateOutputPath)$([System.String]::Copy('%(RelativeDir)').Replace('\', '.'))%(Filename).g.cs</StronglyTypedFileName>
+        </EmbeddedResource>
+    </ItemGroup>
+
     <ItemGroup>
       <Content Include="..\PandorasBox\Sounds\Light.wav">
           <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

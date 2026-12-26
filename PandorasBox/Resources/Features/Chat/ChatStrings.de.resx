@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AutoOpenCoords_Description" xml:space="preserve">
+    <value>Öffnet die Karte automatisch bei Koordinaten, die im Chat gepostet werden.</value>
+  </data>
+  <data name="AutoOpenCoords_DisableWhileInCombat" xml:space="preserve">
+    <value>Im Kampf deaktivieren</value>
+  </data>
+  <data name="AutoOpenCoords_Name" xml:space="preserve">
+    <value>Kartenkoordinaten automatisch öffnen</value>
+  </data>
+  <data name="AutoOpenCoords_SetFlagWithoutOpeningTheMap" xml:space="preserve">
+    <value>&lt;flag&gt; setzen, ohne die Karte zu öffnen</value>
+  </data>
+  <data name="AutoTPCoords_Description" xml:space="preserve">
+    <value>Teleportiert dich automatisch zum Ätheryten, der einem im Chat geposteten Kartenlink am nächsten ist. Das Plugin „Teleporter“ muss installiert sein.</value>
+  </data>
+  <data name="AutoTPCoords_DisableInSameZone" xml:space="preserve">
+    <value>Im selben Gebiet deaktivieren</value>
+  </data>
+  <data name="AutoTPCoords_Name" xml:space="preserve">
+    <value>Automatisch zu Kartenkoordinaten teleportieren</value>
+  </data>
+  <data name="ChannelFiltersWhitelist" xml:space="preserve">
+    <value>Kanalfilter (nur ausgewählte)</value>
+  </data>
+  <data name="CoordsToMapLink_Description" xml:space="preserve">
+    <value>Behält die Formatierung von Kartenlinks bei, sodass sie nach dem Einfügen anklickbar bleiben.</value>
+  </data>
+  <data name="CoordsToMapLink_Name" xml:space="preserve">
+    <value>Kartenlinks in der Zwischenablage erhalten</value>
+  </data>
+  <data name="IgnorePosFlags" xml:space="preserve">
+    <value>&lt;pos&gt;-Markierungen ignorieren</value>
+  </data>
+  <data name="IncludeSonarLinks" xml:space="preserve">
+    <value>Sonar-Links einbeziehen</value>
+  </data>
+</root>

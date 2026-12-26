@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CallbackCommand_Description" xml:space="preserve">
+    <value>Envoie des callbacks arbitraires à l'addon de votre choix. À utiliser avec prudence.</value>
+  </data>
+  <data name="CallbackCommand_Name" xml:space="preserve">
+    <value>Callback</value>
+  </data>
+  <data name="InteractCommand_Description" xml:space="preserve">
+    <value>Interagit avec votre cible actuelle.</value>
+  </data>
+  <data name="InteractCommand_Name" xml:space="preserve">
+    <value>Interagir avec la cible</value>
+  </data>
+  <data name="ItemLinkCommand_Description" xml:space="preserve">
+    <value>Comme les autres commandes de lien d'objet, mais avec une recherche.</value>
+  </data>
+  <data name="ItemLinkCommand_Name" xml:space="preserve">
+    <value>Lien d'objet</value>
+  </data>
+  <data name="LeaveDuty_CannotLeaveDuringCombat" xml:space="preserve">
+    <value>Impossible de quitter pendant un combat.</value>
+  </data>
+  <data name="LeaveDuty_Description" xml:space="preserve">
+    <value>Quitte rapidement une mission.</value>
+  </data>
+  <data name="LeaveDuty_Name" xml:space="preserve">
+    <value>Quitter la mission</value>
+  </data>
+  <data name="LeaveDuty_NotInADuty" xml:space="preserve">
+    <value>Vous n'êtes dans aucune mission à quitter.</value>
+  </data>
+  <data name="MSQCountdown_Description" xml:space="preserve">
+    <value>Affiche dans le chat le nombre de quêtes de l'épopée qu'il vous reste à terminer dans l'extension en cours.</value>
+  </data>
+  <data name="MSQCountdown_ExpansionBeaten" xml:space="preserve">
+    <value>Félicitations, vous avez terminé {0} ! En route pour {1} !!!</value>
+  </data>
+  <data name="MSQCountdown_Name" xml:space="preserve">
+    <value>Compteur de l'épopée</value>
+  </data>
+  <data name="MSQCountdown_NoQuestsLeft" xml:space="preserve">
+    <value>Félicitations ! Vous avez terminé toutes les quêtes de l'épopée... pour l'instant !</value>
+  </data>
+  <data name="MSQCountdown_QuestsUntilCompletion" xml:space="preserve">
+    <value>Vous êtes actuellement dans {0}. Quêtes restantes avant la fin : {1}.</value>
+  </data>
+  <data name="MSQCountdown_QuestsUntilNextExpansion" xml:space="preserve">
+    <value>Vous êtes actuellement dans {0}. Quêtes restantes avant {2} : {1}</value>
+  </data>
+  <data name="MSQCountdown_UnexpectedQuestCount" xml:space="preserve">
+    <value>Quelque chose ne va pas : il vous resterait {0} quêtes ? Impossible. Veuillez contacter le développeur.</value>
+  </data>
+  <data name="QuickPlateLink_ChangedGearset" xml:space="preserve">
+    <value>Tenue modifiée : </value>
+  </data>
+  <data name="QuickPlateLink_Description" xml:space="preserve">
+    <value>Associe rapidement plusieurs tenues à une planche mirage.</value>
+  </data>
+  <data name="QuickPlateLink_InvalidJobNames" xml:space="preserve">
+    <value>Noms de jobs non valides</value>
+  </data>
+  <data name="QuickPlateLink_InvalidPlateNumber" xml:space="preserve">
+    <value>Numéro de planche mirage non valide
+Utilisation : /pgl -j &lt;jobs&gt; -n &lt;numéro de planche&gt;
+/pgl -r &lt;rôle&gt; -n &lt;numéro de planche&gt;
+/pgl -g &lt;noms/numéros de tenues&gt; -n &lt;numéro de planche&gt;</value>
+  </data>
+  <data name="QuickPlateLink_InvalidRoleArgument" xml:space="preserve">
+    <value>Le nom de rôle fourni en argument n'est pas valide.
+Rôles : {0}</value>
+  </data>
+  <data name="QuickPlateLink_InvalidRoleNames" xml:space="preserve">
+    <value>Noms de rôles non valides
+Noms de rôles valides : {0}</value>
+  </data>
+  <data name="QuickPlateLink_Name" xml:space="preserve">
+    <value>Association de planche mirage</value>
+  </data>
+  <data name="QuickPlateLink_NoMatchingGearsets" xml:space="preserve">
+    <value>Aucune tenue ne correspond à {0}</value>
+  </data>
+  <data name="QuickPlateLink_ToUsePlate" xml:space="preserve">
+    <value>→ planche mirage </value>
+  </data>
+  <data name="QuickPlateLink_Usage" xml:space="preserve">
+    <value>Utilisation : /pgl -j &lt;jobs&gt; -n &lt;numéro de planche&gt;
+/pgl -r &lt;rôle&gt; -n &lt;numéro de planche&gt;
+/pgl -g &lt;noms/numéros de tenues&gt; -n &lt;numéro de planche&gt;</value>
+  </data>
+  <data name="ResetEnmity_Description" xml:space="preserve">
+    <value>Met fin au combat avec les mannequins d'entraînement. Arguments possibles : t(arget) pour la cible ou a(ll) pour tous. Par défaut : tous.</value>
+  </data>
+  <data name="ResetEnmity_Name" xml:space="preserve">
+    <value>Réinitialiser l'inimitié</value>
+  </data>
+  <data name="TestCommand_Description" xml:space="preserve">
+    <value>Ceci est une commande de test.</value>
+  </data>
+  <data name="TestCommand_ExecutedWithArgument" xml:space="preserve">
+    <value>Commande de test exécutée avec l'argument {0}.</value>
+  </data>
+  <data name="TestCommand_Name" xml:space="preserve">
+    <value>Commande de test</value>
+  </data>
+  <data name="UseItem_Description" xml:space="preserve">
+    <value>Utilise un objet de votre inventaire.</value>
+  </data>
+  <data name="UseItem_ItemNotFound" xml:space="preserve">
+    <value>Objet “{0}” introuvable.</value>
+  </data>
+  <data name="UseItem_Name" xml:space="preserve">
+    <value>Utiliser un objet</value>
+  </data>
+  <data name="UseItem_NoItemNameOrIDProvided" xml:space="preserve">
+    <value>Aucun nom ou identifiant d'objet indiqué.</value>
+  </data>
+</root>

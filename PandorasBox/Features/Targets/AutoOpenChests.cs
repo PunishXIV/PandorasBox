@@ -15,21 +15,22 @@ using System;
 using System.Linq;
 using System.Numerics;
 using static ECommons.GenericHelpers;
+using Strings = PandorasBox.Resources.Features.Targets.TargetsStrings;
 
 namespace PandorasBox.Features.Targets;
 
 public unsafe class AutoOpenChests : Feature<AutoOpenChests.Configs> {
-    public override string Name => "Automatically Open Chests";
+    public override string Name => Strings.AutoOpenChests_Name;
 
-    public override string Description => "Walk up to a chest to automatically open it. (Does not work with Deep Dungeon chests)";
+    public override string Description => Strings.AutoOpenChests_Description;
 
     public override FeatureType FeatureType => FeatureType.Targeting;
 
     public class Configs : FeatureConfig {
-        [FeatureConfigOption("Immediately Close Loot Window After Opening", "", 1)]
+        [FeatureConfigOption(nameof(Strings.AutoOpenChests_ImmediatelyCloseLootWindowAfterOpening), "", 1)]
         public bool CloseLootWindow = false;
 
-        [FeatureConfigOption("Open Chests in High End Duties", "", 2)]
+        [FeatureConfigOption(nameof(Strings.AutoOpenChests_OpenChestsInHighEndDuties), "", 2)]
         public bool OpenInHighEndDuty = false;
     }
 

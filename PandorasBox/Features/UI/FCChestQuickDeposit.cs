@@ -17,22 +17,23 @@ using FFXIVClientStructs.FFXIV.Component.GUI;
 using Lumina.Excel.Sheets;
 using PandorasBox.FeaturesSetup;
 using PandorasBox.Helpers;
+using Strings = PandorasBox.Resources.Features.UI.UIStrings;
 
 namespace PandorasBox.Features.UI;
 
 internal unsafe class FCChestQuickDeposit : Feature<FCChestQuickDeposit.Configs> {
-    public override string Name => "FC Chest Quick Deposit & Withdraw";
-    public override string Description => "Adds a context menu to items whilst the FC chest is open to quickly deposit them, or withdraw them from the chest.";
+    public override string Name => Strings.FCChestQuickDeposit_Name;
+    public override string Description => Strings.FCChestQuickDeposit_Description;
     public override FeatureType FeatureType => FeatureType.UI;
 
     public override bool UseAutoConfig => true;
     public class Configs : FeatureConfig {
-        [FeatureConfigOption($"Ctrl + Right Click Shortcut")]
+        [FeatureConfigOption(nameof(Strings.FCChestQuickDeposit_CtrlPlusRightClickShortcut))]
         public bool UseShortcut = false;
     }
 
-    private static readonly SeString DepositString = new SeString().Append(new TextPayload("Deposit into FC Chest"));
-    private static readonly SeString WithdrawString = new SeString().Append(new TextPayload("Withdraw from FC Chest"));
+    private static SeString DepositString => new SeString().Append(new TextPayload(Strings.FCChestQuickDeposit_DepositIntoFCChest));
+    private static SeString WithdrawString => new SeString().Append(new TextPayload(Strings.FCChestQuickDeposit_WithdrawFromFCChest));
 
     // Moving crystals in/out of the FC chest opens an InputNumeric prompt; this is the amount to auto-fill.
     private int? pendingCrystalAmount;

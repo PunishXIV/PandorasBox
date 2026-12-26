@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AutoChocobo_Description" xml:space="preserve">
+    <value>Автоматически использует Gysahl Greens в открытом мире, если ваш чокобо не призван.</value>
+  </data>
+  <data name="AutoChocobo_Name" xml:space="preserve">
+    <value>Автопризыв чокобо</value>
+  </data>
+  <data name="AutoChocobo_PreventUseAfter5MinutesIdle" xml:space="preserve">
+    <value>Не использовать после 5 минут бездействия</value>
+  </data>
+  <data name="AutoChocobo_SetTimeLeftToResummonSeconds" xml:space="preserve">
+    <value>Оставшееся время для повторного призыва (сек.)</value>
+  </data>
+  <data name="AutoChocobo_UseWhilstInAParty" xml:space="preserve">
+    <value>Использовать в группе</value>
+  </data>
+  <data name="AutoChocobo_UseWhilstInCombat" xml:space="preserve">
+    <value>Использовать в бою</value>
+  </data>
+  <data name="AutoCollect_Description" xml:space="preserve">
+    <value>При переключении на FSH следит, чтобы Collector's Glove всегда был включён.</value>
+  </data>
+  <data name="AutoCollect_Name" xml:space="preserve">
+    <value>Авто-Collector's Glove</value>
+  </data>
+  <data name="AutoConsumables_AlsoUseInCombat" xml:space="preserve">
+    <value>Использовать и в бою</value>
+  </data>
+  <data name="AutoConsumables_Description" xml:space="preserve">
+    <value>Использует выбранную еду, а также Engineering или Survival Manuals, когда их эффект закончился или до конца осталось меньше 10 секунд. Работает, только пока вы активно играете (был ввод за последние 5 секунд).</value>
+  </data>
+  <data name="AutoConsumables_FoodForCombatJobs" xml:space="preserve">
+    <value>Еда для боевых профессий</value>
+  </data>
+  <data name="AutoConsumables_FoodForCrafters" xml:space="preserve">
+    <value>Еда для ремесленников</value>
+  </data>
+  <data name="AutoConsumables_FoodForGatherers" xml:space="preserve">
+    <value>Еда для собирателей</value>
+  </data>
+  <data name="AutoConsumables_FoodWithItemLevel" xml:space="preserve">
+    <value>{0} (iLvl {1})</value>
+  </data>
+  <data name="AutoConsumables_FoodWithStats" xml:space="preserve">
+    <value>{0} (iLvl {1}) – {2}</value>
+  </data>
+  <data name="AutoConsumables_Name" xml:space="preserve">
+    <value>Автоиспользование еды и учебников</value>
+  </data>
+  <data name="AutoConsumables_None" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="AutoConsumables_OnlyShowFoodInMyInventory" xml:space="preserve">
+    <value>Показывать только еду из моего инвентаря</value>
+  </data>
+  <data name="AutoConsumables_OtherPluginsWarning" xml:space="preserve">
+    <value>Не используйте вместе с другими плагинами, которые управляют едой или учебниками. Они будут использовать предметы одновременно и могут потратить их впустую.</value>
+  </data>
+  <data name="AutoConsumables_Search" xml:space="preserve">
+    <value>Поиск...</value>
+  </data>
+  <data name="AutoConsumables_UnknownItem" xml:space="preserve">
+    <value>Предмет {0}</value>
+  </data>
+  <data name="AutoConsumables_UseEngineeringManualsOnCrafters" xml:space="preserve">
+    <value>Использовать Engineering Manuals для ремесленников</value>
+  </data>
+  <data name="AutoConsumables_UseSurvivalManualsOnGatherers" xml:space="preserve">
+    <value>Использовать Survival Manuals для собирателей</value>
+  </data>
+  <data name="AutoCordial_Description" xml:space="preserve">
+    <value>Автоматически использует Cordial, когда GP ниже заданного порога.</value>
+  </data>
+  <data name="AutoCordial_GPThreshold" xml:space="preserve">
+    <value>Порог GP</value>
+  </data>
+  <data name="AutoCordial_InvertPriorityWateredRegularHi" xml:space="preserve">
+    <value>Обратный приоритет (Watered -&gt; обычный -&gt; Hi)</value>
+  </data>
+  <data name="AutoCordial_Name" xml:space="preserve">
+    <value>Авто-Cordial</value>
+  </data>
+  <data name="AutoCordial_PreventOvercap" xml:space="preserve">
+    <value>Не превышать максимум GP</value>
+  </data>
+  <data name="AutoCordial_UseOnFisher" xml:space="preserve">
+    <value>Использовать для Fisher</value>
+  </data>
+  <data name="AutoDismountFate_Description" xml:space="preserve">
+    <value>Спешивает вас, как только вы входите в зону FATE.</value>
+  </data>
+  <data name="AutoDismountFate_DontDismountWhileFlying" xml:space="preserve">
+    <value>Не спешиваться в полёте</value>
+  </data>
+  <data name="AutoDismountFate_Name" xml:space="preserve">
+    <value>Автоспешивание при входе в FATE</value>
+  </data>
+  <data name="AutoDismountFate_OnlyDismountOnceEligible" xml:space="preserve">
+    <value>Спешиваться, только когда можно участвовать в FATE (с синхронизацией уровня, если он выше допустимого)</value>
+  </data>
+  <data name="AutoFairy_Description" xml:space="preserve">
+    <value>Автоматически призывает Fairy или Carbuncle при переключении на SCH или SMN соответственно.</value>
+  </data>
+  <data name="AutoFairy_Name" xml:space="preserve">
+    <value>Автопризыв Fairy/Carbuncle</value>
+  </data>
+  <data name="AutoFairy_TriggerAtDutyStart" xml:space="preserve">
+    <value>Срабатывать в начале подземелья</value>
+  </data>
+  <data name="AutoFairy_TriggerOnJobChange" xml:space="preserve">
+    <value>Срабатывать при смене профессии</value>
+  </data>
+  <data name="AutoFairy_TriggerOnRespawn" xml:space="preserve">
+    <value>Срабатывать при возрождении</value>
+  </data>
+  <data name="AutoFollowFairy_Description" xml:space="preserve">
+    <value>После боя автоматически приказывает Fairy следовать за вами. Полезно, если вы разместили её вручную.</value>
+  </data>
+  <data name="AutoFollowFairy_Name" xml:space="preserve">
+    <value>Автоследование Fairy</value>
+  </data>
+  <data name="AutoMeditation_Description" xml:space="preserve">
+    <value>Автоматически использует Meditation вне боя.</value>
+  </data>
+  <data name="AutoMeditation_Name" xml:space="preserve">
+    <value>Авто-Meditation</value>
+  </data>
+  <data name="AutoMotif_AlsoUseInHousingZones" xml:space="preserve">
+    <value>Использовать и в жилых районах</value>
+  </data>
+  <data name="AutoMotif_Description" xml:space="preserve">
+    <value>Автоматически рисует Motif, когда вы вне боя и не в безопасной зоне.</value>
+  </data>
+  <data name="AutoMotif_Name" xml:space="preserve">
+    <value>Авто-Motif (вне боя)</value>
+  </data>
+  <data name="AutoMount_AlsoInTownsAndSanctuaries" xml:space="preserve">
+    <value>Также в городах (где возможно) и других безопасных зонах</value>
+  </data>
+  <data name="AutoMount_Description" xml:space="preserve">
+    <value>Призывает маунта после боя, после сбора, при смене зоны, после разговора с NPC или использования объекта либо когда вы начинаете движение. Попытки продолжаются до 3 секунд после задержки.</value>
+  </data>
+  <data name="AutoMount_DisableAfterFishing" xml:space="preserve">
+    <value>Отключить после рыбалки (кроме подводной охоты)</value>
+  </data>
+  <data name="AutoMount_DisableInFates" xml:space="preserve">
+    <value>Отключить в FATE</value>
+  </data>
+  <data name="AutoMount_JumpAfterMounting" xml:space="preserve">
+    <value>Прыгать после посадки на маунта</value>
+  </data>
+  <data name="AutoMount_MountAfterCombat" xml:space="preserve">
+    <value>Призывать маунта после боя</value>
+  </data>
+  <data name="AutoMount_MountAfterGathering" xml:space="preserve">
+    <value>Призывать маунта после сбора</value>
+  </data>
+  <data name="AutoMount_MountAfterInteractingWithObjects" xml:space="preserve">
+    <value>Призывать маунта после взаимодействия с объектами</value>
+  </data>
+  <data name="AutoMount_MountAfterTalkingToNPCs" xml:space="preserve">
+    <value>Призывать маунта после разговора с NPC</value>
+  </data>
+  <data name="AutoMount_MountOnZoneChange" xml:space="preserve">
+    <value>Призывать маунта при смене зоны</value>
+  </data>
+  <data name="AutoMount_MountWhenYouStartMoving" xml:space="preserve">
+    <value>Призывать маунта в начале движения</value>
+  </data>
+  <data name="AutoMount_Name" xml:space="preserve">
+    <value>Автопризыв маунта</value>
+  </data>
+  <data name="AutoMount_SelectMount" xml:space="preserve">
+    <value>Выбор маунта</value>
+  </data>
+  <data name="AutoMount_StartMovingAfterMounting" xml:space="preserve">
+    <value>Начинать движение после посадки на маунта</value>
+  </data>
+  <data name="AutoMount_UseOnIslandSanctuary" xml:space="preserve">
+    <value>Использовать на Island Sanctuary</value>
+  </data>
+  <data name="AutoPeloton_AbortPendingPelotonUseDuringCountdown" xml:space="preserve">
+    <value>Отменять ожидающий Peloton во время обратного отсчёта</value>
+  </data>
+  <data name="AutoPeloton_Description" xml:space="preserve">
+    <value>Автоматически использует Peloton вне боя. (Только Physical Ranged)</value>
+  </data>
+  <data name="AutoPeloton_ExcludeUsingInHousingDistricts" xml:space="preserve">
+    <value>Не использовать в жилых районах</value>
+  </data>
+  <data name="AutoPeloton_Name" xml:space="preserve">
+    <value>Авто-Peloton</value>
+  </data>
+  <data name="AutoProspectTriangulate_Description" xml:space="preserve">
+    <value>При переключении на MIN или BTN автоматически включает поисковое умение другой профессии.</value>
+  </data>
+  <data name="AutoProspectTriangulate_IncludeTruthOfMountainsForests" xml:space="preserve">
+    <value>Включая Truth of Mountains/Forests</value>
+  </data>
+  <data name="AutoProspectTriangulate_Name" xml:space="preserve">
+    <value>Авто-Prospect/Triangulate</value>
+  </data>
+  <data name="AutoSoulsow_Description" xml:space="preserve">
+    <value>Автоматически использует Soulsow, когда вы вне боя и не в безопасной зоне.</value>
+  </data>
+  <data name="AutoSoulsow_Name" xml:space="preserve">
+    <value>Авто-Soulsow (вне боя)</value>
+  </data>
+  <data name="AutoSprint_Description" xml:space="preserve">
+    <value>Автоматически использует Sprint там, где копится бонус отдыха, например в городах.</value>
+  </data>
+  <data name="AutoSprint_DontUseOnJobsThatHavePeloton" xml:space="preserve">
+    <value>Не использовать на профессиях с Peloton</value>
+  </data>
+  <data name="AutoSprint_DontUseWhileJogIsActive" xml:space="preserve">
+    <value>Не использовать, пока активен Jog</value>
+  </data>
+  <data name="AutoSprint_DontUseWhilePelotonIsActive" xml:space="preserve">
+    <value>Не использовать, пока активен Peloton</value>
+  </data>
+  <data name="AutoSprint_Name" xml:space="preserve">
+    <value>Авто-Sprint в безопасных зонах</value>
+  </data>
+  <data name="AutoTankStance_ActivateAtPartySizeOrLess" xml:space="preserve">
+    <value>Включать, если размер группы не больше</value>
+  </data>
+  <data name="AutoTankStance_ActivateIfMainTankDies" xml:space="preserve">
+    <value>Включать, если основной танк погиб (с учётом размера группы)</value>
+  </data>
+  <data name="AutoTankStance_ActivateWhenSyncedToAFate" xml:space="preserve">
+    <value>Включать при синхронизации уровня в FATE</value>
+  </data>
+  <data name="AutoTankStance_Description" xml:space="preserve">
+    <value>Автоматически включает стойку танка при смене профессии или входе в подземелье.</value>
+  </data>
+  <data name="AutoTankStance_Name" xml:space="preserve">
+    <value>Автостойка танка</value>
+  </data>
+  <data name="AutoTankStance_OnlyIfNoOtherTankHasStance" xml:space="preserve">
+    <value>При входе включать, только если ни у одного другого танка нет стойки</value>
+  </data>
+  <data name="ExcludeHousingZones" xml:space="preserve">
+    <value>Исключить жилые районы</value>
+  </data>
+  <data name="FunctionOnlyInADuty" xml:space="preserve">
+    <value>Работать только в подземельях</value>
+  </data>
+  <data name="HotbarMapDecipher_AutomaticallyDecipher" xml:space="preserve">
+    <value>Расшифровывать автоматически</value>
+  </data>
+  <data name="HotbarMapDecipher_Description" xml:space="preserve">
+    <value>Позволяет расшифровывать карты сокровищ с панели действий.</value>
+  </data>
+  <data name="HotbarMapDecipher_Name" xml:space="preserve">
+    <value>Decipher с панели действий</value>
+  </data>
+  <data name="SanctuarySprint_Description" xml:space="preserve">
+    <value>Автоматически использует Isle Sprint.</value>
+  </data>
+  <data name="SanctuarySprint_Name" xml:space="preserve">
+    <value>Авто-Isle Sprint на Island Sanctuary</value>
+  </data>
+  <data name="SetDelaySeconds" xml:space="preserve">
+    <value>Задержка (сек.)</value>
+  </data>
+  <data name="UseWhilstWalkStatusIsToggled" xml:space="preserve">
+    <value>Использовать и в режиме ходьбы</value>
+  </data>
+</root>

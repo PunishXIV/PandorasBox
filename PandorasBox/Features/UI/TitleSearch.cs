@@ -11,13 +11,14 @@ using System;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using static ECommons.GenericHelpers;
+using Strings = PandorasBox.Resources.Features.UI.UIStrings;
 
 namespace PandorasBox.Features.UI;
 
 public unsafe class TitleSearch : Feature {
-    public override string Name => "Title Search";
+    public override string Name => Strings.TitleSearch_Name;
 
-    public override string Description => "Adds a search box to the title selection window, listing only titles whose name contains what's typed.";
+    public override string Description => Strings.TitleSearch_Description;
 
     public override FeatureType FeatureType => FeatureType.UI;
 
@@ -57,7 +58,7 @@ public unsafe class TitleSearch : Feature {
         catch (Exception ex) {
             Svc.Log.Error(ex, $"[{Name}] Couldn't find the game functions this needs; it may need updating for this patch.");
             FeatureDisabled = true;
-            DisabledReason = "Game functions not found for this patch.";
+            DisabledReason = Strings.GameFunctionsNotFound;
             return;
         }
 

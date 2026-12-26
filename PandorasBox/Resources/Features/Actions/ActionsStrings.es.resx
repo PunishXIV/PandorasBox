@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AutoChocobo_Description" xml:space="preserve">
+    <value>Usa automáticamente un Gysahl Green en el mundo abierto si no tienes a tu chocobo invocado.</value>
+  </data>
+  <data name="AutoChocobo_Name" xml:space="preserve">
+    <value>Invocar chocobo automáticamente</value>
+  </data>
+  <data name="AutoChocobo_PreventUseAfter5MinutesIdle" xml:space="preserve">
+    <value>No usar tras 5 minutos de inactividad</value>
+  </data>
+  <data name="AutoChocobo_SetTimeLeftToResummonSeconds" xml:space="preserve">
+    <value>Tiempo restante para volver a invocarlo (segundos)</value>
+  </data>
+  <data name="AutoChocobo_UseWhilstInAParty" xml:space="preserve">
+    <value>Usar estando en grupo</value>
+  </data>
+  <data name="AutoChocobo_UseWhilstInCombat" xml:space="preserve">
+    <value>Usar en combate</value>
+  </data>
+  <data name="AutoCollect_Description" xml:space="preserve">
+    <value>Al cambiar a FSH, se asegura de que Collector's Glove esté siempre activo.</value>
+  </data>
+  <data name="AutoCollect_Name" xml:space="preserve">
+    <value>Collector's Glove automático</value>
+  </data>
+  <data name="AutoConsumables_AlsoUseInCombat" xml:space="preserve">
+    <value>Usar también en combate</value>
+  </data>
+  <data name="AutoConsumables_Description" xml:space="preserve">
+    <value>Usa la comida elegida y los Engineering o Survival Manuals cuando su efecto ha terminado o le quedan menos de 10 segundos. Solo lo hace mientras juegas activamente (alguna entrada en los últimos 5 segundos).</value>
+  </data>
+  <data name="AutoConsumables_FoodForCombatJobs" xml:space="preserve">
+    <value>Comida para jobs de combate</value>
+  </data>
+  <data name="AutoConsumables_FoodForCrafters" xml:space="preserve">
+    <value>Comida para crafters</value>
+  </data>
+  <data name="AutoConsumables_FoodForGatherers" xml:space="preserve">
+    <value>Comida para gatherers</value>
+  </data>
+  <data name="AutoConsumables_FoodWithItemLevel" xml:space="preserve">
+    <value>{0} (iLvl {1})</value>
+  </data>
+  <data name="AutoConsumables_FoodWithStats" xml:space="preserve">
+    <value>{0} (iLvl {1}) - {2}</value>
+  </data>
+  <data name="AutoConsumables_Name" xml:space="preserve">
+    <value>Usar comida y manuales automáticamente</value>
+  </data>
+  <data name="AutoConsumables_None" xml:space="preserve">
+    <value>Ninguno</value>
+  </data>
+  <data name="AutoConsumables_OnlyShowFoodInMyInventory" xml:space="preserve">
+    <value>Mostrar solo la comida de mi inventario</value>
+  </data>
+  <data name="AutoConsumables_OtherPluginsWarning" xml:space="preserve">
+    <value>No uses esta función junto con otros plugins que gestionen la comida o los manuales por ti. Ambos intentarán usar objetos y podrían desperdiciarlos.</value>
+  </data>
+  <data name="AutoConsumables_Search" xml:space="preserve">
+    <value>Buscar...</value>
+  </data>
+  <data name="AutoConsumables_UnknownItem" xml:space="preserve">
+    <value>Objeto {0}</value>
+  </data>
+  <data name="AutoConsumables_UseEngineeringManualsOnCrafters" xml:space="preserve">
+    <value>Usar Engineering Manuals con crafters</value>
+  </data>
+  <data name="AutoConsumables_UseSurvivalManualsOnGatherers" xml:space="preserve">
+    <value>Usar Survival Manuals con gatherers</value>
+  </data>
+  <data name="AutoCordial_Description" xml:space="preserve">
+    <value>Usa automáticamente un Cordial cuando los GP bajan del umbral indicado.</value>
+  </data>
+  <data name="AutoCordial_GPThreshold" xml:space="preserve">
+    <value>Umbral de GP</value>
+  </data>
+  <data name="AutoCordial_InvertPriorityWateredRegularHi" xml:space="preserve">
+    <value>Invertir prioridad (Watered -&gt; normal -&gt; Hi)</value>
+  </data>
+  <data name="AutoCordial_Name" xml:space="preserve">
+    <value>Cordial automático</value>
+  </data>
+  <data name="AutoCordial_PreventOvercap" xml:space="preserve">
+    <value>Evitar superar el máximo de GP</value>
+  </data>
+  <data name="AutoCordial_UseOnFisher" xml:space="preserve">
+    <value>Usar con Fisher</value>
+  </data>
+  <data name="AutoDismountFate_Description" xml:space="preserve">
+    <value>Te hace desmontar en cuanto entras en el área de un FATE.</value>
+  </data>
+  <data name="AutoDismountFate_DontDismountWhileFlying" xml:space="preserve">
+    <value>No desmontar durante el vuelo</value>
+  </data>
+  <data name="AutoDismountFate_Name" xml:space="preserve">
+    <value>Desmontar al entrar en un FATE</value>
+  </data>
+  <data name="AutoDismountFate_OnlyDismountOnceEligible" xml:space="preserve">
+    <value>Desmontar solo cuando puedas participar en el FATE (con Level Sync si superas su rango de nivel)</value>
+  </data>
+  <data name="AutoFairy_Description" xml:space="preserve">
+    <value>Invoca automáticamente a tu hada o a Carbuncle al cambiar a SCH o SMN, respectivamente.</value>
+  </data>
+  <data name="AutoFairy_Name" xml:space="preserve">
+    <value>Invocar hada/Carbuncle automáticamente</value>
+  </data>
+  <data name="AutoFairy_TriggerAtDutyStart" xml:space="preserve">
+    <value>Activar al empezar la instancia</value>
+  </data>
+  <data name="AutoFairy_TriggerOnJobChange" xml:space="preserve">
+    <value>Activar al cambiar de job</value>
+  </data>
+  <data name="AutoFairy_TriggerOnRespawn" xml:space="preserve">
+    <value>Activar al reaparecer</value>
+  </data>
+  <data name="AutoFollowFairy_Description" xml:space="preserve">
+    <value>Tras el combate, llama automáticamente a tu hada para que te siga. Útil si la has colocado manualmente.</value>
+  </data>
+  <data name="AutoFollowFairy_Name" xml:space="preserve">
+    <value>Hada te sigue automáticamente</value>
+  </data>
+  <data name="AutoMeditation_Description" xml:space="preserve">
+    <value>Usa Meditation automáticamente fuera de combate.</value>
+  </data>
+  <data name="AutoMeditation_Name" xml:space="preserve">
+    <value>Meditation automática</value>
+  </data>
+  <data name="AutoMotif_AlsoUseInHousingZones" xml:space="preserve">
+    <value>Usar también en zonas residenciales</value>
+  </data>
+  <data name="AutoMotif_Description" xml:space="preserve">
+    <value>Dibuja los Motifs automáticamente cuando estás fuera de combate y no en un santuario.</value>
+  </data>
+  <data name="AutoMotif_Name" xml:space="preserve">
+    <value>Motifs automáticos (fuera de combate)</value>
+  </data>
+  <data name="AutoMount_AlsoInTownsAndSanctuaries" xml:space="preserve">
+    <value>También en ciudades (donde se pueda) y otros santuarios</value>
+  </data>
+  <data name="AutoMount_Description" xml:space="preserve">
+    <value>Te sube a la montura tras el combate, tras recolectar, al cambiar de zona, tras hablar con un NPC o usar un objeto, o cuando empiezas a moverte. Lo intentará durante un máximo de 3 segundos después del retraso.</value>
+  </data>
+  <data name="AutoMount_DisableAfterFishing" xml:space="preserve">
+    <value>Desactivar tras pescar (con pesca con arpón sí se monta)</value>
+  </data>
+  <data name="AutoMount_DisableInFates" xml:space="preserve">
+    <value>Desactivar en FATEs</value>
+  </data>
+  <data name="AutoMount_JumpAfterMounting" xml:space="preserve">
+    <value>Saltar después de montar</value>
+  </data>
+  <data name="AutoMount_MountAfterCombat" xml:space="preserve">
+    <value>Montar tras el combate</value>
+  </data>
+  <data name="AutoMount_MountAfterGathering" xml:space="preserve">
+    <value>Montar tras recolectar</value>
+  </data>
+  <data name="AutoMount_MountAfterInteractingWithObjects" xml:space="preserve">
+    <value>Montar tras interactuar con objetos</value>
+  </data>
+  <data name="AutoMount_MountAfterTalkingToNPCs" xml:space="preserve">
+    <value>Montar tras hablar con un NPC</value>
+  </data>
+  <data name="AutoMount_MountOnZoneChange" xml:space="preserve">
+    <value>Montar al cambiar de zona</value>
+  </data>
+  <data name="AutoMount_MountWhenYouStartMoving" xml:space="preserve">
+    <value>Montar al empezar a moverte</value>
+  </data>
+  <data name="AutoMount_Name" xml:space="preserve">
+    <value>Montar automáticamente</value>
+  </data>
+  <data name="AutoMount_SelectMount" xml:space="preserve">
+    <value>Seleccionar montura</value>
+  </data>
+  <data name="AutoMount_StartMovingAfterMounting" xml:space="preserve">
+    <value>Empezar a moverse después de montar</value>
+  </data>
+  <data name="AutoMount_UseOnIslandSanctuary" xml:space="preserve">
+    <value>Usar en Island Sanctuary</value>
+  </data>
+  <data name="AutoPeloton_AbortPendingPelotonUseDuringCountdown" xml:space="preserve">
+    <value>Cancelar el uso pendiente de Peloton durante la cuenta atrás</value>
+  </data>
+  <data name="AutoPeloton_Description" xml:space="preserve">
+    <value>Usa Peloton automáticamente fuera de combate. (Solo Physical Ranged)</value>
+  </data>
+  <data name="AutoPeloton_ExcludeUsingInHousingDistricts" xml:space="preserve">
+    <value>No usar en zonas residenciales</value>
+  </data>
+  <data name="AutoPeloton_Name" xml:space="preserve">
+    <value>Peloton automático</value>
+  </data>
+  <data name="AutoProspectTriangulate_Description" xml:space="preserve">
+    <value>Al cambiar a MIN o BTN, activa automáticamente la habilidad de búsqueda del otro job.</value>
+  </data>
+  <data name="AutoProspectTriangulate_IncludeTruthOfMountainsForests" xml:space="preserve">
+    <value>Incluir Truth of Mountains/Forests</value>
+  </data>
+  <data name="AutoProspectTriangulate_Name" xml:space="preserve">
+    <value>Prospect/Triangulate automático</value>
+  </data>
+  <data name="AutoSoulsow_Description" xml:space="preserve">
+    <value>Usa Soulsow automáticamente cuando estás fuera de combate y no en un santuario.</value>
+  </data>
+  <data name="AutoSoulsow_Name" xml:space="preserve">
+    <value>Soulsow automático (fuera de combate)</value>
+  </data>
+  <data name="AutoSprint_Description" xml:space="preserve">
+    <value>Usa Sprint automáticamente en las áreas donde acumulas experiencia de descanso, como las ciudades.</value>
+  </data>
+  <data name="AutoSprint_DontUseOnJobsThatHavePeloton" xml:space="preserve">
+    <value>No usar con jobs que tengan Peloton</value>
+  </data>
+  <data name="AutoSprint_DontUseWhileJogIsActive" xml:space="preserve">
+    <value>No usar mientras Jog esté activo</value>
+  </data>
+  <data name="AutoSprint_DontUseWhilePelotonIsActive" xml:space="preserve">
+    <value>No usar mientras Peloton esté activo</value>
+  </data>
+  <data name="AutoSprint_Name" xml:space="preserve">
+    <value>Sprint automático en santuarios</value>
+  </data>
+  <data name="AutoTankStance_ActivateAtPartySizeOrLess" xml:space="preserve">
+    <value>Activar cuando el tamaño del grupo sea menor o igual que</value>
+  </data>
+  <data name="AutoTankStance_ActivateIfMainTankDies" xml:space="preserve">
+    <value>Activar si muere el tanque principal (respeta la opción de tamaño del grupo)</value>
+  </data>
+  <data name="AutoTankStance_ActivateWhenSyncedToAFate" xml:space="preserve">
+    <value>Activar al sincronizarte con un FATE</value>
+  </data>
+  <data name="AutoTankStance_Description" xml:space="preserve">
+    <value>Activa automáticamente tu postura de tanque al cambiar de job o entrar en una mazmorra.</value>
+  </data>
+  <data name="AutoTankStance_Name" xml:space="preserve">
+    <value>Postura de tanque automática</value>
+  </data>
+  <data name="AutoTankStance_OnlyIfNoOtherTankHasStance" xml:space="preserve">
+    <value>Al entrar, activar solo si ningún otro tanque tiene la postura</value>
+  </data>
+  <data name="ExcludeHousingZones" xml:space="preserve">
+    <value>Excluir zonas residenciales</value>
+  </data>
+  <data name="FunctionOnlyInADuty" xml:space="preserve">
+    <value>Funcionar solo en instancias</value>
+  </data>
+  <data name="HotbarMapDecipher_AutomaticallyDecipher" xml:space="preserve">
+    <value>Descifrar automáticamente</value>
+  </data>
+  <data name="HotbarMapDecipher_Description" xml:space="preserve">
+    <value>Permite descifrar mapas del tesoro desde la hotbar.</value>
+  </data>
+  <data name="HotbarMapDecipher_Name" xml:space="preserve">
+    <value>Descifrar mapas desde la hotbar</value>
+  </data>
+  <data name="SanctuarySprint_Description" xml:space="preserve">
+    <value>Usa Isle Sprint automáticamente.</value>
+  </data>
+  <data name="SanctuarySprint_Name" xml:space="preserve">
+    <value>Sprint automático en Island Sanctuary</value>
+  </data>
+  <data name="SetDelaySeconds" xml:space="preserve">
+    <value>Retraso (segundos)</value>
+  </data>
+  <data name="UseWhilstWalkStatusIsToggled" xml:space="preserve">
+    <value>Usar con el modo caminar activado</value>
+  </data>
+</root>

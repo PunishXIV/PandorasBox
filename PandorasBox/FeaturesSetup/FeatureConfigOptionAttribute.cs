@@ -6,9 +6,8 @@ namespace PandorasBox.FeaturesSetup;
 [AttributeUsage(AttributeTargets.All)]
 public class FeatureConfigOptionAttribute : Attribute {
 
-    public string Name { get; }
-
-    public string? LocalizeKey { get; }
+    /// <summary>The label's key in the *Strings.resx of the feature's category.</summary>
+    public string NameKey { get; }
 
     public bool Disabled { get; set; } = false;
 
@@ -48,19 +47,18 @@ public class FeatureConfigOptionAttribute : Attribute {
     //List
     public uint SelectedValue { get; set; } = 0;
 
-    public FeatureConfigOptionAttribute(string name) {
-        Name = name;
+    public FeatureConfigOptionAttribute(string nameKey) {
+        NameKey = nameKey;
     }
 
-    public FeatureConfigOptionAttribute(string name, string editorType, int priority = 0, string? localizeKey = null) {
-        Name = name;
+    public FeatureConfigOptionAttribute(string nameKey, string editorType, int priority = 0) {
+        NameKey = nameKey;
         Priority = priority;
-        LocalizeKey = localizeKey ?? name;
         Editor = typeof(FeatureConfigEditor).GetMethod($"{editorType}Editor", BindingFlags.Public | BindingFlags.Static);
     }
 
-    public FeatureConfigOptionAttribute(string name, uint selectedValue = 0) {
-        Name = name;
+    public FeatureConfigOptionAttribute(string nameKey, uint selectedValue = 0) {
+        NameKey = nameKey;
         SelectedValue = selectedValue;
     }
 }

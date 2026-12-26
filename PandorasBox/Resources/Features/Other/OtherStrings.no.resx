@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ATMSolver_Description" xml:space="preserve">
+    <value>Trykker eller hamrer automatisk på knappen for deg når en ATM vises på skjermen.</value>
+  </data>
+  <data name="ATMSolver_Name" xml:space="preserve">
+    <value>Automatisk Active Time Maneuver</value>
+  </data>
+  <data name="AfkDummyReset_Description" xml:space="preserve">
+    <value>Nullstiller automatisk enmity på treningsdukker hvis du ikke utfører en handling innen en angitt tid.</value>
+  </data>
+  <data name="AfkDummyReset_InactivityTimerSeconds" xml:space="preserve">
+    <value>Tid uten aktivitet (sekunder)</value>
+  </data>
+  <data name="AfkDummyReset_Name" xml:space="preserve">
+    <value>Nullstill treningsdukker ved inaktivitet</value>
+  </data>
+  <data name="AutoRecommended_Description" xml:space="preserve">
+    <value>Tar automatisk på anbefalt utstyr når du bytter jobb.</value>
+  </data>
+  <data name="AutoRecommended_Name" xml:space="preserve">
+    <value>Ta på anbefalt utstyr automatisk</value>
+  </data>
+  <data name="AutoRecommended_UpdateGearset" xml:space="preserve">
+    <value>Oppdater utstyrssettet</value>
+  </data>
+  <data name="AutoSwitchGatherer_Description" xml:space="preserve">
+    <value>Bytter til riktig sankejobb når du nærmer deg et sankepunkt og har både Triangulate og Prospect aktive. Du må ha et utstyrssett for jobben det byttes til.</value>
+  </data>
+  <data name="AutoSwitchGatherer_Name" xml:space="preserve">
+    <value>Bytt sankejobb automatisk</value>
+  </data>
+  <data name="AutoSwitchGatherer_SetDelaySeconds" xml:space="preserve">
+    <value>Forsinkelse (sekunder)</value>
+  </data>
+  <data name="AutoSyncFate_Description" xml:space="preserve">
+    <value>Slår på level sync når du går inn i en FATE og har for høyt nivå.</value>
+  </data>
+  <data name="AutoSyncFate_DontTriggerWhenInCombat" xml:space="preserve">
+    <value>Ikke utløs i kamp</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeARealmRebornZones" xml:space="preserve">
+    <value>Utelat soner fra «A Realm Reborn»</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeEndwalkerZones" xml:space="preserve">
+    <value>Utelat soner fra «Endwalker»</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeHeavenswardZones" xml:space="preserve">
+    <value>Utelat soner fra «Heavensward»</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeShadowbringersZones" xml:space="preserve">
+    <value>Utelat soner fra «Shadowbringers»</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeStormbloodZones" xml:space="preserve">
+    <value>Utelat soner fra «Stormblood»</value>
+  </data>
+  <data name="AutoSyncFate_Name" xml:space="preserve">
+    <value>Automatisk level sync i FATE-er</value>
+  </data>
+  <data name="PandoraGathering_Description" xml:space="preserve">
+    <value>Erstatter avkrysningsboksen for Quick Gathering med en ny som gir bedre hurtigsanking. Virker på alle sankepunkter og kan avbrytes når som helst ved å fjerne haken. Husker også innstillingene dine mellom økter.</value>
+  </data>
+  <data name="PandoraGathering_DisabledReason" xml:space="preserve">
+    <value>Flyttet til Gather &amp; Chill.</value>
+  </data>
+  <data name="PandoraGathering_Name" xml:space="preserve">
+    <value>Pandora Quick Gather</value>
+  </data>
+  <data name="QueueGearsetChange_Description" xml:space="preserve">
+    <value>Hvis et utstyrssett ikke kan tas på ennå (i kamp, under casting eller i den korte sperren for jobbytte etter kamp), huskes det og tas på så snart det er mulig. Sonebytte tømmer køen.</value>
+  </data>
+  <data name="QueueGearsetChange_GearsetQueued" xml:space="preserve">
+    <value>Utstyrssett {0} ({1}) er satt i kø. Det tas på så snart det er mulig å bytte.</value>
+  </data>
+  <data name="QueueGearsetChange_Name" xml:space="preserve">
+    <value>Sett blokkerte bytter av utstyrssett i kø</value>
+  </data>
+  <data name="QueueGearsetChange_OnlyQueueOutOfCombat" xml:space="preserve">
+    <value>Bruk køen bare utenfor kamp</value>
+  </data>
+  <data name="SkipMount_Description" xml:space="preserve">
+    <value>Makroer med /mount hopper over den linjen hvis du allerede sitter på et ridedyr. Virker også med Mount Roulette i makroer</value>
+  </data>
+  <data name="SkipMount_Name" xml:space="preserve">
+    <value>Hopp over «/mount» i makroer når du rir</value>
+  </data>
+  <data name="TurboController_CrossHotbarHelp" xml:space="preserve">
+    <value>Gjelder bare mens et sett på Cross Hotbar er valgt. L2 / LT og R2 / RT påvirkes aldri når dette er på.</value>
+  </data>
+  <data name="TurboController_Description" xml:space="preserve">
+    <value>Gjentar knappetrykk raskt når du holder inne en knapp på håndkontrollen.</value>
+  </data>
+  <data name="TurboController_ExcludedButtons" xml:space="preserve">
+    <value>Utelatte knapper</value>
+  </data>
+  <data name="TurboController_InCombatOnly" xml:space="preserve">
+    <value>Bare i kamp</value>
+  </data>
+  <data name="TurboController_IntervalMs" xml:space="preserve">
+    <value>Intervall (ms)</value>
+  </data>
+  <data name="TurboController_Name" xml:space="preserve">
+    <value>Turbo for håndkontroll</value>
+  </data>
+  <data name="TurboController_OnlyWhileCrossHotbarIsActive" xml:space="preserve">
+    <value>Bare mens Cross Hotbar er aktiv</value>
+  </data>
+</root>

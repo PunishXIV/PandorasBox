@@ -5,20 +5,21 @@ using FFXIVClientStructs.FFXIV.Client.Game;
 using PandorasBox.FeaturesSetup;
 using System;
 using System.Linq;
+using Strings = PandorasBox.Resources.Features.Other.OtherStrings;
 
 namespace PandorasBox.Features.Other;
 
 internal class AfkDummyReset : Feature<AfkDummyReset.Configs> {
-    public override string Name => "Inactivity Dummy Reset";
+    public override string Name => Strings.AfkDummyReset_Name;
 
-    public override string Description => "Automatically reset enmity on target dummies if you do not perform an action after a specified amount of time.";
+    public override string Description => Strings.AfkDummyReset_Description;
 
     public override FeatureType FeatureType => FeatureType.Other;
 
     public override bool UseAutoConfig => true;
 
     public class Configs : FeatureConfig {
-        [FeatureConfigOption("Inactivity Timer (seconds)", EditorSize = 300, IntMax = 120, IntMin = 1, EnforcedLimit = true)]
+        [FeatureConfigOption(nameof(Strings.AfkDummyReset_InactivityTimerSeconds), EditorSize = 300, IntMax = 120, IntMin = 1, EnforcedLimit = true)]
         public int InactivityTimer = 1;
     }
 

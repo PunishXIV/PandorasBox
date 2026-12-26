@@ -13,26 +13,27 @@ using System.Collections.Generic;
 using System.Linq;
 using static ECommons.ExcelServices.TerritoryIntendedUseEnum;
 using Dalamud.Game.ClientState.Conditions;
+using Strings = PandorasBox.Resources.Features.Chat.ChatStrings;
 
 namespace PandorasBox.Features.ChatFeature;
 
 internal class AutoOpenCoords : Feature<AutoOpenCoords.Configs> {
-    public override string Name => "Auto-Open Map Coords";
-    public override string Description => "Automatically opens the map to coordinates posted in chat.";
+    public override string Name => Strings.AutoOpenCoords_Name;
+    public override string Description => Strings.AutoOpenCoords_Description;
     public override FeatureType FeatureType => FeatureType.ChatFeature;
     public override bool UseAutoConfig => false;
 
     public class Configs : FeatureConfig {
-        [FeatureConfigOption("Include Sonar links")]
+        [FeatureConfigOption(nameof(Strings.IncludeSonarLinks))]
         public bool IncludeSonar = false;
 
-        [FeatureConfigOption("Set <flag> without opening the map")]
+        [FeatureConfigOption(nameof(Strings.AutoOpenCoords_SetFlagWithoutOpeningTheMap))]
         public bool DontOpenMap = false;
 
-        [FeatureConfigOption("Disable while in combat")]
+        [FeatureConfigOption(nameof(Strings.AutoOpenCoords_DisableWhileInCombat))]
         public bool DisableInCombat = false;
 
-        [FeatureConfigOption("Ignore <pos> flags")]
+        [FeatureConfigOption(nameof(Strings.IgnorePosFlags))]
         public bool IgnorePOS = false;
 
         public List<XivChatType> FilteredChannels = [];
@@ -179,12 +180,12 @@ internal class AutoOpenCoords : Feature<AutoOpenCoords.Configs> {
     }
 
     protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) => {
-        hasChanged |= ImGui.Checkbox("Include Sonar links", ref Config.IncludeSonar);
-        hasChanged |= ImGui.Checkbox("Ignore <pos> flags", ref Config.IgnorePOS);
-        hasChanged |= ImGui.Checkbox("Set <flag> without opening the map", ref Config.DontOpenMap);
-        hasChanged |= ImGui.Checkbox("Disable while in combat", ref Config.DisableInCombat);
+        hasChanged |= ImGui.Checkbox(Strings.IncludeSonarLinks, ref Config.IncludeSonar);
+        hasChanged |= ImGui.Checkbox(Strings.IgnorePosFlags, ref Config.IgnorePOS);
+        hasChanged |= ImGui.Checkbox(Strings.AutoOpenCoords_SetFlagWithoutOpeningTheMap, ref Config.DontOpenMap);
+        hasChanged |= ImGui.Checkbox(Strings.AutoOpenCoords_DisableWhileInCombat, ref Config.DisableInCombat);
 
-        if (ImGui.CollapsingHeader("Channel Filters (Whitelist)")) {
+        if (ImGui.CollapsingHeader(Strings.ChannelFiltersWhitelist)) {
             ImGui.Indent();
             foreach (XivChatType chatType in Enum.GetValues<XivChatType>()) {
                 if (HiddenChatType.IndexOf(chatType) != -1) continue;

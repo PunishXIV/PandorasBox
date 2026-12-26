@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ActionTargeting_Description" xml:space="preserve">
+    <value>시야 안에서 가장 가까운 적을 자동으로 대상으로 지정하고 전환합니다.</value>
+  </data>
+  <data name="ActionTargeting_DontUnsetTarget" xml:space="preserve">
+    <value>대상을 해제하지 않기</value>
+  </data>
+  <data name="ActionTargeting_Name" xml:space="preserve">
+    <value>액션 전투 대상 지정</value>
+  </data>
+  <data name="ActionTargeting_UnsetTargetOutOfConeAlways" xml:space="preserve">
+    <value>부채꼴 범위를 벗어나면 대상 해제(항상, 주의해서 사용)</value>
+  </data>
+  <data name="ActionTargeting_UnsetTargetOutOfConeInCombat" xml:space="preserve">
+    <value>부채꼴 범위를 벗어나면 대상 해제(전투 중에만)</value>
+  </data>
+  <data name="AutoInteractDungeons_CooldownAfterInteractingSeconds" xml:space="preserve">
+    <value>상호작용 후 대기 시간(초)</value>
+  </data>
+  <data name="AutoInteractDungeons_Description" xml:space="preserve">
+    <value>열쇠, 레버 등 온갖 장치와 자동으로 상호작용을 시도합니다. 문 등을 여는 데에도 작동합니다. (매우 실험적인 기능)</value>
+  </data>
+  <data name="AutoInteractDungeons_ExcludeCombat" xml:space="preserve">
+    <value>전투 중 제외</value>
+  </data>
+  <data name="AutoInteractDungeons_ExcludeExits" xml:space="preserve">
+    <value>출구 제외</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractBothMethods" xml:space="preserve">
+    <value>두 방식 모두 시도(오류가 많으므로 주의해서 사용)</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractMethod1" xml:space="preserve">
+    <value>상호작용 방식 1 시도(대부분의 대상에 작동)</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractMethod2" xml:space="preserve">
+    <value>상호작용 방식 2 시도(방식 1이 작동하지 않는 대상용)</value>
+  </data>
+  <data name="AutoInteractDungeons_MaxHeightDifferenceYalms" xml:space="preserve">
+    <value>최대 높이 차이(m)</value>
+  </data>
+  <data name="AutoInteractDungeons_Name" xml:space="preserve">
+    <value>임무 내 사물과 자동 상호작용</value>
+  </data>
+  <data name="AutoInteractDungeons_OnlyAttemptWhilstNotMoving" xml:space="preserve">
+    <value>이동하지 않을 때만 시도</value>
+  </data>
+  <data name="AutoInteractGathering_CooldownAfterGatheringSeconds" xml:space="preserve">
+    <value>채집 후 대기 시간(초)</value>
+  </data>
+  <data name="AutoInteractGathering_Description" xml:space="preserve">
+    <value>알맞은 직업으로 채집 장소에 충분히 가까이 가면 자동으로 상호작용합니다.</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeBotanistNodes" xml:space="preserve">
+    <value>원예가 채집 장소 제외</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeIslandNodes" xml:space="preserve">
+    <value>무인도 채집 장소 제외</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeMinerNodes" xml:space="preserve">
+    <value>광부 채집 장소 제외</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeNodesWithoutFullDurability" xml:space="preserve">
+    <value>내구도가 최대가 아닌 채집 장소 제외</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeSpearfishingNodes" xml:space="preserve">
+    <value>작살낚시터 제외</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedEphemeralNodes" xml:space="preserve">
+    <value>시간 제한 '시간제' 채집 장소 제외</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedLegendaryNodes" xml:space="preserve">
+    <value>시간 제한 '전설의' 채집 장소 제외</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedUnspoiledNodes" xml:space="preserve">
+    <value>시간 제한 '미지의' 채집 장소 제외</value>
+  </data>
+  <data name="AutoInteractGathering_Name" xml:space="preserve">
+    <value>채집 장소와 자동 상호작용</value>
+  </data>
+  <data name="AutoInteractGathering_RequiredGPToInteract" xml:space="preserve">
+    <value>상호작용에 필요한 GP(이상)</value>
+  </data>
+  <data name="AutoInteractGathering_ZoneWhitelist" xml:space="preserve">
+    <value>지역 허용 목록</value>
+  </data>
+  <data name="AutoOpenChests_Description" xml:space="preserve">
+    <value>보물상자에 다가가면 자동으로 엽니다. (딥 던전의 보물상자에는 작동하지 않습니다)</value>
+  </data>
+  <data name="AutoOpenChests_ImmediatelyCloseLootWindowAfterOpening" xml:space="preserve">
+    <value>연 뒤 전리품 창 바로 닫기</value>
+  </data>
+  <data name="AutoOpenChests_Name" xml:space="preserve">
+    <value>보물상자 자동 열기</value>
+  </data>
+  <data name="AutoOpenChests_OpenChestsInHighEndDuties" xml:space="preserve">
+    <value>고난도 임무에서도 보물상자 열기</value>
+  </data>
+  <data name="FATETargeting_Description" xml:space="preserve">
+    <value>돌발 임무에 참가할 수 있는 상태(레벨 조율됨)이면 돌발 임무의 적을 자동으로 대상으로 지정합니다.</value>
+  </data>
+  <data name="FATETargeting_Name" xml:space="preserve">
+    <value>돌발 임무 대상 지정 모드</value>
+  </data>
+  <data name="MaxDistanceYalms" xml:space="preserve">
+    <value>최대 거리(m)</value>
+  </data>
+  <data name="SetDelaySeconds" xml:space="preserve">
+    <value>대기 시간(초)</value>
+  </data>
+</root>

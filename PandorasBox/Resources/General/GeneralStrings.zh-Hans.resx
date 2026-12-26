@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="BaseFeature_CurrentlyDisabled" xml:space="preserve">
+    <value>当前已停用</value>
+  </data>
+  <data name="CommandPalette_Command" xml:space="preserve">
+    <value>指令 · {0}</value>
+  </data>
+  <data name="CommandPalette_Feature" xml:space="preserve">
+    <value>功能 · {0}</value>
+  </data>
+  <data name="CommandPalette_JumpToATabFeatureOrCommand" xml:space="preserve">
+    <value>跳转到标签页、功能或指令...</value>
+  </data>
+  <data name="CommandPalette_NothingFound" xml:space="preserve">
+    <value>未找到结果。</value>
+  </data>
+  <data name="CommandPalette_Tab" xml:space="preserve">
+    <value>标签页</value>
+  </data>
+  <data name="DisplayNames_About" xml:space="preserve">
+    <value>关于</value>
+  </data>
+  <data name="DisplayNames_Actions" xml:space="preserve">
+    <value>技能</value>
+  </data>
+  <data name="DisplayNames_Chat" xml:space="preserve">
+    <value>聊天</value>
+  </data>
+  <data name="DisplayNames_Comfortable" xml:space="preserve">
+    <value>宽松</value>
+  </data>
+  <data name="DisplayNames_Commands" xml:space="preserve">
+    <value>指令</value>
+  </data>
+  <data name="DisplayNames_Compact" xml:space="preserve">
+    <value>紧凑</value>
+  </data>
+  <data name="DisplayNames_Debug" xml:space="preserve">
+    <value>调试</value>
+  </data>
+  <data name="DisplayNames_Dense" xml:space="preserve">
+    <value>密集</value>
+  </data>
+  <data name="DisplayNames_Other" xml:space="preserve">
+    <value>其他</value>
+  </data>
+  <data name="DisplayNames_Settings" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="DisplayNames_Targeting" xml:space="preserve">
+    <value>选中目标</value>
+  </data>
+  <data name="DisplayNames_Targets" xml:space="preserve">
+    <value>目标</value>
+  </data>
+  <data name="DisplayNames_UI" xml:space="preserve">
+    <value>界面</value>
+  </data>
+  <data name="FeatureConfigEditor_ZoneWhitelist" xml:space="preserve">
+    <value>区域白名单（已选择 {0} 个区域）</value>
+  </data>
+  <data name="ItemSearch_Barding" xml:space="preserve">
+    <value>陆行鸟装甲</value>
+  </data>
+  <data name="ItemSearch_Facewear" xml:space="preserve">
+    <value>面部配饰</value>
+  </data>
+  <data name="ItemSearch_FashionAccessory" xml:space="preserve">
+    <value>时尚配饰</value>
+  </data>
+  <data name="ItemSearch_FramersKit" xml:space="preserve">
+    <value>肖像教材</value>
+  </data>
+  <data name="ItemSearch_Minion" xml:space="preserve">
+    <value>宠物</value>
+  </data>
+  <data name="ItemSearch_Mount" xml:space="preserve">
+    <value>坐骑</value>
+  </data>
+  <data name="ItemSearch_OrchestrionRoll" xml:space="preserve">
+    <value>管弦乐琴乐谱</value>
+  </data>
+  <data name="ItemSearch_TripleTriadCard" xml:space="preserve">
+    <value>九宫幻卡</value>
+  </data>
+  <data name="MainWindow_AccentColour" xml:space="preserve">
+    <value>强调色</value>
+  </data>
+  <data name="MainWindow_Accessibility" xml:space="preserve">
+    <value>辅助功能</value>
+  </data>
+  <data name="MainWindow_Aliases" xml:space="preserve">
+    <value>别名：{0}</value>
+  </data>
+  <data name="MainWindow_AllFeaturesPaused" xml:space="preserve">
+    <value>所有功能均已暂停（设置）。</value>
+  </data>
+  <data name="MainWindow_AlsoSearchCategoriesAndJobs" xml:space="preserve">
+    <value>同时搜索分类和职业</value>
+  </data>
+  <data name="MainWindow_AnimationsOff" xml:space="preserve">
+    <value>由于 Dalamud 的“Reduce motions”设置已开启，动画已关闭。</value>
+  </data>
+  <data name="MainWindow_AnimationsOn" xml:space="preserve">
+    <value>若要关闭动画，请在 Dalamud 设置中开启“Reduce motions”。</value>
+  </data>
+  <data name="MainWindow_Appearance" xml:space="preserve">
+    <value>外观</value>
+  </data>
+  <data name="MainWindow_Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="MainWindow_ClickToChangeTheKeybind" xml:space="preserve">
+    <value>点击更改快捷键。</value>
+  </data>
+  <data name="MainWindow_ClickToCopy" xml:space="preserve">
+    <value>点击复制</value>
+  </data>
+  <data name="MainWindow_ClickToPickAnyColour" xml:space="preserve">
+    <value>点击选择任意颜色</value>
+  </data>
+  <data name="MainWindow_Custom" xml:space="preserve">
+    <value>自定义</value>
+  </data>
+  <data name="MainWindow_Disabled" xml:space="preserve">
+    <value>已停用</value>
+  </data>
+  <data name="MainWindow_Enabled" xml:space="preserve">
+    <value>已启用</value>
+  </data>
+  <data name="MainWindow_EnabledOnly" xml:space="preserve">
+    <value>仅已启用</value>
+  </data>
+  <data name="MainWindow_EndPauseHelp" xml:space="preserve">
+    <value>立即结束暂停并重新开启该功能。</value>
+  </data>
+  <data name="MainWindow_FeaturePausedBy" xml:space="preserve">
+    <value>{0}：已被 {1} 暂停（剩余 {2:0} 秒）</value>
+  </data>
+  <data name="MainWindow_FeatureTurnedOffBy" xml:space="preserve">
+    <value>{0}：已由 {1} 关闭</value>
+  </data>
+  <data name="MainWindow_FeatureTurnedOnBy" xml:space="preserve">
+    <value>{0}：已由 {1} 开启</value>
+  </data>
+  <data name="MainWindow_Features" xml:space="preserve">
+    <value>功能</value>
+  </data>
+  <data name="MainWindow_HighContrast" xml:space="preserve">
+    <value>高对比度</value>
+  </data>
+  <data name="MainWindow_HighContrastHelp" xml:space="preserve">
+    <value>在 Pandora's Box 窗口中使用更亮的灰色文字和更明显的边框。</value>
+  </data>
+  <data name="MainWindow_Intensity" xml:space="preserve">
+    <value>强度</value>
+  </data>
+  <data name="MainWindow_KeybindRecordingHelp" xml:space="preserve">
+    <value>按下字母、数字或 F 功能键，可搭配 Ctrl、Alt 和 Shift。按 Esc 取消。</value>
+  </data>
+  <data name="MainWindow_KeybindToJumpToTheSearchBox" xml:space="preserve">
+    <value>跳转到搜索框的快捷键</value>
+  </data>
+  <data name="MainWindow_Language" xml:space="preserve">
+    <value>语言</value>
+  </data>
+  <data name="MainWindow_LanguageHelp" xml:space="preserve">
+    <value>游戏自带字体无法显示所有语言，如果与游戏语言不一致，游戏窗口和聊天栏中的文字可能会缺字。</value>
+  </data>
+  <data name="MainWindow_LargerControls" xml:space="preserve">
+    <value>更大的控件</value>
+  </data>
+  <data name="MainWindow_LargerControlsHelp" xml:space="preserve">
+    <value>放大开关和色块，更便于点击。</value>
+  </data>
+  <data name="MainWindow_LightTheme" xml:space="preserve">
+    <value>浅色主题</value>
+  </data>
+  <data name="MainWindow_New" xml:space="preserve">
+    <value>新增</value>
+  </data>
+  <data name="MainWindow_NewAndUpdated" xml:space="preserve">
+    <value>新增和更新</value>
+  </data>
+  <data name="MainWindow_NewBadgeHelp" xml:space="preserve">
+    <value>自你上次更新后新增。点击忽略。</value>
+  </data>
+  <data name="MainWindow_NoCommandsMatchYourSearch" xml:space="preserve">
+    <value>没有与搜索匹配的指令。</value>
+  </data>
+  <data name="MainWindow_NoFeaturesMatchYourFilters" xml:space="preserve">
+    <value>没有与筛选条件匹配的功能。</value>
+  </data>
+  <data name="MainWindow_NoReasonGiven" xml:space="preserve">
+    <value>未提供原因。</value>
+  </data>
+  <data name="MainWindow_NothingHereYet" xml:space="preserve">
+    <value>暂无内容。</value>
+  </data>
+  <data name="MainWindow_OptionsThatApplyToEveryFeature" xml:space="preserve">
+    <value>适用于所有功能的选项。</value>
+  </data>
+  <data name="MainWindow_Parameters" xml:space="preserve">
+    <value>参数</value>
+  </data>
+  <data name="MainWindow_PauseAllFeatures" xml:space="preserve">
+    <value>暂停所有功能</value>
+  </data>
+  <data name="MainWindow_PauseAllHelp" xml:space="preserve">
+    <value>停止所有功能，但不改变各功能的开关状态。关闭此项即可全部重新启动。重启后仍保持暂停，直到你将其关闭。</value>
+  </data>
+  <data name="MainWindow_Presets" xml:space="preserve">
+    <value>预设</value>
+  </data>
+  <data name="MainWindow_PressAKey" xml:space="preserve">
+    <value>请按下按键...</value>
+  </data>
+  <data name="MainWindow_ResumeAllHelp" xml:space="preserve">
+    <value>重新启动你已开启的所有功能。</value>
+  </data>
+  <data name="MainWindow_SameAsDalamud" xml:space="preserve">
+    <value>与 Dalamud 相同</value>
+  </data>
+  <data name="MainWindow_SearchBoxes" xml:space="preserve">
+    <value>搜索框</value>
+  </data>
+  <data name="MainWindow_SearchBoxesHelp" xml:space="preserve">
+    <value>适用于功能添加的所有搜索框，例如物品栏和商店中的搜索框。分类和职业是指“戒指”等部位或“骑士”等职业也会匹配。</value>
+  </data>
+  <data name="MainWindow_SearchFeaturesCtrlPlusF" xml:space="preserve">
+    <value>搜索功能... (Ctrl+F)</value>
+  </data>
+  <data name="MainWindow_SearchKeybindHelp" xml:space="preserve">
+    <value>优先选择鼠标下方的窗口，否则选择最前面的窗口。如果游戏中也绑定了该按键，游戏的操作仍会触发。</value>
+  </data>
+  <data name="MainWindow_SearchResults" xml:space="preserve">
+    <value>搜索结果</value>
+  </data>
+  <data name="MainWindow_SettingTurnedOffBy" xml:space="preserve">
+    <value>“{0}”已由 {1} 关闭</value>
+  </data>
+  <data name="MainWindow_SettingTurnedOnBy" xml:space="preserve">
+    <value>“{0}”已由 {1} 开启</value>
+  </data>
+  <data name="MainWindow_Spacing" xml:space="preserve">
+    <value>间距</value>
+  </data>
+  <data name="MainWindow_SpacingHelp" xml:space="preserve">
+    <value>“紧凑”和“密集”会缩小间隙、边距和行高，以便在屏幕上显示更多内容。这些选项也位于侧边栏底部。</value>
+  </data>
+  <data name="MainWindow_SwitchToTheDarkTheme" xml:space="preserve">
+    <value>切换到深色主题</value>
+  </data>
+  <data name="MainWindow_SwitchToTheLightTheme" xml:space="preserve">
+    <value>切换到浅色主题</value>
+  </data>
+  <data name="MainWindow_TurnFeatureBackOff" xml:space="preserve">
+    <value>重新关闭该功能，恢复为你保存的状态。</value>
+  </data>
+  <data name="MainWindow_TurnFeatureBackOn" xml:space="preserve">
+    <value>重新开启该功能，恢复为你保存的状态。</value>
+  </data>
+  <data name="MainWindow_TurnSettingBackOff" xml:space="preserve">
+    <value>重新关闭该设置，恢复为你保存的状态。</value>
+  </data>
+  <data name="MainWindow_TurnSettingBackOn" xml:space="preserve">
+    <value>重新开启该设置，恢复为你保存的状态。</value>
+  </data>
+  <data name="MainWindow_UISpacing" xml:space="preserve">
+    <value>界面间距</value>
+  </data>
+  <data name="MainWindow_UISpacingHelp" xml:space="preserve">
+    <value>窗口布局的紧密程度。“紧凑”和“密集”会缩小
+间隙、边距和行高，以便在屏幕上显示更多内容。</value>
+  </data>
+  <data name="MainWindow_UISpacingValue" xml:space="preserve">
+    <value>界面间距：{0}</value>
+  </data>
+  <data name="MainWindow_Unavailable" xml:space="preserve">
+    <value>不可用</value>
+  </data>
+  <data name="MainWindow_Updated" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="MainWindow_UpdatedBadgeHelp" xml:space="preserve">
+    <value>自你上次更新后有新的设置。点击忽略。</value>
+  </data>
+  <data name="MainWindow_UseRegularExpressions" xml:space="preserve">
+    <value>使用正则表达式</value>
+  </data>
+  <data name="PandoraIPC_AnotherPlugin" xml:space="preserve">
+    <value>其他插件</value>
+  </data>
+  <data name="PandorasBox_MenuCommandHelp" xml:space="preserve">
+    <value>打开 Pandora 菜单。</value>
+  </data>
+  <data name="SearchBarNodes_Search" xml:space="preserve">
+    <value>搜索</value>
+  </data>
+</root>

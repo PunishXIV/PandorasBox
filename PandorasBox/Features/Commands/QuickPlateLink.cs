@@ -8,16 +8,17 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Strings = PandorasBox.Resources.Features.Commands.CommandsStrings;
 
 namespace PandorasBox.Features.Commands;
 
 public unsafe class QuickPlateLink : CommandFeature {
-    public override string Name => "Glamour Plate Link";
+    public override string Name => Strings.QuickPlateLink_Name;
     public override string Command { get; set; } = "/pglamlink";
     public override string[] Alias => ["/pgl"];
 
     public override List<string> Parameters => ["[-r <role>]", "[-j <jobs>]", "[-g <gearset names/nums>]", "[-n plate number]"];
-    public override string Description => "For quickly linking multiple gearsets to a glamour plate.";
+    public override string Description => Strings.QuickPlateLink_Description;
 
     public override FeatureType FeatureType => FeatureType.Commands;
 
@@ -81,22 +82,22 @@ public unsafe class QuickPlateLink : CommandFeature {
         }
 
         if (sortedArgs.ContainsKey("-h")) {
-            PrintModuleMessage("Usage: /pgl -j <jobs> -n <plate number>\n/pgl -r <role> -n <plate number>\n/pgl -g <gearset names/nums> -n <plate number>");
+            PrintModuleMessage(Strings.QuickPlateLink_Usage);
             return;
         }
 
         if (!sortedArgs.TryGetValue("-n", out var plateValues) || plateValues.Count == 0 || !byte.TryParse(plateValues[0], out var plate)) {
-            PrintModuleMessage("Invalid glamour plate number\nUsage: /pgl -j <jobs> -n <plate number>\n/pgl -r <role> -n <plate number>\n/pgl -g <gearset names/nums> -n <plate number>");
+            PrintModuleMessage(Strings.QuickPlateLink_InvalidPlateNumber);
             return;
         }
 
         if (sortedArgs.TryGetValue("-j", out var jobValues) && jobValues.Count == 0) {
-            PrintModuleMessage("Invalid job names");
+            PrintModuleMessage(Strings.QuickPlateLink_InvalidJobNames);
             return;
         }
 
         if (sortedArgs.TryGetValue("-r", out var roleValues) && roleValues.Count == 0) {
-            PrintModuleMessage($"Invalid role names\nValid role names: {string.Join(", ", roles)}");
+            PrintModuleMessage(string.Format(Strings.QuickPlateLink_InvalidRoleNames, string.Join(", ", roles)));
             return;
         }
 
@@ -142,14 +143,14 @@ public unsafe class QuickPlateLink : CommandFeature {
                         LinkPlateToGearset(plate);
                     }
                     else {
-                        PrintModuleMessage($"Invalid role name passed as an argument.\nRoles: {string.Join(", ", roles)}");
+                        PrintModuleMessage(string.Format(Strings.QuickPlateLink_InvalidRoleArgument, string.Join(", ", roles)));
                     }
                     break;
                 case "-g":
                 case "-j":
                     ParseGearset(values, plate);
                     if (gearsets == null || gearsets.Count == 0)
-                        PrintModuleMessage($"Unable to match {string.Join(" ", values)} to any gearsets");
+                        PrintModuleMessage(string.Format(Strings.QuickPlateLink_NoMatchingGearsets, string.Join(" ", values)));
                     LinkPlateToGearset(plate);
                     break;
             }
@@ -190,9 +191,9 @@ public unsafe class QuickPlateLink : CommandFeature {
         foreach (var gs in gearsets) {
             gearsetModule->LinkGlamourPlate(gs.ID, gs.GlamPlate);
             var msg = new SeStringBuilder()
-                .AddText("Changed gearset ")
+                .AddText(Strings.QuickPlateLink_ChangedGearset)
                 .AddUiForeground($"{gs.Name} ", 576)
-                .AddText("to use plate ")
+                .AddText(Strings.QuickPlateLink_ToUsePlate)
                 .AddUiForeground($"{gs.GlamPlate}", 576)
                 .Build();
             PrintModuleMessage(msg);

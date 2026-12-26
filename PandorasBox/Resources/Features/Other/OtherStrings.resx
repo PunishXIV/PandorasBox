@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ATMSolver_Description" xml:space="preserve">
+    <value>Automatically hits a button or mashes for you when the ATM is on screen.</value>
+  </data>
+  <data name="ATMSolver_Name" xml:space="preserve">
+    <value>Auto Active Time Maneuver</value>
+  </data>
+  <data name="AfkDummyReset_Description" xml:space="preserve">
+    <value>Automatically reset enmity on target dummies if you do not perform an action after a specified amount of time.</value>
+  </data>
+  <data name="AfkDummyReset_InactivityTimerSeconds" xml:space="preserve">
+    <value>Inactivity Timer (seconds)</value>
+  </data>
+  <data name="AfkDummyReset_Name" xml:space="preserve">
+    <value>Inactivity Dummy Reset</value>
+  </data>
+  <data name="AutoRecommended_Description" xml:space="preserve">
+    <value>Automatically equip recommended gear upon job changing.</value>
+  </data>
+  <data name="AutoRecommended_Name" xml:space="preserve">
+    <value>Auto-Equip Recommended Gear</value>
+  </data>
+  <data name="AutoRecommended_UpdateGearset" xml:space="preserve">
+    <value>Update Gearset</value>
+  </data>
+  <data name="AutoSwitchGatherer_Description" xml:space="preserve">
+    <value>Switches to the appropriate gathering job when approaching a gathering spot and you have both Triangulate &amp; Prospect active. Must have a gearset for the job to switch to.</value>
+  </data>
+  <data name="AutoSwitchGatherer_Name" xml:space="preserve">
+    <value>Switch Gatherers Automatically</value>
+  </data>
+  <data name="AutoSwitchGatherer_SetDelaySeconds" xml:space="preserve">
+    <value>Set delay (seconds)</value>
+  </data>
+  <data name="AutoSyncFate_Description" xml:space="preserve">
+    <value>Syncs when entering a FATE if you're overlevelled.</value>
+  </data>
+  <data name="AutoSyncFate_DontTriggerWhenInCombat" xml:space="preserve">
+    <value>Don't trigger when in combat</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeARealmRebornZones" xml:space="preserve">
+    <value>Exclude "A Realm Reborn" zones</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeEndwalkerZones" xml:space="preserve">
+    <value>Exclude "Endwalker" zones</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeHeavenswardZones" xml:space="preserve">
+    <value>Exclude "Heavensward" zones</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeShadowbringersZones" xml:space="preserve">
+    <value>Exclude "Shadowbringers" zones</value>
+  </data>
+  <data name="AutoSyncFate_ExcludeStormbloodZones" xml:space="preserve">
+    <value>Exclude "Stormblood" zones</value>
+  </data>
+  <data name="AutoSyncFate_Name" xml:space="preserve">
+    <value>Auto-Sync FATEs</value>
+  </data>
+  <data name="PandoraGathering_Description" xml:space="preserve">
+    <value>Replaces the Quick Gather checkbox with a new one that enables better quick gathering. Works on all nodes and can be interrupted at any point by disabling the checkbox. Also remembers your settings between sessions.</value>
+  </data>
+  <data name="PandoraGathering_DisabledReason" xml:space="preserve">
+    <value>Migrated to Gather &amp; Chill.</value>
+  </data>
+  <data name="PandoraGathering_Name" xml:space="preserve">
+    <value>Pandora Quick Gather</value>
+  </data>
+  <data name="QueueGearsetChange_Description" xml:space="preserve">
+    <value>If a gearset can't be equipped yet (in combat, casting, or during the short job change lockout after combat), it's remembered and equipped as soon as it's allowed. Changing zone clears the queue.</value>
+  </data>
+  <data name="QueueGearsetChange_GearsetQueued" xml:space="preserve">
+    <value>Gearset {0} ({1}) queued. It will be equipped once gearset changes are allowed.</value>
+  </data>
+  <data name="QueueGearsetChange_Name" xml:space="preserve">
+    <value>Queue Blocked Gearset Changes</value>
+  </data>
+  <data name="QueueGearsetChange_OnlyQueueOutOfCombat" xml:space="preserve">
+    <value>Only queue out of combat</value>
+  </data>
+  <data name="SkipMount_Description" xml:space="preserve">
+    <value>Using a macro with /mount in it will skip that line if you're already mounted. Also works when macroing mount roulettes</value>
+  </data>
+  <data name="SkipMount_Name" xml:space="preserve">
+    <value>Skip '/mount' In Macros If Mounted</value>
+  </data>
+  <data name="TurboController_CrossHotbarHelp" xml:space="preserve">
+    <value>Only applies while a cross hotbar set is selected. L2 / LT and R2 / RT are never affected with this on.</value>
+  </data>
+  <data name="TurboController_Description" xml:space="preserve">
+    <value>Enable rapid fire button presses on controller by holding down a button.</value>
+  </data>
+  <data name="TurboController_ExcludedButtons" xml:space="preserve">
+    <value>Excluded Buttons</value>
+  </data>
+  <data name="TurboController_InCombatOnly" xml:space="preserve">
+    <value>In Combat Only</value>
+  </data>
+  <data name="TurboController_IntervalMs" xml:space="preserve">
+    <value>Interval (ms)</value>
+  </data>
+  <data name="TurboController_Name" xml:space="preserve">
+    <value>Turbo Controller</value>
+  </data>
+  <data name="TurboController_OnlyWhileCrossHotbarIsActive" xml:space="preserve">
+    <value>Only While Cross Hotbar Is Active</value>
+  </data>
+</root>

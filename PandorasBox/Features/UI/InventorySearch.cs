@@ -10,13 +10,14 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using static ECommons.GenericHelpers;
+using Strings = PandorasBox.Resources.Features.UI.UIStrings;
 
 namespace PandorasBox.Features.UI;
 
 public unsafe class InventorySearch : Feature<InventorySearch.Configs> {
-    public override string Name => "Inventory Search Bar";
+    public override string Name => Strings.InventorySearch_Name;
 
-    public override string Description => "Adds a search box to the inventory, chocobo saddlebag, retainer inventory and armoury chest. Items that don't match are greyed out. Optional regex and category or job matching.";
+    public override string Description => Strings.InventorySearch_Description;
 
     public override FeatureType FeatureType => FeatureType.UI;
 
@@ -26,7 +27,7 @@ public unsafe class InventorySearch : Feature<InventorySearch.Configs> {
         public bool SearchCategories = false;
         public bool CopiedSearchOptionsToSettings = false;
 
-        [FeatureConfigOption("Stronger dimming (fade items that don't match further)")]
+        [FeatureConfigOption(nameof(Strings.InventorySearch_StrongerDimming))]
         public bool StrongerDimming = false;
     }
 

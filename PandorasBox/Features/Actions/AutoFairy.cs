@@ -3,27 +3,28 @@ using ECommons.DalamudServices;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using PandorasBox.FeaturesSetup;
 using PandorasBox.Helpers;
+using Strings = PandorasBox.Resources.Features.Actions.ActionsStrings;
 
 namespace PandorasBox.Features.Actions;
 
 public unsafe class AutoFairy : Feature<AutoFairy.Configs> {
-    public override string Name => "Auto-Summon Fairy/Carbuncle";
+    public override string Name => Strings.AutoFairy_Name;
 
-    public override string Description => "Automatically summons your Fairy or Carbuncle upon switching to SCH or SMN respectively.";
+    public override string Description => Strings.AutoFairy_Description;
 
     public override FeatureType FeatureType => FeatureType.Actions;
 
     public class Configs : FeatureConfig {
-        [FeatureConfigOption("Set delay (seconds)", FloatMin = 0.1f, FloatMax = 10f, EditorSize = 300)]
+        [FeatureConfigOption(nameof(Strings.SetDelaySeconds), FloatMin = 0.1f, FloatMax = 10f, EditorSize = 300)]
         public float ThrottleF = 0.1f;
 
-        [FeatureConfigOption("Trigger at Duty Start")]
+        [FeatureConfigOption(nameof(Strings.AutoFairy_TriggerAtDutyStart))]
         public bool DutyStart = false;
 
-        [FeatureConfigOption("Trigger on Respawn")]
+        [FeatureConfigOption(nameof(Strings.AutoFairy_TriggerOnRespawn))]
         public bool OnRespawn = false;
 
-        [FeatureConfigOption("Trigger on Job Change")]
+        [FeatureConfigOption(nameof(Strings.AutoFairy_TriggerOnJobChange))]
         public bool OnJobChange = true;
     }
 

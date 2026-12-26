@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ActionTargeting_Description" xml:space="preserve">
+    <value>Erfasst automatisch das nächste Ziel in deinem Sichtfeld und wechselt bei Bedarf.</value>
+  </data>
+  <data name="ActionTargeting_DontUnsetTarget" xml:space="preserve">
+    <value>Ziel nicht aufheben</value>
+  </data>
+  <data name="ActionTargeting_Name" xml:space="preserve">
+    <value>Action-Zielerfassung</value>
+  </data>
+  <data name="ActionTargeting_UnsetTargetOutOfConeAlways" xml:space="preserve">
+    <value>Ziel aufheben, wenn außerhalb des Sichtkegels (immer, mit Vorsicht verwenden)</value>
+  </data>
+  <data name="ActionTargeting_UnsetTargetOutOfConeInCombat" xml:space="preserve">
+    <value>Ziel aufheben, wenn außerhalb des Sichtkegels (nur im Kampf)</value>
+  </data>
+  <data name="AutoInteractDungeons_CooldownAfterInteractingSeconds" xml:space="preserve">
+    <value>Pause nach der Interaktion (Sekunden)</value>
+  </data>
+  <data name="AutoInteractDungeons_Description" xml:space="preserve">
+    <value>Versucht automatisch, Schlüssel, Hebel und sonstigen Kram zu benutzen. Versucht auch, Türen und Ähnliches zu öffnen. (SEHR EXPERIMENTELL)</value>
+  </data>
+  <data name="AutoInteractDungeons_ExcludeCombat" xml:space="preserve">
+    <value>Nicht im Kampf</value>
+  </data>
+  <data name="AutoInteractDungeons_ExcludeExits" xml:space="preserve">
+    <value>Ausgänge ausschließen</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractBothMethods" xml:space="preserve">
+    <value>Beide Interaktionsmethoden versuchen (bei vielen Objekten fehlerhaft, mit Vorsicht verwenden)</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractMethod1" xml:space="preserve">
+    <value>Interaktionsmethode 1 (funktioniert bei den meisten Objekten)</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractMethod2" xml:space="preserve">
+    <value>Interaktionsmethode 2 (für Objekte, bei denen Methode 1 nicht funktioniert)</value>
+  </data>
+  <data name="AutoInteractDungeons_MaxHeightDifferenceYalms" xml:space="preserve">
+    <value>Maximaler Höhenunterschied (Yalm)</value>
+  </data>
+  <data name="AutoInteractDungeons_Name" xml:space="preserve">
+    <value>Automatisch mit Objekten in Instanzen interagieren</value>
+  </data>
+  <data name="AutoInteractDungeons_OnlyAttemptWhilstNotMoving" xml:space="preserve">
+    <value>Nur im Stillstand versuchen</value>
+  </data>
+  <data name="AutoInteractGathering_CooldownAfterGatheringSeconds" xml:space="preserve">
+    <value>Pause nach dem Sammeln (Sekunden)</value>
+  </data>
+  <data name="AutoInteractGathering_Description" xml:space="preserve">
+    <value>Interagiert mit Sammelstellen, wenn du nah genug bist und den richtigen Job hast.</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeBotanistNodes" xml:space="preserve">
+    <value>Sammelstellen für Gärtner ausschließen</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeIslandNodes" xml:space="preserve">
+    <value>Sammelstellen im Inselparadies ausschließen</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeMinerNodes" xml:space="preserve">
+    <value>Sammelstellen für Minenarbeiter ausschließen</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeNodesWithoutFullDurability" xml:space="preserve">
+    <value>Sammelstellen ohne volle Belastbarkeit ausschließen</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeSpearfishingNodes" xml:space="preserve">
+    <value>Speerfischen-Stellen ausschließen</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedEphemeralNodes" xml:space="preserve">
+    <value>Vergängliche Sammelstellen (zeitlich begrenzt) ausschließen</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedLegendaryNodes" xml:space="preserve">
+    <value>Legendäre Sammelstellen (zeitlich begrenzt) ausschließen</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedUnspoiledNodes" xml:space="preserve">
+    <value>Unbekannte Sammelstellen (zeitlich begrenzt) ausschließen</value>
+  </data>
+  <data name="AutoInteractGathering_Name" xml:space="preserve">
+    <value>Automatisch mit Sammelstellen interagieren</value>
+  </data>
+  <data name="AutoInteractGathering_RequiredGPToInteract" xml:space="preserve">
+    <value>Benötigte SP zum Interagieren (&gt;=)</value>
+  </data>
+  <data name="AutoInteractGathering_ZoneWhitelist" xml:space="preserve">
+    <value>Gebietsauswahl</value>
+  </data>
+  <data name="AutoOpenChests_Description" xml:space="preserve">
+    <value>Öffnet eine Schatztruhe automatisch, wenn du dich ihr näherst. (Funktioniert nicht bei Truhen in Tiefen Gewölben)</value>
+  </data>
+  <data name="AutoOpenChests_ImmediatelyCloseLootWindowAfterOpening" xml:space="preserve">
+    <value>Beutefenster nach dem Öffnen sofort schließen</value>
+  </data>
+  <data name="AutoOpenChests_Name" xml:space="preserve">
+    <value>Schatztruhen automatisch öffnen</value>
+  </data>
+  <data name="AutoOpenChests_OpenChestsInHighEndDuties" xml:space="preserve">
+    <value>Truhen in schwierigen Inhalten öffnen</value>
+  </data>
+  <data name="FATETargeting_Description" xml:space="preserve">
+    <value>Erfasst in einem FATE, an dem du teilnehmen kannst (Stufe angepasst), automatisch die zugehörigen Gegner als Ziel.</value>
+  </data>
+  <data name="FATETargeting_Name" xml:space="preserve">
+    <value>FATE-Zielmodus</value>
+  </data>
+  <data name="MaxDistanceYalms" xml:space="preserve">
+    <value>Maximale Entfernung (Yalm)</value>
+  </data>
+  <data name="SetDelaySeconds" xml:space="preserve">
+    <value>Verzögerung (Sekunden)</value>
+  </data>
+</root>

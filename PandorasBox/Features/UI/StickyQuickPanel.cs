@@ -3,12 +3,13 @@ using Dalamud.Game.Addon.Lifecycle.AddonArgTypes;
 using ECommons.DalamudServices;
 using FFXIVClientStructs.FFXIV.Component.GUI;
 using PandorasBox.FeaturesSetup;
+using Strings = PandorasBox.Resources.Features.UI.UIStrings;
 
 namespace PandorasBox.Features.UI;
 
 internal unsafe class StickyQuickPanel : Feature {
-    public override string Name { get; } = "Sticky Command Panel";
-    public override string Description { get; } = "Prevents the Command Panel from closing during load screens.";
+    public override string Name => Strings.StickyQuickPanel_Name;
+    public override string Description => Strings.StickyQuickPanel_Description;
     public override FeatureType FeatureType => FeatureType.UI;
 
     public override void Enable() {

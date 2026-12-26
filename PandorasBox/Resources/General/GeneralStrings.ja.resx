@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="BaseFeature_CurrentlyDisabled" xml:space="preserve">
+    <value>現在無効</value>
+  </data>
+  <data name="CommandPalette_Command" xml:space="preserve">
+    <value>コマンド · {0}</value>
+  </data>
+  <data name="CommandPalette_Feature" xml:space="preserve">
+    <value>機能 · {0}</value>
+  </data>
+  <data name="CommandPalette_JumpToATabFeatureOrCommand" xml:space="preserve">
+    <value>タブ、機能、コマンドに移動...</value>
+  </data>
+  <data name="CommandPalette_NothingFound" xml:space="preserve">
+    <value>見つかりませんでした。</value>
+  </data>
+  <data name="CommandPalette_Tab" xml:space="preserve">
+    <value>タブ</value>
+  </data>
+  <data name="DisplayNames_About" xml:space="preserve">
+    <value>情報</value>
+  </data>
+  <data name="DisplayNames_Actions" xml:space="preserve">
+    <value>アクション</value>
+  </data>
+  <data name="DisplayNames_Chat" xml:space="preserve">
+    <value>チャット</value>
+  </data>
+  <data name="DisplayNames_Comfortable" xml:space="preserve">
+    <value>ゆったり</value>
+  </data>
+  <data name="DisplayNames_Commands" xml:space="preserve">
+    <value>コマンド</value>
+  </data>
+  <data name="DisplayNames_Compact" xml:space="preserve">
+    <value>コンパクト</value>
+  </data>
+  <data name="DisplayNames_Debug" xml:space="preserve">
+    <value>デバッグ</value>
+  </data>
+  <data name="DisplayNames_Dense" xml:space="preserve">
+    <value>高密度</value>
+  </data>
+  <data name="DisplayNames_Other" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="DisplayNames_Settings" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="DisplayNames_Targeting" xml:space="preserve">
+    <value>ターゲット設定</value>
+  </data>
+  <data name="DisplayNames_Targets" xml:space="preserve">
+    <value>ターゲット</value>
+  </data>
+  <data name="DisplayNames_UI" xml:space="preserve">
+    <value>UI</value>
+  </data>
+  <data name="FeatureConfigEditor_ZoneWhitelist" xml:space="preserve">
+    <value>エリアのホワイトリスト（{0}エリアを選択中）</value>
+  </data>
+  <data name="ItemSearch_Barding" xml:space="preserve">
+    <value>チョコボ装甲</value>
+  </data>
+  <data name="ItemSearch_Facewear" xml:space="preserve">
+    <value>フェイスアクセサリー</value>
+  </data>
+  <data name="ItemSearch_FashionAccessory" xml:space="preserve">
+    <value>ファッションアクセサリー</value>
+  </data>
+  <data name="ItemSearch_FramersKit" xml:space="preserve">
+    <value>ポートレート教材</value>
+  </data>
+  <data name="ItemSearch_Minion" xml:space="preserve">
+    <value>ミニオン</value>
+  </data>
+  <data name="ItemSearch_Mount" xml:space="preserve">
+    <value>マウント</value>
+  </data>
+  <data name="ItemSearch_OrchestrionRoll" xml:space="preserve">
+    <value>オーケストリオン譜</value>
+  </data>
+  <data name="ItemSearch_TripleTriadCard" xml:space="preserve">
+    <value>トリプルトライアドカード</value>
+  </data>
+  <data name="MainWindow_AccentColour" xml:space="preserve">
+    <value>アクセントカラー</value>
+  </data>
+  <data name="MainWindow_Accessibility" xml:space="preserve">
+    <value>アクセシビリティ</value>
+  </data>
+  <data name="MainWindow_Aliases" xml:space="preserve">
+    <value>別名: {0}</value>
+  </data>
+  <data name="MainWindow_AllFeaturesPaused" xml:space="preserve">
+    <value>すべての機能が一時停止中です（設定）。</value>
+  </data>
+  <data name="MainWindow_AlsoSearchCategoriesAndJobs" xml:space="preserve">
+    <value>カテゴリとジョブも検索</value>
+  </data>
+  <data name="MainWindow_AnimationsOff" xml:space="preserve">
+    <value>Dalamudの「Reduce motions」設定がオンのため、アニメーションはオフです。</value>
+  </data>
+  <data name="MainWindow_AnimationsOn" xml:space="preserve">
+    <value>アニメーションをオフにするには、Dalamudの設定で「Reduce motions」をオンにしてください。</value>
+  </data>
+  <data name="MainWindow_Appearance" xml:space="preserve">
+    <value>外観</value>
+  </data>
+  <data name="MainWindow_Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="MainWindow_ClickToChangeTheKeybind" xml:space="preserve">
+    <value>クリックしてキーの割り当てを変更します。</value>
+  </data>
+  <data name="MainWindow_ClickToCopy" xml:space="preserve">
+    <value>クリックしてコピー</value>
+  </data>
+  <data name="MainWindow_ClickToPickAnyColour" xml:space="preserve">
+    <value>クリックして好きな色を選択</value>
+  </data>
+  <data name="MainWindow_Custom" xml:space="preserve">
+    <value>カスタム</value>
+  </data>
+  <data name="MainWindow_Disabled" xml:space="preserve">
+    <value>無効</value>
+  </data>
+  <data name="MainWindow_Enabled" xml:space="preserve">
+    <value>有効</value>
+  </data>
+  <data name="MainWindow_EnabledOnly" xml:space="preserve">
+    <value>有効のみ</value>
+  </data>
+  <data name="MainWindow_EndPauseHelp" xml:space="preserve">
+    <value>一時停止を終了し、今すぐ機能をオンに戻します。</value>
+  </data>
+  <data name="MainWindow_FeaturePausedBy" xml:space="preserve">
+    <value>{0}: {1}が一時停止中（残り{2:0}秒）</value>
+  </data>
+  <data name="MainWindow_FeatureTurnedOffBy" xml:space="preserve">
+    <value>{0}: {1}によってオフ</value>
+  </data>
+  <data name="MainWindow_FeatureTurnedOnBy" xml:space="preserve">
+    <value>{0}: {1}によってオン</value>
+  </data>
+  <data name="MainWindow_Features" xml:space="preserve">
+    <value>機能</value>
+  </data>
+  <data name="MainWindow_HighContrast" xml:space="preserve">
+    <value>ハイコントラスト</value>
+  </data>
+  <data name="MainWindow_HighContrastHelp" xml:space="preserve">
+    <value>Pandora's Boxのウィンドウの灰色の文字を明るくし、枠線をはっきり表示します。</value>
+  </data>
+  <data name="MainWindow_Intensity" xml:space="preserve">
+    <value>強さ</value>
+  </data>
+  <data name="MainWindow_KeybindRecordingHelp" xml:space="preserve">
+    <value>文字、数字、Fキーのいずれかを押してください。Ctrl、Alt、Shiftと組み合わせることもできます。Escapeでキャンセルします。</value>
+  </data>
+  <data name="MainWindow_KeybindToJumpToTheSearchBox" xml:space="preserve">
+    <value>検索欄に移動するキー</value>
+  </data>
+  <data name="MainWindow_Language" xml:space="preserve">
+    <value>言語</value>
+  </data>
+  <data name="MainWindow_LanguageHelp" xml:space="preserve">
+    <value>ゲーム側のフォントはすべての言語に対応していないため、ゲームの言語と異なる場合、ゲームのウィンドウやチャットで文字が欠けることがあります。</value>
+  </data>
+  <data name="MainWindow_LargerControls" xml:space="preserve">
+    <value>大きな操作部品</value>
+  </data>
+  <data name="MainWindow_LargerControlsHelp" xml:space="preserve">
+    <value>トグルと色見本を大きくして、クリックしやすくします。</value>
+  </data>
+  <data name="MainWindow_LightTheme" xml:space="preserve">
+    <value>ライトテーマ</value>
+  </data>
+  <data name="MainWindow_New" xml:space="preserve">
+    <value>新規</value>
+  </data>
+  <data name="MainWindow_NewAndUpdated" xml:space="preserve">
+    <value>新規・更新</value>
+  </data>
+  <data name="MainWindow_NewBadgeHelp" xml:space="preserve">
+    <value>前回の更新以降に追加されました。クリックで非表示にします。</value>
+  </data>
+  <data name="MainWindow_NoCommandsMatchYourSearch" xml:space="preserve">
+    <value>検索に一致するコマンドはありません。</value>
+  </data>
+  <data name="MainWindow_NoFeaturesMatchYourFilters" xml:space="preserve">
+    <value>フィルターに一致する機能はありません。</value>
+  </data>
+  <data name="MainWindow_NoReasonGiven" xml:space="preserve">
+    <value>理由は指定されていません。</value>
+  </data>
+  <data name="MainWindow_NothingHereYet" xml:space="preserve">
+    <value>まだ何もありません。</value>
+  </data>
+  <data name="MainWindow_OptionsThatApplyToEveryFeature" xml:space="preserve">
+    <value>すべての機能に適用される設定です。</value>
+  </data>
+  <data name="MainWindow_Parameters" xml:space="preserve">
+    <value>パラメーター</value>
+  </data>
+  <data name="MainWindow_PauseAllFeatures" xml:space="preserve">
+    <value>すべての機能を一時停止</value>
+  </data>
+  <data name="MainWindow_PauseAllHelp" xml:space="preserve">
+    <value>各機能のオン/オフ設定を変えずに、すべての機能を停止します。オフにするとすべて再開します。オフにするまで、再起動後も停止したままです。</value>
+  </data>
+  <data name="MainWindow_Presets" xml:space="preserve">
+    <value>プリセット</value>
+  </data>
+  <data name="MainWindow_PressAKey" xml:space="preserve">
+    <value>キーを押してください...</value>
+  </data>
+  <data name="MainWindow_ResumeAllHelp" xml:space="preserve">
+    <value>オンにしているすべての機能を再開します。</value>
+  </data>
+  <data name="MainWindow_SameAsDalamud" xml:space="preserve">
+    <value>Dalamudと同じ</value>
+  </data>
+  <data name="MainWindow_SearchBoxes" xml:space="preserve">
+    <value>検索欄</value>
+  </data>
+  <data name="MainWindow_SearchBoxesHelp" xml:space="preserve">
+    <value>所持品やショップなど、各機能が追加するすべての検索欄に適用されます。カテゴリとジョブの検索では、「指輪」のような部位や「PLD」のようなジョブにも一致します。</value>
+  </data>
+  <data name="MainWindow_SearchFeaturesCtrlPlusF" xml:space="preserve">
+    <value>機能を検索... (Ctrl+F)</value>
+  </data>
+  <data name="MainWindow_SearchKeybindHelp" xml:space="preserve">
+    <value>マウスの下にあるウィンドウ、なければ最前面のウィンドウが対象です。同じキーがゲーム側にも割り当てられている場合は、その操作も実行されます。</value>
+  </data>
+  <data name="MainWindow_SearchResults" xml:space="preserve">
+    <value>検索結果</value>
+  </data>
+  <data name="MainWindow_SettingTurnedOffBy" xml:space="preserve">
+    <value>「{0}」は{1}によってオフになっています</value>
+  </data>
+  <data name="MainWindow_SettingTurnedOnBy" xml:space="preserve">
+    <value>「{0}」は{1}によってオンになっています</value>
+  </data>
+  <data name="MainWindow_Spacing" xml:space="preserve">
+    <value>間隔</value>
+  </data>
+  <data name="MainWindow_SpacingHelp" xml:space="preserve">
+    <value>「コンパクト」と「高密度」は、隙間、余白、行の高さを縮めて、より多くの内容を表示します。サイドバーの下部でも変更できます。</value>
+  </data>
+  <data name="MainWindow_SwitchToTheDarkTheme" xml:space="preserve">
+    <value>ダークテーマに切り替え</value>
+  </data>
+  <data name="MainWindow_SwitchToTheLightTheme" xml:space="preserve">
+    <value>ライトテーマに切り替え</value>
+  </data>
+  <data name="MainWindow_TurnFeatureBackOff" xml:space="preserve">
+    <value>保存されている設定どおり、機能をオフに戻します。</value>
+  </data>
+  <data name="MainWindow_TurnFeatureBackOn" xml:space="preserve">
+    <value>保存されている設定どおり、機能をオンに戻します。</value>
+  </data>
+  <data name="MainWindow_TurnSettingBackOff" xml:space="preserve">
+    <value>保存されている設定どおり、オフに戻します。</value>
+  </data>
+  <data name="MainWindow_TurnSettingBackOn" xml:space="preserve">
+    <value>保存されている設定どおり、オンに戻します。</value>
+  </data>
+  <data name="MainWindow_UISpacing" xml:space="preserve">
+    <value>UIの間隔</value>
+  </data>
+  <data name="MainWindow_UISpacingHelp" xml:space="preserve">
+    <value>ウィンドウの表示の詰め具合です。「コンパクト」と「高密度」は
+隙間、余白、行の高さを縮めて、より多くの内容を表示します。</value>
+  </data>
+  <data name="MainWindow_UISpacingValue" xml:space="preserve">
+    <value>UIの間隔: {0}</value>
+  </data>
+  <data name="MainWindow_Unavailable" xml:space="preserve">
+    <value>利用不可</value>
+  </data>
+  <data name="MainWindow_Updated" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="MainWindow_UpdatedBadgeHelp" xml:space="preserve">
+    <value>前回の更新以降に新しい設定が追加されました。クリックで非表示にします。</value>
+  </data>
+  <data name="MainWindow_UseRegularExpressions" xml:space="preserve">
+    <value>正規表現を使用</value>
+  </data>
+  <data name="PandoraIPC_AnotherPlugin" xml:space="preserve">
+    <value>他のプラグイン</value>
+  </data>
+  <data name="PandorasBox_MenuCommandHelp" xml:space="preserve">
+    <value>Pandoraのメニューを開きます。</value>
+  </data>
+  <data name="SearchBarNodes_Search" xml:space="preserve">
+    <value>検索</value>
+  </data>
+</root>

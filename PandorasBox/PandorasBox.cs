@@ -7,6 +7,7 @@ using PandorasBox.Helpers;
 using PandorasBox.Features;
 using PandorasBox.FeaturesSetup;
 using PandorasBox.IPC;
+using PandorasBox.Resources;
 using PandorasBox.UI;
 using KamiToolKit;
 using PunishLib;
@@ -15,6 +16,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Threading.Tasks;
+using Strings = PandorasBox.Resources.General.GeneralStrings;
 
 namespace PandorasBox;
 
@@ -55,19 +57,17 @@ public class PandorasBox : IDalamudPlugin {
     }
 
     private void Initialize() {
+        Config = Svc.PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
+        Config.Initialize(Svc.PluginInterface);
+        Localization.Init(OnLanguageChanged);
         PunishLibMain.Init(Svc.PluginInterface, "Pandora's Box", new AboutPlugin() { Sponsor = "https://ko-fi.com/taurenkey" });
 
         UI.Fonts.Init();
         Ws.AddWindow(MainWindow);
-        Config = Svc.PluginInterface.GetPluginConfig() as Configuration ?? new Configuration();
-        Config.Initialize(Svc.PluginInterface);
 
-        _ = Svc.Commands.AddHandler(CommandName, new CommandInfo(OnCommand) {
-            HelpMessage = "Opens the Pandora menu.",
-            ShowInHelp = true
-        });
+        AddMenuCommand();
 
-        Svc.PluginInterface.UiBuilder.Draw += Ws.Draw;
+        Svc.PluginInterface.UiBuilder.Draw += DrawWindows;
         Svc.PluginInterface.UiBuilder.OpenConfigUi += DrawConfigUI;
         PandoraIPC.Init();
         Events.Init();
@@ -76,7 +76,28 @@ public class PandorasBox : IDalamudPlugin {
         NewFeatures.Init(Features);
     }
 
+    private void AddMenuCommand() {
+        _ = Svc.Commands.AddHandler(CommandName, new CommandInfo(OnCommand) {
+            HelpMessage = Strings.PandorasBox_MenuCommandHelp,
+            ShowInHelp = true
+        });
+    }
+
+    private void DrawWindows() {
+        using (UI.Fonts.Body.Push())
+            Ws.Draw();
+    }
+
+    // Command help and the buttons added to game windows keep the text they were made with.
+    private void OnLanguageChanged() {
+        Svc.Commands.RemoveHandler(CommandName);
+        AddMenuCommand();
+        UI.Fonts.Rebuild();
+        provider.RestartFeatures();
+    }
+
     public void Dispose() {
+        Localization.Dispose();
         Svc.Commands.RemoveHandler(CommandName);
         // Turning a feature off keeps its hooks, so every feature is disposed, not only those still on.
         foreach (var f in Features.Where(x => x is not null)) {
@@ -86,7 +107,7 @@ public class PandorasBox : IDalamudPlugin {
 
         provider.UnloadFeatures();
 
-        Svc.PluginInterface.UiBuilder.Draw -= Ws.Draw;
+        Svc.PluginInterface.UiBuilder.Draw -= DrawWindows;
         Svc.PluginInterface.UiBuilder.OpenConfigUi -= DrawConfigUI;
         Ws.RemoveAllWindows();
         UI.AccentLogo.Dispose();

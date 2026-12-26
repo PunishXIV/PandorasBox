@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AutoOpenCoords_Description" xml:space="preserve">
+    <value>Автоматически открывает карту на координатах, отправленных в чат.</value>
+  </data>
+  <data name="AutoOpenCoords_DisableWhileInCombat" xml:space="preserve">
+    <value>Отключить в бою</value>
+  </data>
+  <data name="AutoOpenCoords_Name" xml:space="preserve">
+    <value>Автооткрытие координат на карте</value>
+  </data>
+  <data name="AutoOpenCoords_SetFlagWithoutOpeningTheMap" xml:space="preserve">
+    <value>Ставить &lt;flag&gt;, не открывая карту</value>
+  </data>
+  <data name="AutoTPCoords_Description" xml:space="preserve">
+    <value>Автоматически телепортирует к эфириту, ближайшему к ссылке на карту из чата. Требуется установленный плагин «Teleporter».</value>
+  </data>
+  <data name="AutoTPCoords_DisableInSameZone" xml:space="preserve">
+    <value>Отключить в той же зоне</value>
+  </data>
+  <data name="AutoTPCoords_Name" xml:space="preserve">
+    <value>Автотелепорт к координатам на карте</value>
+  </data>
+  <data name="ChannelFiltersWhitelist" xml:space="preserve">
+    <value>Фильтр каналов (разрешённые)</value>
+  </data>
+  <data name="CoordsToMapLink_Description" xml:space="preserve">
+    <value>Сохраняет формат ссылок на карту, чтобы после вставки они оставались рабочими.</value>
+  </data>
+  <data name="CoordsToMapLink_Name" xml:space="preserve">
+    <value>Сохранять ссылки на карту в буфере обмена</value>
+  </data>
+  <data name="IgnorePosFlags" xml:space="preserve">
+    <value>Игнорировать метки &lt;pos&gt;</value>
+  </data>
+  <data name="IncludeSonarLinks" xml:space="preserve">
+    <value>Включая ссылки Sonar</value>
+  </data>
+</root>

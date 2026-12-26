@@ -153,6 +153,11 @@ internal sealed unsafe class GameProgressWindow : IDisposable {
         if (!finished && button != null)
             SetTextIfDifferent(button->ButtonTextNode, cancelLabel);
 
+        // The game enables Close only once, in its finished refresh, and it can end up greyed out anyway, leaving the
+        // window stuck open.
+        if (finished && button != null && !button->IsEnabled)
+            button->AtkComponentBase.SetEnabledState(true);
+
         if (addon->WindowNode == null || addon->WindowNode->Component == null) return;
 
         var window = (AtkComponentWindow*)addon->WindowNode->Component;

@@ -12,6 +12,7 @@ using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.Loader;
+using Strings = PandorasBox.Resources.General.GeneralStrings;
 
 namespace PandorasBox.IPC;
 
@@ -48,7 +49,7 @@ internal static class PandoraIPC {
         }
 
         if (feature.Enabled != IsSavedAsEnabled(feature))
-            IpcStateChanges[feature] = new(feature.Enabled, CallingPluginName() ?? "another plugin");
+            IpcStateChanges[feature] = new(feature.Enabled, CallingPluginName() ?? Strings.PandoraIPC_AnotherPlugin);
         else
             IpcStateChanges.Remove(feature);
     }
@@ -112,7 +113,7 @@ internal static class PandoraIPC {
         var overrides = ConfigOverrides.GetOrCreateValue(config);
         var savedValue = overrides.TryGetValue(configPropName, out var existing) ? existing.SavedValue : config.GetFoP(configPropName);
         config.SetFoP(configPropName, state);
-        overrides[configPropName] = new(savedValue, state, feature, CallingPluginName() ?? "another plugin");
+        overrides[configPropName] = new(savedValue, state, feature, CallingPluginName() ?? Strings.PandoraIPC_AnotherPlugin);
     }
 
     /// <summary>Puts one setting another plugin changed back to what the user has saved.</summary>
@@ -130,7 +131,7 @@ internal static class PandoraIPC {
                     overrides.Remove(name);
                     continue;
                 }
-                ActiveConfigChanges.Add(new(change.Feature, config, name, SettingDisplayName(config, name), change.IpcValue is true, change.ChangedBy));
+                ActiveConfigChanges.Add(new(change.Feature, config, name, SettingDisplayName(change.Feature, config, name), change.IpcValue is true, change.ChangedBy));
             }
         }
     }
@@ -139,9 +140,9 @@ internal static class PandoraIPC {
         feature.GetType().GetProperties().FirstOrDefault(x => x.PropertyType.IsSubclassOf(typeof(FeatureConfig)))?.GetValue(feature) as FeatureConfig;
 
     /// <summary>The label the settings UI shows for a setting, or its code name if it has none.</summary>
-    private static string SettingDisplayName(FeatureConfig config, string setting) {
-        var name = config.GetType().GetField(setting)?.GetCustomAttribute<FeatureConfigOptionAttribute>()?.Name;
-        return string.IsNullOrWhiteSpace(name) ? setting : name;
+    private static string SettingDisplayName(BaseFeature feature, FeatureConfig config, string setting) {
+        var option = config.GetType().GetField(setting)?.GetCustomAttribute<FeatureConfigOptionAttribute>();
+        return option is null ? setting : feature.OptionName(option);
     }
 
     /// <summary>The config as JSON for saving, with values set over IPC swapped back to what the user had.</summary>
@@ -234,7 +235,7 @@ internal static class PandoraIPC {
 
     private static void SetConfigEnabled(string featureName, string configPropName, bool state) {
         foreach (var feature in P.Features) {
-            if (feature.Name == featureName) {
+            if (feature.EnglishName == featureName) {
                 var config = feature.GetType().GetProperties().FirstOrDefault(x => x.PropertyType.IsSubclassOf(typeof(FeatureConfig)))?.GetValue(feature);
 
                 if (config == null) return;
@@ -250,7 +251,7 @@ internal static class PandoraIPC {
 
     private static bool? GetConfigEnabled(string featureName, string configPropName) {
         foreach (var feature in P.Features) {
-            if (feature.Name == featureName) {
+            if (feature.EnglishName == featureName) {
                 var config = feature.GetType().GetProperties().FirstOrDefault(x => x.PropertyType.IsSubclassOf(typeof(FeatureConfig)))?.GetValue(feature);
 
                 if (config == null) return null;
@@ -268,7 +269,7 @@ internal static class PandoraIPC {
 
     private static void SetFeatureEnabled(string featureName, bool state) {
         foreach (var feature in P.Features) {
-            if (feature.Name == featureName) {
+            if (feature.EnglishName == featureName) {
                 SetEnabledByIpc(feature, state);
             }
         }
@@ -277,11 +278,11 @@ internal static class PandoraIPC {
     // Command features are left out: they're always on, so there's nothing for another plugin to toggle.
     private static IEnumerable<BaseFeature> ToggleableFeatures => P.Features.Where(x => x.FeatureType != FeatureType.Commands);
 
-    private static List<string> GetFeatures() => ToggleableFeatures.Select(x => x.Name).ToList();
+    private static List<string> GetFeatures() => ToggleableFeatures.Select(x => x.EnglishName).ToList();
 
     private static List<string> GetFeaturesInternal() => ToggleableFeatures.Select(x => x.GetType().Name).ToList();
 
-    private static List<string>? GetConfigs(string featureName) => OnOffSettingNames(P.Features.FirstOrDefault(x => x.Name == featureName));
+    private static List<string>? GetConfigs(string featureName) => OnOffSettingNames(P.Features.FirstOrDefault(x => x.EnglishName == featureName));
 
     private static List<string>? GetConfigsInternal(string internalName) => OnOffSettingNames(P.Features.FirstOrDefault(x => x.GetType().Name == internalName));
 
@@ -299,7 +300,7 @@ internal static class PandoraIPC {
 
     private static bool? GetFeatureEnabled(string featureName) {
         foreach (var feature in P.Features) {
-            if (feature.Name == featureName) {
+            if (feature.EnglishName == featureName) {
                 return feature.Enabled;
             }
         }
@@ -308,7 +309,7 @@ internal static class PandoraIPC {
     }
 
     private static void PauseFeature(string featureName, int pauseMS) =>
-        Pause(P.Features.FirstOrDefault(x => x.Name == featureName), pauseMS);
+        Pause(P.Features.FirstOrDefault(x => x.EnglishName == featureName), pauseMS);
 
     private static void SetConfigEnabledInternal(string internalName, string configPropName, bool state) {
         foreach (var feature in P.Features) {
@@ -368,7 +369,7 @@ internal static class PandoraIPC {
     private static void Pause(BaseFeature? feature, int pauseMS) {
         if (feature is not { Enabled: true }) return;
         feature.Disable();
-        PausedUntil[feature] = new(DateTime.Now.AddMilliseconds(pauseMS), CallingPluginName() ?? "another plugin");
+        PausedUntil[feature] = new(DateTime.Now.AddMilliseconds(pauseMS), CallingPluginName() ?? Strings.PandoraIPC_AnotherPlugin);
     }
 
     private static void ResumeFinishedPauses(IFramework framework) {

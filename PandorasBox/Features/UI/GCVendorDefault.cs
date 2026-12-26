@@ -8,13 +8,14 @@ using Lumina.Excel.Sheets;
 using PandorasBox.FeaturesSetup;
 using System.Collections.Generic;
 using System.Linq;
+using Strings = PandorasBox.Resources.Features.UI.UIStrings;
 
 namespace PandorasBox.Features.UI;
 
 public unsafe class GCVendorDefault : Feature<GCVendorDefault.Configs> {
-    public override string Name => "Default Grand Company Shop Menu";
+    public override string Name => Strings.GCVendorDefault_Name;
 
-    public override string Description => "Sets the default tab in the grand company menu when you open it.";
+    public override string Description => Strings.GCVendorDefault_Description;
 
     public override FeatureType FeatureType => FeatureType.UI;
 
@@ -25,11 +26,11 @@ public unsafe class GCVendorDefault : Feature<GCVendorDefault.Configs> {
 
     public override bool UseAutoConfig => false;
 
-    private List<string> Tabs { get; set; } =
+    private static List<string> Tabs =>
     [
-        "Top Tab",
-        "Middle Tab",
-        "Bottom Tab"
+        Strings.GCVendorDefault_TopTab,
+        Strings.GCVendorDefault_MiddleTab,
+        Strings.GCVendorDefault_BottomTab
     ];
 
     private List<string> Categories { get; set; } =
@@ -83,7 +84,7 @@ public unsafe class GCVendorDefault : Feature<GCVendorDefault.Configs> {
 
     protected override DrawConfigDelegate DrawConfigTree => (ref bool hasChanged) => {
         var prevRank = Tabs[Config.DefaultRank];
-        if (ImGui.BeginCombo("Select Rank", prevRank)) {
+        if (ImGui.BeginCombo(Strings.GCVendorDefault_SelectRank, prevRank)) {
             for (var i = 0; i < Tabs.Count; i++) {
                 if (ImGui.Selectable(Tabs[i], Config.DefaultRank == i)) {
                     Config.DefaultRank = i;
@@ -95,7 +96,7 @@ public unsafe class GCVendorDefault : Feature<GCVendorDefault.Configs> {
         }
 
         var prevTab = Categories[Config.DefaultTab];
-        if (ImGui.BeginCombo("Select Category", prevTab)) {
+        if (ImGui.BeginCombo(Strings.GCVendorDefault_SelectCategory, prevTab)) {
             for (var i = 0; i < Categories.Count; i++) {
                 if (ImGui.Selectable(Categories[i], Config.DefaultTab == i)) {
                     Config.DefaultTab = i;

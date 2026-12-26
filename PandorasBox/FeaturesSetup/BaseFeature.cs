@@ -20,11 +20,15 @@ using Newtonsoft.Json;
 using PandorasBox.FeaturesSetup;
 using PandorasBox.Helpers;
 using PandorasBox.IPC;
+using PandorasBox.Resources;
 using System;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Resources;
+using Strings = PandorasBox.Resources.General.GeneralStrings;
 
 namespace PandorasBox.Features;
 
@@ -40,6 +44,17 @@ public abstract class BaseFeature {
     public virtual string DisabledReason { get; set; } = "";
 
     public abstract string Name { get; }
+
+    private ResourceManager? localizedText;
+    private ResourceManager LocalizedText => localizedText ??= Localization.StringsWith(NameKey);
+
+    private string NameKey => $"{GetType().Name}_Name";
+
+    /// <summary>The name other plugins use over IPC, the same in every language.</summary>
+    public string EnglishName => LocalizedText.GetString(NameKey, CultureInfo.InvariantCulture)!;
+
+    /// <summary>The label shown for one of the feature's settings.</summary>
+    internal string OptionName(FeatureConfigOptionAttribute option) => LocalizedText.GetString(option.NameKey, Localization.Culture) ?? option.NameKey;
 
     public virtual string Key => GetType().Name;
 
@@ -66,7 +81,7 @@ public abstract class BaseFeature {
     }
 
     public virtual unsafe void Enable() {
-        Svc.Log.Debug($"Enabling {Name} / {GetType().Name}");
+        Svc.Log.Debug($"Enabling {EnglishName} / {GetType().Name}");
         Enabled = true;
         if (GetType().GetMethod(nameof(UseActionDetour))!.DeclaringType != typeof(BaseFeature)) {
             UseActionHook ??= GameHooks.FromAddress<ActionManager.Delegates.UseAction>((nint)ActionManager.MemberFunctionPointers.UseAction, UseActionDetour);
@@ -115,7 +130,7 @@ public abstract class BaseFeature {
             return JsonConvert.DeserializeObject<T>(jsonString);
         }
         catch (Exception ex) {
-            Svc.Log.Error(ex, $"Failed to load config for feature {Name}");
+            Svc.Log.Error(ex, $"Failed to load config for feature {EnglishName}");
             return default;
         }
     }
@@ -131,7 +146,7 @@ public abstract class BaseFeature {
             File.WriteAllText(configFile, jsonString);
         }
         catch (Exception ex) {
-            Svc.Log.Error(ex, $"Feature failed to write config {Name}");
+            Svc.Log.Error(ex, $"Feature failed to write config {EnglishName}");
         }
     }
 
@@ -144,7 +159,7 @@ public abstract class BaseFeature {
             var fields = configObj?.GetType().GetFields()
                 .Where(f => f.GetCustomAttribute(typeof(FeatureConfigOptionAttribute)) != null)
                 .Select(f => (f, f.GetCustomAttribute(typeof(FeatureConfigOptionAttribute)) as FeatureConfigOptionAttribute))
-                .OrderBy(a => a.Item2?.Priority).ThenBy(a => a.Item2?.Name);
+                .OrderBy(a => a.Item2?.Priority).ThenBy(a => a.Item2 is { } option ? OptionName(option) : null);
 
             if (fields is null) return;
 
@@ -166,7 +181,7 @@ public abstract class BaseFeature {
 
                 if (attr.Editor != null) {
                     var v = f.GetValue(configObj);
-                    var arr = new[] { $"{attr.Name}##{f.Name}_{GetType().Name}_{configOptionIndex++}", v };
+                    var arr = new[] { $"{OptionName(attr)}##{f.Name}_{GetType().Name}_{configOptionIndex++}", v };
                     var o = (bool)attr.Editor.Invoke(null, arr)!;
                     if (o) {
                         configChanged = true;
@@ -175,7 +190,7 @@ public abstract class BaseFeature {
                 }
                 else if (f.FieldType == typeof(bool)) {
                     var v = (bool)f.GetValue(configObj)!;
-                    if (ImGui.Checkbox($"{attr.Name}##{f.Name}_{GetType().Name}_{configOptionIndex++}", ref v)) {
+                    if (ImGui.Checkbox($"{OptionName(attr)}##{f.Name}_{GetType().Name}_{configOptionIndex++}", ref v)) {
                         configChanged = true;
                         f.SetValue(configObj, v);
                     }
@@ -184,8 +199,8 @@ public abstract class BaseFeature {
                     var v = (int)f.GetValue(configObj)!;
                     ImGui.SetNextItemWidth(attr.EditorSize == -1 ? -1 : attr.EditorSize * ImGui.GetIO().FontGlobalScale);
                     var e = attr.IntType switch {
-                        FeatureConfigOptionAttribute.NumberEditType.Slider => ImGui.SliderInt($"{attr.Name}##{f.Name}_{GetType().Name}_{configOptionIndex++}", ref v, attr.IntMin, attr.IntMax),
-                        FeatureConfigOptionAttribute.NumberEditType.Drag => ImGui.DragInt($"{attr.Name}##{f.Name}_{GetType().Name}_{configOptionIndex++}", ref v, 1f, attr.IntMin, attr.IntMax),
+                        FeatureConfigOptionAttribute.NumberEditType.Slider => ImGui.SliderInt($"{OptionName(attr)}##{f.Name}_{GetType().Name}_{configOptionIndex++}", ref v, attr.IntMin, attr.IntMax),
+                        FeatureConfigOptionAttribute.NumberEditType.Drag => ImGui.DragInt($"{OptionName(attr)}##{f.Name}_{GetType().Name}_{configOptionIndex++}", ref v, 1f, attr.IntMin, attr.IntMax),
                         _ => false
                     };
 
@@ -214,8 +229,8 @@ public abstract class BaseFeature {
                     var v = (float)f.GetValue(configObj)!;
                     ImGui.SetNextItemWidth(attr.EditorSize == -1 ? -1 : attr.EditorSize * ImGui.GetIO().FontGlobalScale);
                     var e = attr.IntType switch {
-                        FeatureConfigOptionAttribute.NumberEditType.Slider => ImGui.SliderFloat($"{attr.Name}##{f.Name}_{GetType().Name}_{configOptionIndex++}", ref v, attr.FloatMin, attr.FloatMax, attr.Format),
-                        FeatureConfigOptionAttribute.NumberEditType.Drag => ImGui.DragFloat($"{attr.Name}##{f.Name}_{GetType().Name}_{configOptionIndex++}", ref v, 1f, attr.FloatMin, attr.FloatMax, attr.Format),
+                        FeatureConfigOptionAttribute.NumberEditType.Slider => ImGui.SliderFloat($"{OptionName(attr)}##{f.Name}_{GetType().Name}_{configOptionIndex++}", ref v, attr.FloatMin, attr.FloatMax, attr.Format),
+                        FeatureConfigOptionAttribute.NumberEditType.Drag => ImGui.DragFloat($"{OptionName(attr)}##{f.Name}_{GetType().Name}_{configOptionIndex++}", ref v, 1f, attr.FloatMin, attr.FloatMax, attr.Format),
                         _ => false
                     };
 
@@ -246,7 +261,7 @@ public abstract class BaseFeature {
 
                 if (attr.Disabled) {
                     ImGui.EndDisabled();
-                    ImGuiComponents.HelpMarker("Currently Disabled");
+                    ImGuiComponents.HelpMarker(Strings.BaseFeature_CurrentlyDisabled);
                 }
             }
 
@@ -293,7 +308,7 @@ public abstract class BaseFeature {
         }
     }
 
-    protected void Log(string msg) => Svc.Log.Debug($"[{Name}] {msg}");
+    protected void Log(string msg) => Svc.Log.Debug($"[{EnglishName}] {msg}");
 
     public unsafe bool IsRpWalking() {
         return Control.Instance()->IsWalking;

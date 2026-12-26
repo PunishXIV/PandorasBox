@@ -7,20 +7,21 @@ using PandorasBox.FeaturesSetup;
 using System;
 using System.Collections.Generic;
 using static ECommons.GenericHelpers;
+using Strings = PandorasBox.Resources.Features.UI.UIStrings;
 
 namespace PandorasBox.Features.UI;
 
 public unsafe class AutoSelectTurnin : Feature<AutoSelectTurnin.Configs> {
-    public override string Name => "Auto-select Turn-ins";
+    public override string Name => Strings.AutoSelectTurnin_Name;
 
-    public override string Description => "Whenever you have to select an item to turn in, it will automatically fill in the interface.";
+    public override string Description => Strings.AutoSelectTurnin_Description;
 
     public override FeatureType FeatureType => FeatureType.UI;
 
     private List<int> SlotsFilled { get; set; } = [];
 
     public class Configs : FeatureConfig {
-        [FeatureConfigOption("Automatically Confirm")]
+        [FeatureConfigOption(nameof(Strings.AutoSelectTurnin_AutomaticallyConfirm))]
         public bool AutoConfirm = false;
     }
 

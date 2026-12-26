@@ -4,13 +4,14 @@ using PandorasBox.FeaturesSetup;
 using System;
 using System.Collections.Generic;
 using System.Text;
+using Strings = PandorasBox.Resources.Features.Actions.ActionsStrings;
 
 namespace PandorasBox.Features.Actions;
 
 internal class AutoFollowFairy : Feature {
-    public override string Name => "Auto-Follow Fairy";
+    public override string Name => Strings.AutoFollowFairy_Name;
 
-    public override string Description => "After combat, automatically call your fairy to follow you. Useful if you've placed it manually.";
+    public override string Description => Strings.AutoFollowFairy_Description;
 
     public override FeatureType FeatureType => FeatureType.Actions;
 

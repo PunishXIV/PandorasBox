@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ActionTargeting_Description" xml:space="preserve">
+    <value>視界内の最も近い敵を自動でターゲットし、切り替えます。</value>
+  </data>
+  <data name="ActionTargeting_DontUnsetTarget" xml:space="preserve">
+    <value>ターゲットを解除しない</value>
+  </data>
+  <data name="ActionTargeting_Name" xml:space="preserve">
+    <value>アクションコンバットターゲット</value>
+  </data>
+  <data name="ActionTargeting_UnsetTargetOutOfConeAlways" xml:space="preserve">
+    <value>扇形の範囲外ならターゲットを解除（常時、使用注意）</value>
+  </data>
+  <data name="ActionTargeting_UnsetTargetOutOfConeInCombat" xml:space="preserve">
+    <value>扇形の範囲外ならターゲットを解除（戦闘中のみ）</value>
+  </data>
+  <data name="AutoInteractDungeons_CooldownAfterInteractingSeconds" xml:space="preserve">
+    <value>アクセス後の待機時間（秒）</value>
+  </data>
+  <data name="AutoInteractDungeons_Description" xml:space="preserve">
+    <value>鍵やレバーなどの仕掛けを自動で操作しようとします。扉などを開くこともできます。（かなり実験的な機能です）</value>
+  </data>
+  <data name="AutoInteractDungeons_ExcludeCombat" xml:space="preserve">
+    <value>戦闘中を除外</value>
+  </data>
+  <data name="AutoInteractDungeons_ExcludeExits" xml:space="preserve">
+    <value>出口を除外</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractBothMethods" xml:space="preserve">
+    <value>両方の方式を試す（多くの対象で不具合あり、使用注意）</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractMethod1" xml:space="preserve">
+    <value>アクセス方式1を試す（ほとんどの対象で動作）</value>
+  </data>
+  <data name="AutoInteractDungeons_InteractMethod2" xml:space="preserve">
+    <value>アクセス方式2を試す（方式1で動作しない対象用）</value>
+  </data>
+  <data name="AutoInteractDungeons_MaxHeightDifferenceYalms" xml:space="preserve">
+    <value>最大高低差（m）</value>
+  </data>
+  <data name="AutoInteractDungeons_Name" xml:space="preserve">
+    <value>コンテンツ内オブジェクトに自動アクセス</value>
+  </data>
+  <data name="AutoInteractDungeons_OnlyAttemptWhilstNotMoving" xml:space="preserve">
+    <value>移動していないときのみ実行</value>
+  </data>
+  <data name="AutoInteractGathering_CooldownAfterGatheringSeconds" xml:space="preserve">
+    <value>採集後の待機時間（秒）</value>
+  </data>
+  <data name="AutoInteractGathering_Description" xml:space="preserve">
+    <value>適切なジョブで採集場所に十分近づくと、自動でアクセスします。</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeBotanistNodes" xml:space="preserve">
+    <value>園芸師の採集場所を除外</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeIslandNodes" xml:space="preserve">
+    <value>無人島の採集場所を除外</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeMinerNodes" xml:space="preserve">
+    <value>採掘師の採集場所を除外</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeNodesWithoutFullDurability" xml:space="preserve">
+    <value>耐久が最大でない採集場所を除外</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeSpearfishingNodes" xml:space="preserve">
+    <value>刺突漁の漁場を除外</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedEphemeralNodes" xml:space="preserve">
+    <value>時限の「刻限の採集場所」を除外</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedLegendaryNodes" xml:space="preserve">
+    <value>時限の「伝説の採集場所」を除外</value>
+  </data>
+  <data name="AutoInteractGathering_ExcludeTimedUnspoiledNodes" xml:space="preserve">
+    <value>時限の「未知の採集場所」を除外</value>
+  </data>
+  <data name="AutoInteractGathering_Name" xml:space="preserve">
+    <value>採集場所に自動アクセス</value>
+  </data>
+  <data name="AutoInteractGathering_RequiredGPToInteract" xml:space="preserve">
+    <value>アクセスに必要なGP（以上）</value>
+  </data>
+  <data name="AutoInteractGathering_ZoneWhitelist" xml:space="preserve">
+    <value>エリアのホワイトリスト</value>
+  </data>
+  <data name="AutoOpenChests_Description" xml:space="preserve">
+    <value>宝箱に近づくと自動で開けます。（ディープダンジョンの宝箱では動作しません）</value>
+  </data>
+  <data name="AutoOpenChests_ImmediatelyCloseLootWindowAfterOpening" xml:space="preserve">
+    <value>開けた後、戦利品ウィンドウをすぐに閉じる</value>
+  </data>
+  <data name="AutoOpenChests_Name" xml:space="preserve">
+    <value>宝箱を自動で開ける</value>
+  </data>
+  <data name="AutoOpenChests_OpenChestsInHighEndDuties" xml:space="preserve">
+    <value>高難易度コンテンツでも宝箱を開ける</value>
+  </data>
+  <data name="FATETargeting_Description" xml:space="preserve">
+    <value>F.A.T.E.に参加できる状態（レベルシンク済み）のとき、F.A.T.E.の敵を自動でターゲットします。</value>
+  </data>
+  <data name="FATETargeting_Name" xml:space="preserve">
+    <value>F.A.T.E.ターゲットモード</value>
+  </data>
+  <data name="MaxDistanceYalms" xml:space="preserve">
+    <value>最大距離（m）</value>
+  </data>
+  <data name="SetDelaySeconds" xml:space="preserve">
+    <value>待機時間（秒）</value>
+  </data>
+</root>

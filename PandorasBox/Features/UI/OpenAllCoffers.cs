@@ -8,17 +8,18 @@ using Lumina.Excel.Sheets;
 using PandorasBox.FeaturesSetup;
 using PandorasBox.Helpers;
 using System.Collections.Generic;
+using Strings = PandorasBox.Resources.Features.UI.UIStrings;
 
 namespace PandorasBox.Features.UI;
 
 public class OpenAllCoffers : Feature {
-    public override string Name => $@"Add ""Open All"" to Coffers";
+    public override string Name => Strings.OpenAllCoffers_Name;
 
-    public override string Description => $@"Adds an ""Open All"" option to the right click menu of various items that stack and can be opened from the inventory.";
+    public override string Description => Strings.OpenAllCoffers_Description;
 
     public override FeatureType FeatureType => FeatureType.UI;
 
-    private static readonly SeString OpenString = new SeString(PandoraPayload.Payloads.ToArray()).Append(new TextPayload("Open All"));
+    private static SeString OpenString => new SeString(PandoraPayload.Payloads.ToArray()).Append(new TextPayload(Strings.OpenAllCoffers_OpenAll));
 
     public override void Enable() {
         Svc.ContextMenu.OnMenuOpened += AddInventoryItem;

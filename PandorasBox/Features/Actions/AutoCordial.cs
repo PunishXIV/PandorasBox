@@ -4,13 +4,14 @@ using Lumina.Excel.Sheets;
 using PandorasBox.FeaturesSetup;
 using System.Collections.Generic;
 using System.Linq;
+using Strings = PandorasBox.Resources.Features.Actions.ActionsStrings;
 
 namespace PandorasBox.Features.Actions;
 
 public unsafe class AutoCordial : Feature<AutoCordial.Configs> {
-    public override string Name => "Auto-Cordial";
+    public override string Name => Strings.AutoCordial_Name;
 
-    public override string Description => "Automatically use a cordial when below a given threshold.";
+    public override string Description => Strings.AutoCordial_Description;
 
     public override FeatureType FeatureType => FeatureType.Actions;
 
@@ -22,16 +23,16 @@ public unsafe class AutoCordial : Feature<AutoCordial.Configs> {
     internal static (string Name, uint Id, ushort GP)[] cordials = [];
 
     public class Configs : FeatureConfig {
-        [FeatureConfigOption("GP Threshold", "", 1, IntMin = 0, IntMax = 1000, EditorSize = 300)]
+        [FeatureConfigOption(nameof(Strings.AutoCordial_GPThreshold), "", 1, IntMin = 0, IntMax = 1000, EditorSize = 300)]
         public int Threshold = 1000;
 
-        [FeatureConfigOption("Invert Priority (Watered -> Regular -> Hi)", "", 2)]
+        [FeatureConfigOption(nameof(Strings.AutoCordial_InvertPriorityWateredRegularHi), "", 2)]
         public bool InvertPriority = false;
 
-        [FeatureConfigOption("Prevent Overcap", "", 3)]
+        [FeatureConfigOption(nameof(Strings.AutoCordial_PreventOvercap), "", 3)]
         public bool PreventOvercap = true;
 
-        [FeatureConfigOption("Use on Fisher", "", 4)]
+        [FeatureConfigOption(nameof(Strings.AutoCordial_UseOnFisher), "", 4)]
         public bool UseOnFisher = false;
     }
 

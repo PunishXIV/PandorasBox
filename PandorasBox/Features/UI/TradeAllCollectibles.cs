@@ -6,13 +6,14 @@ using PandorasBox.FeaturesSetup;
 using PandorasBox.Helpers;
 using PandorasBox.UI;
 using static ECommons.GenericHelpers;
+using Strings = PandorasBox.Resources.Features.UI.UIStrings;
 
 namespace PandorasBox.Features.UI;
 
 public unsafe class TradeAllCollectibles : Feature {
-    public override string Name => "Trade All Collectables";
+    public override string Name => Strings.TradeAllCollectibles_Name;
 
-    public override string Description => "Adds a Trade All button to the collectables interface for the selected collectable.";
+    public override string Description => Strings.TradeAllCollectibles_Description;
 
     public override FeatureType FeatureType => FeatureType.UI;
 
@@ -22,7 +23,7 @@ public unsafe class TradeAllCollectibles : Feature {
     public override void Enable() {
         button?.Dispose();
         button = new AddonButton("CollectablesShop", addon => addon->GetNodeById(51), AddonButton.Placement.ReplaceAnchor,
-            label: () => Trading ? "Trading.\nClick to abort." : "Trade All",
+            label: () => Trading ? Strings.TradeAllCollectibles_TradingClickToAbort : Strings.TradeAllCollectibles_TradeAll,
             onClick: ToggleTrade,
             // Node 35 is the line dividing the two halves of the window. It is a rotated node, so the button
             // stays a sibling of the original Trade button and is only lined up against it.
@@ -70,7 +71,7 @@ public unsafe class TradeAllCollectibles : Feature {
             // Don't start a run that has nothing to do; say so instead.
             if (!TryGetAddonByName<AtkUnitBase>("CollectablesShop", out var addon) || !addon->IsVisible) return;
             if (GetTradeCount(addon) == 0) {
-                PrintModuleMessage("You have nothing to trade in for the selected item.");
+                PrintModuleMessage(Strings.TradeAllCollectibles_NothingToTrade);
                 return;
             }
 

@@ -3,23 +3,24 @@ using FFXIVClientStructs.FFXIV.Client.Game;
 using PandorasBox.FeaturesSetup;
 using System.Linq;
 using Dalamud.Game.ClientState.Conditions;
+using Strings = PandorasBox.Resources.Features.Actions.ActionsStrings;
 
 namespace PandorasBox.Features.Actions;
 
 public unsafe class AutoProspectTriangulate : Feature<AutoProspectTriangulate.Configs> {
-    public override string Name => "Auto-Prospect/Triangulate";
+    public override string Name => Strings.AutoProspectTriangulate_Name;
 
-    public override string Description => "When switching to MIN or BTN, automatically activate the other jobs searching ability.";
+    public override string Description => Strings.AutoProspectTriangulate_Description;
 
     public override FeatureType FeatureType => FeatureType.Actions;
 
     public override bool UseAutoConfig => true;
 
     public class Configs : FeatureConfig {
-        [FeatureConfigOption("Set delay (seconds)", FloatMin = 0.1f, FloatMax = 10f, EditorSize = 300)]
+        [FeatureConfigOption(nameof(Strings.SetDelaySeconds), FloatMin = 0.1f, FloatMax = 10f, EditorSize = 300)]
         public float ThrottleF = 0.1f;
 
-        [FeatureConfigOption("Include Truth of Mountains/Forests", "", 1)]
+        [FeatureConfigOption(nameof(Strings.AutoProspectTriangulate_IncludeTruthOfMountainsForests), "", 1)]
         public bool AddTruth = false;
     }
 

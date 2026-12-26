@@ -3,15 +3,16 @@ using FFXIVClientStructs.FFXIV.Client.Game.UI;
 using Lumina.Excel.Sheets;
 using System.Collections.Generic;
 using System.Linq;
+using Strings = PandorasBox.Resources.Features.Commands.CommandsStrings;
 
 namespace PandorasBox.Features.Commands;
 
 public unsafe class MSQCountdown : CommandFeature {
-    public override string Name => "MSQ Countdown";
+    public override string Name => Strings.MSQCountdown_Name;
 
     public override bool Disabled => false;
 
-    public override string Description => "Prints a message in chat with how many main scenario quests left in the current expansion you have to complete.";
+    public override string Description => Strings.MSQCountdown_Description;
 
     public override string Command { get; set; } = "/pmsq";
 
@@ -107,24 +108,24 @@ public unsafe class MSQCountdown : CommandFeature {
         Svc.Log.Debug($"{diff} - {totalMSQ} {completed}");
         if (diff > 0) {
             if (Svc.Data.GetExcelSheet<ExVersion>().Max(x => x.RowId) == CurrentExpansion.RowId) {
-                Svc.Chat.Print($"You are currently in {CurrentExpansion.Name} with {diff} quests until completion.");
+                Svc.Chat.Print(string.Format(Strings.MSQCountdown_QuestsUntilCompletion, CurrentExpansion.Name, diff));
             }
             else {
-                Svc.Chat.Print($"You are currently in {CurrentExpansion.Name} with {diff} quests until {Svc.Data.GetExcelSheet<ExVersion>().GetRow(CurrentExpansion.RowId + 1).Name}");
+                Svc.Chat.Print(string.Format(Strings.MSQCountdown_QuestsUntilNextExpansion, CurrentExpansion.Name, diff, Svc.Data.GetExcelSheet<ExVersion>().GetRow(CurrentExpansion.RowId + 1).Name));
             }
         }
 
         if (diff == 0) {
             if (Svc.Data.GetExcelSheet<ExVersion>().Max(x => x.RowId) == CurrentExpansion.RowId) {
-                Svc.Chat.Print($"Congratulations! You have no more MSQ quests to complete.... for now!");
+                Svc.Chat.Print(Strings.MSQCountdown_NoQuestsLeft);
             }
             else {
-                Svc.Chat.Print($"Congratulations on beating {CurrentExpansion.Name}! Onwards to {Svc.Data.GetExcelSheet<ExVersion>().GetRow(CurrentExpansion.RowId + 1).Name}!!!");
+                Svc.Chat.Print(string.Format(Strings.MSQCountdown_ExpansionBeaten, CurrentExpansion.Name, Svc.Data.GetExcelSheet<ExVersion>().GetRow(CurrentExpansion.RowId + 1).Name));
             }
         }
 
         if (diff < 0) {
-            Svc.Chat.PrintError($"Something is wrong, you apparently have {diff} quests left? Surely not. Please contact the developer.");
+            Svc.Chat.PrintError(string.Format(Strings.MSQCountdown_UnexpectedQuestCount, diff));
         }
     }
 }

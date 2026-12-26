@@ -14,6 +14,7 @@ using PandorasBox.Features.ChatFeature;
 using PandorasBox.Features.UI;
 using PandorasBox.FeaturesSetup;
 using PandorasBox.IPC;
+using PandorasBox.Resources;
 using PunishLib.ImGuiMethods;
 using System;
 using System.Collections.Generic;
@@ -21,6 +22,7 @@ using System.IO;
 using System.Linq;
 using System.Numerics;
 using ThreadLoadImageHandler = ECommons.ImGuiMethods.ThreadLoadImageHandler;
+using Strings = PandorasBox.Resources.General.GeneralStrings;
 
 namespace PandorasBox.UI;
 
@@ -80,7 +82,7 @@ internal class MainWindow : Window {
     private static float SidebarWidth() {
         var longest = 0f;
         foreach (var window in NavEntries())
-            longest = MathF.Max(longest, ImGui.CalcTextSize($"{window}").X);
+            longest = MathF.Max(longest, ImGui.CalcTextSize(DisplayNames.Of(window)).X);
 
         // panel padding + row padding + icon slot + gap + label + row padding + panel padding
         var width = Theme.Px(Theme.Space.Sm) * 2f + Theme.Px(Theme.Space.Md) * 2f + Theme.Px(22f) + Theme.Px(Theme.Space.Sm) + longest;
@@ -192,13 +194,13 @@ internal class MainWindow : Window {
 
         ImGui.SameLine(0, modeGap);
         if (IconToggle("###themeMode", Config.LightMode ? FontAwesomeIcon.Moon : FontAwesomeIcon.Sun, size,
-                Config.LightMode ? "Switch to the dark theme" : "Switch to the light theme")) {
+                Config.LightMode ? Strings.MainWindow_SwitchToTheDarkTheme : Strings.MainWindow_SwitchToTheLightTheme)) {
             Config.LightMode = !Config.LightMode;
             Config.Save();
         }
 
         ImGui.SameLine(0, modeGap);
-        if (IconToggle("###uiSpacing", FontAwesomeIcon.TextHeight, size, $"UI spacing: {Config.UiSpacing}"))
+        if (IconToggle("###uiSpacing", FontAwesomeIcon.TextHeight, size, string.Format(Strings.MainWindow_UISpacingValue, DisplayNames.Of(Config.UiSpacing))))
             ImGui.OpenPopup("###uiSpacingPopup");
         DrawSpacingPopup();
 
@@ -233,9 +235,9 @@ internal class MainWindow : Window {
         ImGui.PushStyleVar(ImGuiStyleVar.PopupBorderSize, 1f);
         ImGui.PushStyleColor(ImGuiCol.Border, Theme.Border);
         if (ImGui.BeginPopup("###uiSpacingPopup")) {
-            Widgets.GroupLabel("UI spacing");
+            Widgets.GroupLabel(Strings.MainWindow_UISpacing);
             foreach (var spacing in Enum.GetValues<UiSpacing>()) {
-                if (Widgets.Chip($"###spacing{spacing}", $"{spacing}", Config.UiSpacing == spacing)) {
+                if (Widgets.Chip($"###spacing{spacing}", DisplayNames.Of(spacing), Config.UiSpacing == spacing)) {
                     Config.UiSpacing = spacing;
                     Config.Save();
                 }
@@ -243,7 +245,7 @@ internal class MainWindow : Window {
             }
             ImGui.NewLine();
             ImGui.PushStyleColor(ImGuiCol.Text, Theme.TextMuted);
-            ImGui.TextUnformatted("How tightly the window is laid out. Compact and Dense\nshrink gaps, padding and rows to fit more on screen.");
+            ImGui.TextUnformatted(Strings.MainWindow_UISpacingHelp);
             ImGui.PopStyleColor();
             ImGui.EndPopup();
         }
@@ -252,7 +254,7 @@ internal class MainWindow : Window {
     }
 
     private string searchString = string.Empty;
-    private static readonly string[] StatusLabels = ["Unavailable", "Enabled", "Disabled"];
+    private static string[] StatusLabels => [Strings.MainWindow_Unavailable, Strings.MainWindow_Enabled, Strings.MainWindow_Disabled];
     private static FontAwesomeIcon IconFor(OpenWindow tab) => tab switch {
         OpenWindow.Actions => FontAwesomeIcon.Bolt,
         OpenWindow.UI => FontAwesomeIcon.WindowMaximize,
@@ -316,7 +318,7 @@ internal class MainWindow : Window {
 
     private bool enabledOnly;
     private bool newOnly;
-    private const string NewChipLabel = "New & updated";
+    private static string NewChipLabel => Strings.MainWindow_NewAndUpdated;
     private bool hornybonk;
 
     private bool Matches(BaseFeature feature) =>
@@ -336,11 +338,11 @@ internal class MainWindow : Window {
     private void DrawTopBar(bool showEnabledChip = true) {
         var gap = Theme.Px(Theme.Space.Sm);
         var showNewChip = showEnabledChip && NewFeatures.Any;
-        var chipWidth = showEnabledChip ? ImGui.CalcTextSize("Enabled only").X + Theme.Px(Theme.Space.Md) * 2f : 0f;
+        var chipWidth = showEnabledChip ? ImGui.CalcTextSize(Strings.MainWindow_EnabledOnly).X + Theme.Px(Theme.Space.Md) * 2f : 0f;
         if (showNewChip) chipWidth += ImGui.CalcTextSize(NewChipLabel).X + Theme.Px(Theme.Space.Md) * 2f + gap;
         var width = MathF.Max(Theme.Px(80f), ImGui.GetContentRegionAvail().X - chipWidth - gap - ImGui.GetStyle().ScrollbarSize);
 
-        if (Widgets.SearchBox("###FeatureSearch", "Search features... (Ctrl+F)", ref searchString, width, 500)) {
+        if (Widgets.SearchBox("###FeatureSearch", Strings.MainWindow_SearchFeaturesCtrlPlusF, ref searchString, width, 500)) {
             if (searchString.Equals("ERP", StringComparison.CurrentCultureIgnoreCase) && !hornybonk) {
                 hornybonk = true;
                 Util.OpenLink("https://www.youtube.com/watch?v=oO-gc3Lh-oI");
@@ -351,7 +353,7 @@ internal class MainWindow : Window {
         }
         if (showEnabledChip) {
             ImGui.SameLine(0, gap);
-            if (Widgets.Chip("###EnabledOnly", "Enabled only", enabledOnly))
+            if (Widgets.Chip("###EnabledOnly", Strings.MainWindow_EnabledOnly, enabledOnly))
                 enabledOnly = !enabledOnly;
         }
         if (showNewChip) {
@@ -379,10 +381,10 @@ internal class MainWindow : Window {
         void ConfigRows(IEnumerable<PandoraIPC.ConfigChange> changes, bool underFeature) {
             if (underFeature) ImGui.Indent(Theme.Px(Theme.Space.Lg));
             foreach (var change in changes) {
-                var what = $"\"{change.DisplayName}\" turned {(change.Enabled ? "on" : "off")} by {change.ChangedBy}";
+                var what = change.Enabled ? string.Format(Strings.MainWindow_SettingTurnedOnBy, change.DisplayName, change.ChangedBy) : string.Format(Strings.MainWindow_SettingTurnedOffBy, change.DisplayName, change.ChangedBy);
                 if (BannerRow($"config{change.Feature.Key}{change.Setting}", FontAwesomeIcon.SlidersH,
                         underFeature ? what : $"{change.Feature.Name}: {what}",
-                        $"Turns the setting back {(change.Enabled ? "off" : "on")}, as you have it saved."))
+                        change.Enabled ? Strings.MainWindow_TurnSettingBackOff : Strings.MainWindow_TurnSettingBackOn))
                     cancel = () => PandoraIPC.UndoConfigChange(change.Config, change.Setting);
             }
             if (underFeature) ImGui.Unindent(Theme.Px(Theme.Space.Lg));
@@ -391,16 +393,16 @@ internal class MainWindow : Window {
         using (Widgets.Card("ipcBanner", Theme.Space.Sm, Theme.Warning with { W = 0.10f }, Theme.Warning with { W = 0.40f }, raised: false)) {
             foreach (var (feature, pause) in paused.OrderBy(x => x.Value.Until)) {
                 if (BannerRow($"pause{feature.Key}", FontAwesomeIcon.Pause,
-                        $"{feature.Name}: paused by {pause.PausedBy} ({Math.Max(0, (pause.Until - DateTime.Now).TotalSeconds):0}s left)",
-                        "Ends the pause and turns the feature back on now."))
+                        string.Format(Strings.MainWindow_FeaturePausedBy, feature.Name, pause.PausedBy, Math.Max(0, (pause.Until - DateTime.Now).TotalSeconds)),
+                        Strings.MainWindow_EndPauseHelp))
                     cancel = () => PandoraIPC.CancelPause(feature);
                 controlledFeatures.Add(feature);
                 ConfigRows(configChangesByFeature[feature], underFeature: true);
             }
             foreach (var (feature, change) in stateChanges.Where(x => !paused.ContainsKey(x.Key)).OrderBy(x => x.Key.Name)) {
                 if (BannerRow($"state{feature.Key}", change.Enabled ? FontAwesomeIcon.ToggleOn : FontAwesomeIcon.ToggleOff,
-                        $"{feature.Name}: turned {(change.Enabled ? "on" : "off")} by {change.ChangedBy}",
-                        $"Turns the feature back {(change.Enabled ? "off" : "on")}, as you have it saved."))
+                        change.Enabled ? string.Format(Strings.MainWindow_FeatureTurnedOnBy, feature.Name, change.ChangedBy) : string.Format(Strings.MainWindow_FeatureTurnedOffBy, feature.Name, change.ChangedBy),
+                        change.Enabled ? Strings.MainWindow_TurnFeatureBackOff : Strings.MainWindow_TurnFeatureBackOn))
                     cancel = () => PandoraIPC.UndoStateChange(feature);
                 controlledFeatures.Add(feature);
                 ConfigRows(configChangesByFeature[feature], underFeature: true);
@@ -416,14 +418,14 @@ internal class MainWindow : Window {
 
         var resume = false;
         using (Widgets.Card("pausedBanner", Theme.Space.Sm, Theme.Warning with { W = 0.10f }, Theme.Warning with { W = 0.40f }, raised: false))
-            resume = BannerRow("allPaused", FontAwesomeIcon.Pause, "All features are paused (Settings).", "Starts every feature you have turned on again.");
+            resume = BannerRow("allPaused", FontAwesomeIcon.Pause, Strings.MainWindow_AllFeaturesPaused, Strings.MainWindow_ResumeAllHelp);
         if (resume) AllFeaturesPause.Set(false);
         ImGui.Spacing();
     }
 
     /// <summary>One banner row: an icon, wrapped text and a Cancel button on the right. True when Cancel is clicked.</summary>
     private static bool BannerRow(string id, FontAwesomeIcon icon, string text, string cancelTooltip) {
-        const string cancelLabel = "Cancel";
+        var cancelLabel = Strings.MainWindow_Cancel;
         var buttonWidth = ImGui.CalcTextSize(cancelLabel).X + ImGui.GetStyle().FramePadding.X * 2f;
         var rowEnd = ImGui.GetCursorPosX() + ImGui.GetContentRegionAvail().X;
 
@@ -474,7 +476,7 @@ internal class MainWindow : Window {
                     using (var navChild = ImRaii.Child("###PandoraNav", new Vector2(0, -footerHeight), false)) {
                         var navWidth = ImGui.GetContentRegionAvail().X;
                         foreach (var window in NavEntries()) {
-                            if (Widgets.NavItem($"###nav{window}", IconFor(window), $"{window}", OpenWindow == window, navWidth))
+                            if (Widgets.NavItem($"###nav{window}", IconFor(window), DisplayNames.Of(window), OpenWindow == window, navWidth))
                                 OpenWindow = window;
                         }
                         Widgets.DrawNavIndicator();
@@ -533,7 +535,7 @@ internal class MainWindow : Window {
                                 DrawSettings();
                                 break;
                             case OpenWindow.About:
-                                Widgets.PageHeader(IconFor(OpenWindow.About), "About");
+                                Widgets.PageHeader(IconFor(OpenWindow.About), DisplayNames.Of(OpenWindow.About));
                                 // The About content is drawn by a library component, so it can't be
                                 // restyled directly; a card gives it the same surface as the rest.
                                 // No side padding: PunishLib centres its lines from the window's left
@@ -566,27 +568,31 @@ internal class MainWindow : Window {
     }
 
     private static void DrawSettings() {
-        Widgets.PageHeader(IconFor(OpenWindow.Settings), "Settings", "Options that apply to every feature.");
+        Widgets.PageHeader(IconFor(OpenWindow.Settings), DisplayNames.Of(OpenWindow.Settings), Strings.MainWindow_OptionsThatApplyToEveryFeature);
 
-        Widgets.GroupLabel("Search boxes");
+        Widgets.GroupLabel(Strings.MainWindow_Language);
+        using (Widgets.Card("settingsLanguage"))
+            DrawLanguagePicker();
+
+        Widgets.GroupLabel(Strings.MainWindow_SearchBoxes);
         using (Widgets.Card("settingsSearch")) {
             var useRegex = Config.SearchUseRegex;
-            if (Widgets.ToggleSwitchLabeled("Use regular expressions", ref useRegex)) {
+            if (Widgets.ToggleSwitchLabeled(Strings.MainWindow_UseRegularExpressions, ref useRegex)) {
                 Config.SearchUseRegex = useRegex;
                 Config.Save();
             }
 
             var searchCategoriesAndJobs = Config.SearchCategoriesAndJobs;
-            if (Widgets.ToggleSwitchLabeled("Also search categories and jobs", ref searchCategoriesAndJobs)) {
+            if (Widgets.ToggleSwitchLabeled(Strings.MainWindow_AlsoSearchCategoriesAndJobs, ref searchCategoriesAndJobs)) {
                 Config.SearchCategoriesAndJobs = searchCategoriesAndJobs;
                 Config.Save();
             }
 
-            DrawMutedText("For every search box a feature adds, such as in the inventory and shops. Categories and jobs means a slot like \"ring\" or a job like \"PLD\" also matches.");
+            DrawMutedText(Strings.MainWindow_SearchBoxesHelp);
             ImGui.Spacing();
 
             var isEnabled = Config.SearchBarShortcutEnabled;
-            if (Widgets.ToggleSwitchLabeled("Keybind to jump to the search box", ref isEnabled)) {
+            if (Widgets.ToggleSwitchLabeled(Strings.MainWindow_KeybindToJumpToTheSearchBox, ref isEnabled)) {
                 Config.SearchBarShortcutEnabled = isEnabled;
                 Config.Save();
             }
@@ -594,52 +600,68 @@ internal class MainWindow : Window {
             using (ImRaii.Disabled(!Config.SearchBarShortcutEnabled))
                 DrawSearchBarShortcutPicker();
 
-            DrawMutedText("Picks the window under the mouse, or else the one in front. If the game also has the keybind bound, that still happens too.");
+            DrawMutedText(Strings.MainWindow_SearchKeybindHelp);
         }
 
-        Widgets.GroupLabel("Appearance");
+        Widgets.GroupLabel(Strings.MainWindow_Appearance);
         using (Widgets.Card("settingsAppearance"))
             DrawAppearanceSettings();
 
-        Widgets.GroupLabel("Accessibility");
+        Widgets.GroupLabel(Strings.MainWindow_Accessibility);
         using (Widgets.Card("settingsAccessibility"))
             DrawAccessibilitySettings();
 
-        Widgets.GroupLabel("Features");
+        Widgets.GroupLabel(Strings.MainWindow_Features);
         using (Widgets.Card("settingsPause")) {
             var isPaused = Config.AllFeaturesPaused;
-            if (Widgets.ToggleSwitchLabeled("Pause all features", ref isPaused))
+            if (Widgets.ToggleSwitchLabeled(Strings.MainWindow_PauseAllFeatures, ref isPaused))
                 AllFeaturesPause.Set(isPaused);
-            DrawMutedText("Stops every feature without changing which ones you have turned on. Turn it off to start them all again. Stays paused after a restart until you turn it off.");
+            DrawMutedText(Strings.MainWindow_PauseAllHelp);
         }
+    }
+
+    private static void DrawLanguagePicker() {
+        var chosenName = Localization.Languages.FirstOrDefault(x => x.Code == Config.Language).Name ?? Strings.MainWindow_SameAsDalamud;
+        ImGui.SetNextItemWidth(Theme.Px(240f));
+        using (var combo = ImRaii.Combo("###language", chosenName)) {
+            if (combo) {
+                if (ImGui.Selectable(Strings.MainWindow_SameAsDalamud, Config.Language is null))
+                    Localization.Choose(null);
+                foreach (var (code, name) in Localization.Languages) {
+                    if (ImGui.Selectable(name, Config.Language == code))
+                        Localization.Choose(code);
+                }
+            }
+        }
+        DrawMutedText(Strings.MainWindow_LanguageHelp);
     }
 
     private static void DrawAccessibilitySettings() {
         var isHighContrast = Config.HighContrast;
-        if (Widgets.ToggleSwitchLabeled("High contrast", ref isHighContrast)) {
+        if (Widgets.ToggleSwitchLabeled(Strings.MainWindow_HighContrast, ref isHighContrast)) {
             Config.HighContrast = isHighContrast;
             Config.Save();
         }
         using (ImRaii.Disabled(!Config.HighContrast)) {
             ImGui.SetNextItemWidth(Theme.Px(200f));
             var intensity = Config.HighContrastIntensity * 100f;
-            if (ImGui.SliderFloat("Intensity###highContrastIntensity", ref intensity, 10f, 200f, "%.0f%%")) {
+            if (ImGui.SliderFloat($"{Strings.MainWindow_Intensity}###highContrastIntensity", ref intensity, 10f, 200f, "%.0f%%")) {
                 Config.HighContrastIntensity = intensity / 100f;
                 Config.Save();
             }
         }
-        DrawMutedText("Brighter grey text and stronger borders in Pandora's Box windows.");
+        DrawMutedText(Strings.MainWindow_HighContrastHelp);
 
         var isLargerControls = Config.LargerControls;
-        if (Widgets.ToggleSwitchLabeled("Larger controls", ref isLargerControls)) {
+        if (Widgets.ToggleSwitchLabeled(Strings.MainWindow_LargerControls, ref isLargerControls)) {
             Config.LargerControls = isLargerControls;
             Config.Save();
         }
-        DrawMutedText("Bigger toggles and colour swatches, so they're easier to click.");
+        DrawMutedText(Strings.MainWindow_LargerControlsHelp);
 
         DrawMutedText(Theme.ReduceMotion
-            ? "Animations are off because Dalamud's \"Reduce motions\" setting is on."
-            : "To turn off animations, turn on \"Reduce motions\" in Dalamud's settings.");
+            ? Strings.MainWindow_AnimationsOff
+            : Strings.MainWindow_AnimationsOn);
     }
 
     private static void DrawMutedLabel(string text, float width) {
@@ -656,9 +678,10 @@ internal class MainWindow : Window {
     }
 
     private static void DrawAppearanceSettings() {
-        ImGui.TextUnformatted("Accent colour");
-        var labelWidth = Theme.Px(60f);
-        DrawMutedLabel("Presets", labelWidth);
+        ImGui.TextUnformatted(Strings.MainWindow_AccentColour);
+        var longestLabel = MathF.Max(ImGui.CalcTextSize(Strings.MainWindow_Presets).X, ImGui.CalcTextSize(Strings.MainWindow_Custom).X);
+        var labelWidth = MathF.Max(Theme.Px(60f), longestLabel + Theme.Px(Theme.Space.Sm));
+        DrawMutedLabel(Strings.MainWindow_Presets, labelWidth);
         var size = Theme.Px(18f) * Theme.ControlScale;
         var gap = Theme.Px(Theme.Space.Sm);
         var dl = ImGui.GetWindowDrawList();
@@ -680,10 +703,10 @@ internal class MainWindow : Window {
             if (i < Theme.AccentPresets.Length - 1) ImGui.SameLine(0, gap);
         }
 
-        DrawMutedLabel("Custom", labelWidth);
+        DrawMutedLabel(Strings.MainWindow_Custom, labelWidth);
         if (ImGui.ColorButton("###settingsAccentCustom", Config.AccentColor, ImGuiColorEditFlags.NoTooltip, new Vector2(size, size)))
             ImGui.OpenPopup("###settingsAccentPicker");
-        if (ImGui.IsItemHovered()) ImGui.SetTooltip("Click to pick any colour");
+        if (ImGui.IsItemHovered()) ImGui.SetTooltip(Strings.MainWindow_ClickToPickAnyColour);
         if (ImGui.BeginPopup("###settingsAccentPicker")) {
             var customColour = new Vector3(Config.AccentColor.X, Config.AccentColor.Y, Config.AccentColor.Z);
             if (ImGui.ColorPicker3("###settingsAccentPickerWheel", ref customColour, ImGuiColorEditFlags.NoInputs | ImGuiColorEditFlags.NoSidePreview | ImGuiColorEditFlags.NoLabel)) {
@@ -695,34 +718,34 @@ internal class MainWindow : Window {
         ImGui.Spacing();
 
         var isLightMode = Config.LightMode;
-        if (Widgets.ToggleSwitchLabeled("Light theme", ref isLightMode)) {
+        if (Widgets.ToggleSwitchLabeled(Strings.MainWindow_LightTheme, ref isLightMode)) {
             Config.LightMode = isLightMode;
             Config.Save();
         }
 
         ImGui.AlignTextToFramePadding();
-        ImGui.TextUnformatted("Spacing");
+        ImGui.TextUnformatted(Strings.MainWindow_Spacing);
         ImGui.SameLine(0, Theme.Px(Theme.Space.Md));
         foreach (var spacing in Enum.GetValues<UiSpacing>()) {
-            if (Widgets.Chip($"###settingsSpacing{spacing}", $"{spacing}", Config.UiSpacing == spacing)) {
+            if (Widgets.Chip($"###settingsSpacing{spacing}", DisplayNames.Of(spacing), Config.UiSpacing == spacing)) {
                 Config.UiSpacing = spacing;
                 Config.Save();
             }
             ImGui.SameLine(0, Theme.Px(Theme.Space.Xs));
         }
         ImGui.NewLine();
-        DrawMutedText("Compact and Dense shrink gaps, padding and rows to fit more on screen. These are also at the bottom of the sidebar.");
+        DrawMutedText(Strings.MainWindow_SpacingHelp);
     }
 
     private static bool isRecordingSearchBarShortcut;
 
     // Click, then press the new keybind; Escape cancels.
     private static void DrawSearchBarShortcutPicker() {
-        var label = isRecordingSearchBarShortcut ? "Press a key..." : Config.SearchBarShortcut.ToString();
+        var label = isRecordingSearchBarShortcut ? Strings.MainWindow_PressAKey : Config.SearchBarShortcut.ToString();
         if (ImGui.Button($"{label}###searchBarShortcut", new Vector2(Theme.Px(160f), 0)))
             isRecordingSearchBarShortcut = !isRecordingSearchBarShortcut;
         if (ImGui.IsItemHovered())
-            ImGui.SetTooltip(isRecordingSearchBarShortcut ? "Press a letter, number or F key, with any of Ctrl, Alt and Shift. Escape cancels." : "Click to change the keybind.");
+            ImGui.SetTooltip(isRecordingSearchBarShortcut ? Strings.MainWindow_KeybindRecordingHelp : Strings.MainWindow_ClickToChangeTheKeybind);
 
         if (!isRecordingSearchBarShortcut) return;
         if (KeyChord.IsEscapePressed()) {
@@ -738,7 +761,7 @@ internal class MainWindow : Window {
 
     private void DrawCommands(BaseFeature[] features) {
         if (features == null || features.Length == 0) return;
-        Widgets.PageHeader(IconFor(OpenWindow.Commands), "Commands");
+        Widgets.PageHeader(IconFor(OpenWindow.Commands), DisplayNames.Of(OpenWindow.Commands));
 
         var query = searchString;
         var shown = 0;
@@ -759,7 +782,7 @@ internal class MainWindow : Window {
             // Click the command badge area to copy it
             if (ImGui.IsItemHovered()) {
                 ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
-                ImGui.SetTooltip("Click to copy");
+                ImGui.SetTooltip(Strings.MainWindow_ClickToCopy);
                 if (ImGui.IsItemClicked()) ImGui.SetClipboardText(feature.Command);
             }
 
@@ -769,7 +792,7 @@ internal class MainWindow : Window {
 
             if (feature.Parameters.Count > 0) {
                 ImGui.PushStyleColor(ImGuiCol.Text, Theme.TextFaint);
-                ImGui.TextUnformatted("Parameters");
+                ImGui.TextUnformatted(Strings.MainWindow_Parameters);
                 ImGui.PopStyleColor();
                 foreach (var parameter in feature.Parameters) {
                     ImGui.SameLine(0, Theme.Px(Theme.Space.Xs));
@@ -779,14 +802,14 @@ internal class MainWindow : Window {
 
             if (feature.Alias.Length > 0) {
                 ImGui.PushStyleColor(ImGuiCol.Text, Theme.TextFaint);
-                ImGui.TextWrapped($"Aliases: {string.Join(", ", feature.Alias)}");
+                ImGui.TextWrapped(string.Format(Strings.MainWindow_Aliases, string.Join(", ", feature.Alias)));
                 ImGui.PopStyleColor();
             }
         }
 
         if (shown == 0) {
             ImGui.PushStyleColor(ImGuiCol.Text, Theme.TextMuted);
-            ImGui.TextWrapped("No commands match your search.");
+            ImGui.TextWrapped(Strings.MainWindow_NoCommandsMatchYourSearch);
             ImGui.PopStyleColor();
         }
     }
@@ -798,16 +821,16 @@ internal class MainWindow : Window {
         if (list.Length == 0) {
             ImGui.Spacing();
             ImGui.PushStyleColor(ImGuiCol.Text, Theme.TextMuted);
-            ImGui.TextWrapped(searchString.Length > 0 || enabledOnly ? "No features match your filters." : "Nothing here yet.");
+            ImGui.TextWrapped(searchString.Length > 0 || enabledOnly ? Strings.MainWindow_NoFeaturesMatchYourFilters : Strings.MainWindow_NothingHereYet);
             ImGui.PopStyleColor();
             return;
         }
 
         var searching = searchString.Length > 0;
         if (searching)
-            Widgets.PageHeader(FontAwesomeIcon.Search, "Search Results");
+            Widgets.PageHeader(FontAwesomeIcon.Search, Strings.MainWindow_SearchResults);
         else
-            Widgets.PageHeader(IconFor(OpenWindow), $"{OpenWindow}");
+            Widgets.PageHeader(IconFor(OpenWindow), DisplayNames.Of(OpenWindow));
 
         foreach (var feature in list) {
             using var card = Widgets.Card(feature.Key);
@@ -855,12 +878,12 @@ internal class MainWindow : Window {
                 ImGui.SameLine(0, Theme.Px(Theme.Space.Sm));
                 ImGui.SetCursorPosY(rowY + (ImGui.GetFrameHeight() - ImGui.GetTextLineHeight() - Theme.Px(4f)) / 2f);
                 if (isNew)
-                    Widgets.Badge("New");
+                    Widgets.Badge(Strings.MainWindow_New);
                 else
-                    Widgets.Badge("Updated", Theme.Info);
+                    Widgets.Badge(Strings.MainWindow_Updated, Theme.Info);
                 if (ImGui.IsItemHovered()) {
                     ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
-                    ImGui.SetTooltip(isNew ? "Added since you last updated. Click to dismiss." : "Has new settings since you last updated. Click to dismiss.");
+                    ImGui.SetTooltip(isNew ? Strings.MainWindow_NewBadgeHelp : Strings.MainWindow_UpdatedBadgeHelp);
                     if (ImGui.IsItemClicked()) {
                         if (isNew) NewFeatures.MarkSeen(feature); else NewFeatures.MarkOptionsSeen(feature);
                     }
@@ -873,9 +896,9 @@ internal class MainWindow : Window {
                 ImGui.Dummy(new Vector2(0, ImGui.GetFrameHeight()));
             }
 
-            var status = feature.FeatureDisabled ? ("Unavailable", Theme.Danger)
-                : feature.Enabled ? ("Enabled", Theme.Success)
-                : ("Disabled", Theme.TextMuted);
+            var status = feature.FeatureDisabled ? (Strings.MainWindow_Unavailable, Theme.Danger)
+                : feature.Enabled ? (Strings.MainWindow_Enabled, Theme.Success)
+                : (Strings.MainWindow_Disabled, Theme.TextMuted);
             var gap = Theme.Px(Theme.Space.Xs);
             var showCategory = searching;
             var showChevron = feature.Enabled && feature.HasConfigUI && !disabled;
@@ -883,7 +906,7 @@ internal class MainWindow : Window {
             // Search results mix categories, so the badges get fixed-width slots and the chevron's
             // space is always kept, keeping them in columns from card to card.
             var statusWidth = searching ? StatusLabels.Max(Widgets.BadgeWidth) : Widgets.BadgeWidth(status.Item1);
-            var categoryWidth = showCategory ? Enum.GetNames<FeatureType>().Max(Widgets.BadgeWidth) : 0f;
+            var categoryWidth = showCategory ? Enum.GetValues<FeatureType>().Max(x => Widgets.BadgeWidth(DisplayNames.Of(x))) : 0f;
             var reserveChevron = showChevron || searching;
             var badgesWidth = statusWidth
                 + (showCategory ? categoryWidth + gap : 0f)
@@ -893,7 +916,7 @@ internal class MainWindow : Window {
             var badgeY = rowY + (ImGui.GetFrameHeight() - ImGui.GetTextLineHeight() - Theme.Px(4f)) / 2f;
             ImGui.SetCursorPosY(badgeY);
             if (showCategory) {
-                Widgets.Badge(feature.FeatureType.ToString(), Theme.Info, categoryWidth);
+                Widgets.Badge(DisplayNames.Of(feature.FeatureType), Theme.Info, categoryWidth);
                 ImGui.SameLine(0, gap);
                 ImGui.SetCursorPosY(badgeY);
             }
@@ -918,11 +941,11 @@ internal class MainWindow : Window {
                 using (Widgets.Card($"disabled{feature.Key}", Theme.Space.Sm,
                            Theme.Danger with { W = 0.10f }, Theme.Danger with { W = 0.40f }, raised: false)) {
                     ImGui.PushStyleColor(ImGuiCol.Text, Theme.Danger);
-                    ImGui.TextWrapped("Disabled");
+                    ImGui.TextWrapped(Strings.MainWindow_Disabled);
                     ImGui.PopStyleColor();
                     ImGui.Indent();
                     ImGui.PushStyleColor(ImGuiCol.Text, Theme.Danger);
-                    ImGui.TextWrapped(string.IsNullOrWhiteSpace(feature.DisabledReason) ? "No reason given." : feature.DisabledReason);
+                    ImGui.TextWrapped(string.IsNullOrWhiteSpace(feature.DisabledReason) ? Strings.MainWindow_NoReasonGiven : feature.DisabledReason);
                     ImGui.PopStyleColor();
                     ImGui.Unindent();
                 }

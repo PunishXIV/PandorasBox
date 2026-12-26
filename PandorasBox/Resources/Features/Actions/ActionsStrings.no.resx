@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AutoChocobo_Description" xml:space="preserve">
+    <value>Bruker automatisk Gysahl Greens ute i verden hvis chocoboen din ikke er framme.</value>
+  </data>
+  <data name="AutoChocobo_Name" xml:space="preserve">
+    <value>Tilkall chocobo automatisk</value>
+  </data>
+  <data name="AutoChocobo_PreventUseAfter5MinutesIdle" xml:space="preserve">
+    <value>Ikke bruk etter 5 minutters inaktivitet</value>
+  </data>
+  <data name="AutoChocobo_SetTimeLeftToResummonSeconds" xml:space="preserve">
+    <value>Gjenværende tid før ny tilkalling (sekunder)</value>
+  </data>
+  <data name="AutoChocobo_UseWhilstInAParty" xml:space="preserve">
+    <value>Bruk når du er i en party</value>
+  </data>
+  <data name="AutoChocobo_UseWhilstInCombat" xml:space="preserve">
+    <value>Bruk i kamp</value>
+  </data>
+  <data name="AutoCollect_Description" xml:space="preserve">
+    <value>Sørger for at Collector's Glove alltid er på når du bytter til FSH.</value>
+  </data>
+  <data name="AutoCollect_Name" xml:space="preserve">
+    <value>Automatisk Collector's Glove</value>
+  </data>
+  <data name="AutoConsumables_AlsoUseInCombat" xml:space="preserve">
+    <value>Bruk også i kamp</value>
+  </data>
+  <data name="AutoConsumables_Description" xml:space="preserve">
+    <value>Bruker valgt mat og Engineering eller Survival Manuals når effekten er over eller har mindre enn 10 sekunder igjen. Skjer bare mens du spiller aktivt (inndata i løpet av de siste 5 sekundene).</value>
+  </data>
+  <data name="AutoConsumables_FoodForCombatJobs" xml:space="preserve">
+    <value>Mat for kampjobber</value>
+  </data>
+  <data name="AutoConsumables_FoodForCrafters" xml:space="preserve">
+    <value>Mat for crafters</value>
+  </data>
+  <data name="AutoConsumables_FoodForGatherers" xml:space="preserve">
+    <value>Mat for gatherers</value>
+  </data>
+  <data name="AutoConsumables_FoodWithItemLevel" xml:space="preserve">
+    <value>{0} (iLvl {1})</value>
+  </data>
+  <data name="AutoConsumables_FoodWithStats" xml:space="preserve">
+    <value>{0} (iLvl {1}) – {2}</value>
+  </data>
+  <data name="AutoConsumables_Name" xml:space="preserve">
+    <value>Bruk mat og manualer automatisk</value>
+  </data>
+  <data name="AutoConsumables_None" xml:space="preserve">
+    <value>Ingen</value>
+  </data>
+  <data name="AutoConsumables_OnlyShowFoodInMyInventory" xml:space="preserve">
+    <value>Vis bare mat i inventaret mitt</value>
+  </data>
+  <data name="AutoConsumables_OtherPluginsWarning" xml:space="preserve">
+    <value>Ikke bruk dette sammen med andre plugins som styrer mat eller manualer for deg. Begge vil prøve å bruke gjenstander og kan sløse dem bort.</value>
+  </data>
+  <data name="AutoConsumables_Search" xml:space="preserve">
+    <value>Søk ...</value>
+  </data>
+  <data name="AutoConsumables_UnknownItem" xml:space="preserve">
+    <value>Gjenstand {0}</value>
+  </data>
+  <data name="AutoConsumables_UseEngineeringManualsOnCrafters" xml:space="preserve">
+    <value>Bruk Engineering Manuals på crafters</value>
+  </data>
+  <data name="AutoConsumables_UseSurvivalManualsOnGatherers" xml:space="preserve">
+    <value>Bruk Survival Manuals på gatherers</value>
+  </data>
+  <data name="AutoCordial_Description" xml:space="preserve">
+    <value>Bruker automatisk en Cordial når GP er under en valgt grense.</value>
+  </data>
+  <data name="AutoCordial_GPThreshold" xml:space="preserve">
+    <value>GP-grense</value>
+  </data>
+  <data name="AutoCordial_InvertPriorityWateredRegularHi" xml:space="preserve">
+    <value>Snu prioriteringen (Watered -&gt; vanlig -&gt; Hi)</value>
+  </data>
+  <data name="AutoCordial_Name" xml:space="preserve">
+    <value>Automatisk Cordial</value>
+  </data>
+  <data name="AutoCordial_PreventOvercap" xml:space="preserve">
+    <value>Unngå å gå over maks GP</value>
+  </data>
+  <data name="AutoCordial_UseOnFisher" xml:space="preserve">
+    <value>Bruk på Fisher</value>
+  </data>
+  <data name="AutoDismountFate_Description" xml:space="preserve">
+    <value>Stiger av så snart du kommer inn i området til en FATE.</value>
+  </data>
+  <data name="AutoDismountFate_DontDismountWhileFlying" xml:space="preserve">
+    <value>Ikke stig av mens du flyr</value>
+  </data>
+  <data name="AutoDismountFate_Name" xml:space="preserve">
+    <value>Stig av automatisk når du går inn i en FATE</value>
+  </data>
+  <data name="AutoDismountFate_OnlyDismountOnceEligible" xml:space="preserve">
+    <value>Stig først av når du kan delta i FATE-en (level sync aktiv hvis du er over nivågrensen)</value>
+  </data>
+  <data name="AutoFairy_Description" xml:space="preserve">
+    <value>Tilkaller automatisk Fairy eller Carbuncle når du bytter til henholdsvis SCH eller SMN.</value>
+  </data>
+  <data name="AutoFairy_Name" xml:space="preserve">
+    <value>Tilkall Fairy/Carbuncle automatisk</value>
+  </data>
+  <data name="AutoFairy_TriggerAtDutyStart" xml:space="preserve">
+    <value>Utløs når en duty starter</value>
+  </data>
+  <data name="AutoFairy_TriggerOnJobChange" xml:space="preserve">
+    <value>Utløs ved jobbytte</value>
+  </data>
+  <data name="AutoFairy_TriggerOnRespawn" xml:space="preserve">
+    <value>Utløs når du gjenoppstår</value>
+  </data>
+  <data name="AutoFollowFairy_Description" xml:space="preserve">
+    <value>Ber Fairy om å følge deg igjen etter kamp. Nyttig hvis du har plassert den manuelt.</value>
+  </data>
+  <data name="AutoFollowFairy_Name" xml:space="preserve">
+    <value>La Fairy følge deg automatisk</value>
+  </data>
+  <data name="AutoMeditation_Description" xml:space="preserve">
+    <value>Bruker automatisk Meditation utenfor kamp.</value>
+  </data>
+  <data name="AutoMeditation_Name" xml:space="preserve">
+    <value>Automatisk Meditation</value>
+  </data>
+  <data name="AutoMotif_AlsoUseInHousingZones" xml:space="preserve">
+    <value>Bruk også i boligområder</value>
+  </data>
+  <data name="AutoMotif_Description" xml:space="preserve">
+    <value>Tegner automatisk Motifs når du er utenfor kamp og ikke i et fristed.</value>
+  </data>
+  <data name="AutoMotif_Name" xml:space="preserve">
+    <value>Automatiske Motifs (utenfor kamp)</value>
+  </data>
+  <data name="AutoMount_AlsoInTownsAndSanctuaries" xml:space="preserve">
+    <value>Også i byer (der det er mulig) og andre fristeder</value>
+  </data>
+  <data name="AutoMount_Description" xml:space="preserve">
+    <value>Stiger opp på et ridedyr etter kamp, etter sanking, ved sonebytte, etter at du har snakket med en NPC eller brukt et objekt, eller når du begynner å bevege deg. Prøver i opptil 3 sekunder etter forsinkelsen.</value>
+  </data>
+  <data name="AutoMount_DisableAfterFishing" xml:space="preserve">
+    <value>Deaktiver etter fiske (gjelder ikke spydfiske)</value>
+  </data>
+  <data name="AutoMount_DisableInFates" xml:space="preserve">
+    <value>Deaktiver i FATE-er</value>
+  </data>
+  <data name="AutoMount_JumpAfterMounting" xml:space="preserve">
+    <value>Hopp etter at du har steget opp</value>
+  </data>
+  <data name="AutoMount_MountAfterCombat" xml:space="preserve">
+    <value>Stig opp etter kamp</value>
+  </data>
+  <data name="AutoMount_MountAfterGathering" xml:space="preserve">
+    <value>Stig opp etter sanking</value>
+  </data>
+  <data name="AutoMount_MountAfterInteractingWithObjects" xml:space="preserve">
+    <value>Stig opp etter bruk av objekter</value>
+  </data>
+  <data name="AutoMount_MountAfterTalkingToNPCs" xml:space="preserve">
+    <value>Stig opp etter samtale med NPC-er</value>
+  </data>
+  <data name="AutoMount_MountOnZoneChange" xml:space="preserve">
+    <value>Stig opp ved sonebytte</value>
+  </data>
+  <data name="AutoMount_MountWhenYouStartMoving" xml:space="preserve">
+    <value>Stig opp når du begynner å bevege deg</value>
+  </data>
+  <data name="AutoMount_Name" xml:space="preserve">
+    <value>Stig opp på ridedyr automatisk</value>
+  </data>
+  <data name="AutoMount_SelectMount" xml:space="preserve">
+    <value>Velg ridedyr</value>
+  </data>
+  <data name="AutoMount_StartMovingAfterMounting" xml:space="preserve">
+    <value>Begynn å bevege deg etter at du har steget opp</value>
+  </data>
+  <data name="AutoMount_UseOnIslandSanctuary" xml:space="preserve">
+    <value>Bruk på Island Sanctuary</value>
+  </data>
+  <data name="AutoPeloton_AbortPendingPelotonUseDuringCountdown" xml:space="preserve">
+    <value>Avbryt ventende Peloton under nedtelling</value>
+  </data>
+  <data name="AutoPeloton_Description" xml:space="preserve">
+    <value>Bruker Peloton automatisk utenfor kamp. (Bare Physical Ranged)</value>
+  </data>
+  <data name="AutoPeloton_ExcludeUsingInHousingDistricts" xml:space="preserve">
+    <value>Ikke bruk i boligområder</value>
+  </data>
+  <data name="AutoPeloton_Name" xml:space="preserve">
+    <value>Automatisk Peloton</value>
+  </data>
+  <data name="AutoProspectTriangulate_Description" xml:space="preserve">
+    <value>Aktiverer automatisk den andre jobbens søkeevne når du bytter til MIN eller BTN.</value>
+  </data>
+  <data name="AutoProspectTriangulate_IncludeTruthOfMountainsForests" xml:space="preserve">
+    <value>Ta med Truth of Mountains/Forests</value>
+  </data>
+  <data name="AutoProspectTriangulate_Name" xml:space="preserve">
+    <value>Automatisk Prospect/Triangulate</value>
+  </data>
+  <data name="AutoSoulsow_Description" xml:space="preserve">
+    <value>Bruker automatisk Soulsow når du er utenfor kamp og ikke i et fristed.</value>
+  </data>
+  <data name="AutoSoulsow_Name" xml:space="preserve">
+    <value>Automatisk Soulsow (utenfor kamp)</value>
+  </data>
+  <data name="AutoSprint_Description" xml:space="preserve">
+    <value>Bruker automatisk Sprint i områder der du får hvilebonus, for eksempel byer.</value>
+  </data>
+  <data name="AutoSprint_DontUseOnJobsThatHavePeloton" xml:space="preserve">
+    <value>Ikke bruk på jobber som har Peloton</value>
+  </data>
+  <data name="AutoSprint_DontUseWhileJogIsActive" xml:space="preserve">
+    <value>Ikke bruk mens Jog er aktiv</value>
+  </data>
+  <data name="AutoSprint_DontUseWhilePelotonIsActive" xml:space="preserve">
+    <value>Ikke bruk mens Peloton er aktiv</value>
+  </data>
+  <data name="AutoSprint_Name" xml:space="preserve">
+    <value>Automatisk Sprint i fristeder</value>
+  </data>
+  <data name="AutoTankStance_ActivateAtPartySizeOrLess" xml:space="preserve">
+    <value>Aktiver når antall i partyet er mindre enn eller lik</value>
+  </data>
+  <data name="AutoTankStance_ActivateIfMainTankDies" xml:space="preserve">
+    <value>Aktiver hvis main tank dør (tar hensyn til valget for partystørrelse)</value>
+  </data>
+  <data name="AutoTankStance_ActivateWhenSyncedToAFate" xml:space="preserve">
+    <value>Aktiver ved level sync i en FATE</value>
+  </data>
+  <data name="AutoTankStance_Description" xml:space="preserve">
+    <value>Aktiverer tank stance automatisk når du bytter jobb eller går inn i en dungeon.</value>
+  </data>
+  <data name="AutoTankStance_Name" xml:space="preserve">
+    <value>Automatisk tank stance</value>
+  </data>
+  <data name="AutoTankStance_OnlyIfNoOtherTankHasStance" xml:space="preserve">
+    <value>Aktiver bare ved inngang hvis ingen annen tank har stance på</value>
+  </data>
+  <data name="ExcludeHousingZones" xml:space="preserve">
+    <value>Utelat boligområder</value>
+  </data>
+  <data name="FunctionOnlyInADuty" xml:space="preserve">
+    <value>Bare i en duty</value>
+  </data>
+  <data name="HotbarMapDecipher_AutomaticallyDecipher" xml:space="preserve">
+    <value>Bruk Decipher automatisk</value>
+  </data>
+  <data name="HotbarMapDecipher_Description" xml:space="preserve">
+    <value>Lar deg tyde skattekart fra hotbaren.</value>
+  </data>
+  <data name="HotbarMapDecipher_Name" xml:space="preserve">
+    <value>Decipher på hotbaren</value>
+  </data>
+  <data name="SanctuarySprint_Description" xml:space="preserve">
+    <value>Bruker automatisk Isle Sprint.</value>
+  </data>
+  <data name="SanctuarySprint_Name" xml:space="preserve">
+    <value>Automatisk Isle Sprint på Island Sanctuary</value>
+  </data>
+  <data name="SetDelaySeconds" xml:space="preserve">
+    <value>Forsinkelse (sekunder)</value>
+  </data>
+  <data name="UseWhilstWalkStatusIsToggled" xml:space="preserve">
+    <value>Bruk også når gange er slått på</value>
+  </data>
+</root>

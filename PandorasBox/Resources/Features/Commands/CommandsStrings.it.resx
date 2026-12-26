@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CallbackCommand_Description" xml:space="preserve">
+    <value>Invia callback arbitrari a qualsiasi addon a tua scelta. Usalo con responsabilità.</value>
+  </data>
+  <data name="CallbackCommand_Name" xml:space="preserve">
+    <value>Callback</value>
+  </data>
+  <data name="InteractCommand_Description" xml:space="preserve">
+    <value>Interagisce con il tuo bersaglio attuale.</value>
+  </data>
+  <data name="InteractCommand_Name" xml:space="preserve">
+    <value>Interagisci col bersaglio</value>
+  </data>
+  <data name="ItemLinkCommand_Description" xml:space="preserve">
+    <value>Come gli altri comandi per i link degli oggetti, ma permette anche la ricerca.</value>
+  </data>
+  <data name="ItemLinkCommand_Name" xml:space="preserve">
+    <value>Link oggetto</value>
+  </data>
+  <data name="LeaveDuty_CannotLeaveDuringCombat" xml:space="preserve">
+    <value>Non puoi abbandonare durante il combattimento.</value>
+  </data>
+  <data name="LeaveDuty_Description" xml:space="preserve">
+    <value>Abbandona rapidamente un'istanza.</value>
+  </data>
+  <data name="LeaveDuty_Name" xml:space="preserve">
+    <value>Abbandona istanza</value>
+  </data>
+  <data name="LeaveDuty_NotInADuty" xml:space="preserve">
+    <value>Non sei in un'istanza da abbandonare.</value>
+  </data>
+  <data name="MSQCountdown_Description" xml:space="preserve">
+    <value>Mostra in chat quante quest dello scenario principale (MSQ) ti mancano per completare l'espansione attuale.</value>
+  </data>
+  <data name="MSQCountdown_ExpansionBeaten" xml:space="preserve">
+    <value>Congratulazioni per aver completato {0}! Avanti verso {1}!!!</value>
+  </data>
+  <data name="MSQCountdown_Name" xml:space="preserve">
+    <value>Conto alla rovescia MSQ</value>
+  </data>
+  <data name="MSQCountdown_NoQuestsLeft" xml:space="preserve">
+    <value>Congratulazioni! Non hai più MSQ da completare... per ora!</value>
+  </data>
+  <data name="MSQCountdown_QuestsUntilCompletion" xml:space="preserve">
+    <value>Al momento sei in {0}. Quest rimanenti al completamento: {1}.</value>
+  </data>
+  <data name="MSQCountdown_QuestsUntilNextExpansion" xml:space="preserve">
+    <value>Al momento sei in {0}. Quest rimanenti prima di {2}: {1}</value>
+  </data>
+  <data name="MSQCountdown_UnexpectedQuestCount" xml:space="preserve">
+    <value>Qualcosa non va: risultano {0} quest rimanenti? Impossibile. Contatta lo sviluppatore.</value>
+  </data>
+  <data name="QuickPlateLink_ChangedGearset" xml:space="preserve">
+    <value>Gearset: </value>
+  </data>
+  <data name="QuickPlateLink_Description" xml:space="preserve">
+    <value>Per collegare rapidamente più gearset a un glamour plate.</value>
+  </data>
+  <data name="QuickPlateLink_InvalidJobNames" xml:space="preserve">
+    <value>Nomi dei job non validi</value>
+  </data>
+  <data name="QuickPlateLink_InvalidPlateNumber" xml:space="preserve">
+    <value>Numero di glamour plate non valido
+Uso: /pgl -j &lt;job&gt; -n &lt;numero del plate&gt;
+/pgl -r &lt;ruolo&gt; -n &lt;numero del plate&gt;
+/pgl -g &lt;nomi/numeri dei gearset&gt; -n &lt;numero del plate&gt;</value>
+  </data>
+  <data name="QuickPlateLink_InvalidRoleArgument" xml:space="preserve">
+    <value>Il nome del ruolo passato come argomento non è valido.
+Ruoli: {0}</value>
+  </data>
+  <data name="QuickPlateLink_InvalidRoleNames" xml:space="preserve">
+    <value>Nomi dei ruoli non validi
+Nomi dei ruoli validi: {0}</value>
+  </data>
+  <data name="QuickPlateLink_Name" xml:space="preserve">
+    <value>Collega glamour plate</value>
+  </data>
+  <data name="QuickPlateLink_NoMatchingGearsets" xml:space="preserve">
+    <value>Nessun gearset corrisponde a {0}</value>
+  </data>
+  <data name="QuickPlateLink_ToUsePlate" xml:space="preserve">
+    <value>→ glamour plate </value>
+  </data>
+  <data name="QuickPlateLink_Usage" xml:space="preserve">
+    <value>Uso: /pgl -j &lt;job&gt; -n &lt;numero del plate&gt;
+/pgl -r &lt;ruolo&gt; -n &lt;numero del plate&gt;
+/pgl -g &lt;nomi/numeri dei gearset&gt; -n &lt;numero del plate&gt;</value>
+  </data>
+  <data name="ResetEnmity_Description" xml:space="preserve">
+    <value>Azzera il combattimento con i manichini. Accetta gli argomenti t(arget) o a(ll). Il valore predefinito è all.</value>
+  </data>
+  <data name="ResetEnmity_Name" xml:space="preserve">
+    <value>Azzera enmity</value>
+  </data>
+  <data name="TestCommand_Description" xml:space="preserve">
+    <value>Questo è un comando di prova.</value>
+  </data>
+  <data name="TestCommand_ExecutedWithArgument" xml:space="preserve">
+    <value>Comando di prova eseguito con l'argomento {0}.</value>
+  </data>
+  <data name="TestCommand_Name" xml:space="preserve">
+    <value>Comando di prova</value>
+  </data>
+  <data name="UseItem_Description" xml:space="preserve">
+    <value>Usa un oggetto dal tuo inventario.</value>
+  </data>
+  <data name="UseItem_ItemNotFound" xml:space="preserve">
+    <value>Oggetto "{0}" non trovato.</value>
+  </data>
+  <data name="UseItem_Name" xml:space="preserve">
+    <value>Usa oggetto</value>
+  </data>
+  <data name="UseItem_NoItemNameOrIDProvided" xml:space="preserve">
+    <value>Nessun nome o ID dell'oggetto specificato.</value>
+  </data>
+</root>

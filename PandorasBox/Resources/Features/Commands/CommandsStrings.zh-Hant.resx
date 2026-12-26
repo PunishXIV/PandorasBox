@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CallbackCommand_Description" xml:space="preserve">
+    <value>向你指定的任何介面視窗送出任意回呼。請謹慎使用。</value>
+  </data>
+  <data name="CallbackCommand_Name" xml:space="preserve">
+    <value>回呼</value>
+  </data>
+  <data name="InteractCommand_Description" xml:space="preserve">
+    <value>與目前的目標互動。</value>
+  </data>
+  <data name="InteractCommand_Name" xml:space="preserve">
+    <value>與目標互動</value>
+  </data>
+  <data name="ItemLinkCommand_Description" xml:space="preserve">
+    <value>與其他道具連結指令類似，但支援搜尋。</value>
+  </data>
+  <data name="ItemLinkCommand_Name" xml:space="preserve">
+    <value>道具連結</value>
+  </data>
+  <data name="LeaveDuty_CannotLeaveDuringCombat" xml:space="preserve">
+    <value>戰鬥中無法退出。</value>
+  </data>
+  <data name="LeaveDuty_Description" xml:space="preserve">
+    <value>快速退出副本。</value>
+  </data>
+  <data name="LeaveDuty_Name" xml:space="preserve">
+    <value>退出副本</value>
+  </data>
+  <data name="LeaveDuty_NotInADuty" xml:space="preserve">
+    <value>你目前不在副本中。</value>
+  </data>
+  <data name="MSQCountdown_Description" xml:space="preserve">
+    <value>在聊天視窗中顯示目前資料片還剩多少個主線任務。</value>
+  </data>
+  <data name="MSQCountdown_ExpansionBeaten" xml:space="preserve">
+    <value>恭喜通關{0}！向{1}邁進！！！</value>
+  </data>
+  <data name="MSQCountdown_Name" xml:space="preserve">
+    <value>主線任務倒數</value>
+  </data>
+  <data name="MSQCountdown_NoQuestsLeft" xml:space="preserve">
+    <value>恭喜！你已經沒有主線任務要做了……暫時！</value>
+  </data>
+  <data name="MSQCountdown_QuestsUntilCompletion" xml:space="preserve">
+    <value>你目前處於{0}，還有 {1} 個任務即可完成。</value>
+  </data>
+  <data name="MSQCountdown_QuestsUntilNextExpansion" xml:space="preserve">
+    <value>你目前處於{0}，還有 {1} 個任務即可進入{2}</value>
+  </data>
+  <data name="MSQCountdown_UnexpectedQuestCount" xml:space="preserve">
+    <value>出了點問題，你竟然還剩 {0} 個任務？不可能吧。請聯絡開發者。</value>
+  </data>
+  <data name="QuickPlateLink_ChangedGearset" xml:space="preserve">
+    <value>已變更套裝： </value>
+  </data>
+  <data name="QuickPlateLink_Description" xml:space="preserve">
+    <value>快速將多個套裝連結到一個投影模板。</value>
+  </data>
+  <data name="QuickPlateLink_InvalidJobNames" xml:space="preserve">
+    <value>職業名稱無效</value>
+  </data>
+  <data name="QuickPlateLink_InvalidPlateNumber" xml:space="preserve">
+    <value>投影模板編號無效
+用法：/pgl -j &lt;職業&gt; -n &lt;模板編號&gt;
+/pgl -r &lt;職能&gt; -n &lt;模板編號&gt;
+/pgl -g &lt;套裝名稱/編號&gt; -n &lt;模板編號&gt;</value>
+  </data>
+  <data name="QuickPlateLink_InvalidRoleArgument" xml:space="preserve">
+    <value>參數中的職能名稱無效。
+職能：{0}</value>
+  </data>
+  <data name="QuickPlateLink_InvalidRoleNames" xml:space="preserve">
+    <value>職能名稱無效
+有效的職能名稱：{0}</value>
+  </data>
+  <data name="QuickPlateLink_Name" xml:space="preserve">
+    <value>投影模板連結</value>
+  </data>
+  <data name="QuickPlateLink_NoMatchingGearsets" xml:space="preserve">
+    <value>沒有與 {0} 相符的套裝</value>
+  </data>
+  <data name="QuickPlateLink_ToUsePlate" xml:space="preserve">
+    <value>→ 投影模板 </value>
+  </data>
+  <data name="QuickPlateLink_Usage" xml:space="preserve">
+    <value>用法：/pgl -j &lt;職業&gt; -n &lt;模板編號&gt;
+/pgl -r &lt;職能&gt; -n &lt;模板編號&gt;
+/pgl -g &lt;套裝名稱/編號&gt; -n &lt;模板編號&gt;</value>
+  </data>
+  <data name="ResetEnmity_Description" xml:space="preserve">
+    <value>脫離與木人的戰鬥。可用參數為 t(arget)（目標）或 a(ll)（全部），預設為全部。</value>
+  </data>
+  <data name="ResetEnmity_Name" xml:space="preserve">
+    <value>重設仇恨</value>
+  </data>
+  <data name="TestCommand_Description" xml:space="preserve">
+    <value>這是一個測試指令。</value>
+  </data>
+  <data name="TestCommand_ExecutedWithArgument" xml:space="preserve">
+    <value>已執行測試指令，參數為 {0}。</value>
+  </data>
+  <data name="TestCommand_Name" xml:space="preserve">
+    <value>測試指令</value>
+  </data>
+  <data name="UseItem_Description" xml:space="preserve">
+    <value>使用物品欄中的道具。</value>
+  </data>
+  <data name="UseItem_ItemNotFound" xml:space="preserve">
+    <value>找不到道具「{0}」。</value>
+  </data>
+  <data name="UseItem_Name" xml:space="preserve">
+    <value>使用道具</value>
+  </data>
+  <data name="UseItem_NoItemNameOrIDProvided" xml:space="preserve">
+    <value>未提供道具名稱或 ID。</value>
+  </data>
+</root>

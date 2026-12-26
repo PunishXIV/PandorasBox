@@ -5,16 +5,17 @@ using ECommons.DalamudServices;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using Character = Dalamud.Game.ClientState.Objects.Types.ICharacter;
 using System;
+using Strings = PandorasBox.Resources.Features.Commands.CommandsStrings;
 
 namespace PandorasBox.Features.Commands;
 
 public unsafe class ResetEnmity : CommandFeature {
-    public override string Name => "Reset Enmity";
+    public override string Name => Strings.ResetEnmity_Name;
     public override string Command { get; set; } = "/presetenmity";
     public override string[] Alias => ["/pre"];
 
     public override List<string> Parameters => ["t", "a"];
-    public override string Description => "Resets combat with target dummies. Accepts arguments for t(arget) or a(ll). Defaults to all.";
+    public override string Description => Strings.ResetEnmity_Description;
     public override void DrawDebug() {
         DebugTools.Value("Target", DebugTools.Describe(Svc.Targets.Target));
         DebugTools.Check("Target is a striking dummy", Svc.Targets.Target is Character { NameId: 541 });

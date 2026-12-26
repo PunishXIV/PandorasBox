@@ -6,13 +6,14 @@ using Lumina.Excel.Sheets;
 using FFXIVClientStructs.FFXIV.Client.Game;
 using FFXIVClientStructs.FFXIV.Client.UI.Agent;
 using ECommons.Logging;
+using Strings = PandorasBox.Resources.Features.Commands.CommandsStrings;
 
 namespace PandorasBox.Features.Commands;
 
 internal class UseItem : CommandFeature {
     public override string Command { get; set; } = "/puseitem";
-    public override string Name => "Use Item";
-    public override string Description => $@"Uses an Item from your inventory.";
+    public override string Name => Strings.UseItem_Name;
+    public override string Description => Strings.UseItem_Description;
 
     public override List<string> Parameters => ["itemName"];
 
@@ -47,7 +48,7 @@ internal class UseItem : CommandFeature {
 
     protected override unsafe void OnCommand(List<string> args) {
         if (args == null || args.Count == 0) {
-            DuoLog.Error("No item name or ID provided.");
+            DuoLog.Error(Strings.UseItem_NoItemNameOrIDProvided);
             return;
         }
 
@@ -80,7 +81,7 @@ internal class UseItem : CommandFeature {
         bool keyItemValid = keyItem.RowId != 0 && !string.IsNullOrEmpty(keyItem.Name.ToString());
 
         if (!itemValid && !keyItemValid) {
-            DuoLog.Error($@"Item ""{argName}"" not found.");
+            DuoLog.Error(string.Format(Strings.UseItem_ItemNotFound, argName));
             return;
         }
 

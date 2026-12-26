@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="CallbackCommand_Description" xml:space="preserve">
+    <value>Sender valgfrie callbacks til en hvilken som helst addon. Bruk med omhu.</value>
+  </data>
+  <data name="CallbackCommand_Name" xml:space="preserve">
+    <value>Callback</value>
+  </data>
+  <data name="InteractCommand_Description" xml:space="preserve">
+    <value>Samhandler med det valgte målet ditt.</value>
+  </data>
+  <data name="InteractCommand_Name" xml:space="preserve">
+    <value>Bruk målet</value>
+  </data>
+  <data name="ItemLinkCommand_Description" xml:space="preserve">
+    <value>Som de andre kommandoene for gjenstandslenker, men med søk.</value>
+  </data>
+  <data name="ItemLinkCommand_Name" xml:space="preserve">
+    <value>Gjenstandslenke</value>
+  </data>
+  <data name="LeaveDuty_CannotLeaveDuringCombat" xml:space="preserve">
+    <value>Du kan ikke forlate under kamp.</value>
+  </data>
+  <data name="LeaveDuty_Description" xml:space="preserve">
+    <value>Forlater en duty raskt.</value>
+  </data>
+  <data name="LeaveDuty_Name" xml:space="preserve">
+    <value>Forlat duty</value>
+  </data>
+  <data name="LeaveDuty_NotInADuty" xml:space="preserve">
+    <value>Du er ikke i en duty.</value>
+  </data>
+  <data name="MSQCountdown_Description" xml:space="preserve">
+    <value>Skriver i chatten hvor mange hovedoppdrag (MSQ) du har igjen i den nåværende utvidelsen.</value>
+  </data>
+  <data name="MSQCountdown_ExpansionBeaten" xml:space="preserve">
+    <value>Gratulerer med å ha fullført {0}! Videre til {1}!!!</value>
+  </data>
+  <data name="MSQCountdown_Name" xml:space="preserve">
+    <value>MSQ-nedtelling</value>
+  </data>
+  <data name="MSQCountdown_NoQuestsLeft" xml:space="preserve">
+    <value>Gratulerer! Du har ingen flere MSQ-oppdrag å fullføre ... foreløpig!</value>
+  </data>
+  <data name="MSQCountdown_QuestsUntilCompletion" xml:space="preserve">
+    <value>Du er i {0}. Oppdrag igjen til den er fullført: {1}.</value>
+  </data>
+  <data name="MSQCountdown_QuestsUntilNextExpansion" xml:space="preserve">
+    <value>Du er i {0}. Oppdrag igjen til {2}: {1}</value>
+  </data>
+  <data name="MSQCountdown_UnexpectedQuestCount" xml:space="preserve">
+    <value>Noe er galt. Du har visst {0} oppdrag igjen? Det kan da ikke stemme. Kontakt utvikleren.</value>
+  </data>
+  <data name="QuickPlateLink_ChangedGearset" xml:space="preserve">
+    <value>Utstyrssett endret: </value>
+  </data>
+  <data name="QuickPlateLink_Description" xml:space="preserve">
+    <value>Kobler raskt flere utstyrssett til en glamour plate.</value>
+  </data>
+  <data name="QuickPlateLink_InvalidJobNames" xml:space="preserve">
+    <value>Ugyldige jobbnavn</value>
+  </data>
+  <data name="QuickPlateLink_InvalidPlateNumber" xml:space="preserve">
+    <value>Ugyldig nummer på glamour plate
+Bruk: /pgl -j &lt;jobber&gt; -n &lt;platenummer&gt;
+/pgl -r &lt;rolle&gt; -n &lt;platenummer&gt;
+/pgl -g &lt;navn/numre på utstyrssett&gt; -n &lt;platenummer&gt;</value>
+  </data>
+  <data name="QuickPlateLink_InvalidRoleArgument" xml:space="preserve">
+    <value>Ugyldig rollenavn som argument.
+Roller: {0}</value>
+  </data>
+  <data name="QuickPlateLink_InvalidRoleNames" xml:space="preserve">
+    <value>Ugyldige rollenavn
+Gyldige rollenavn: {0}</value>
+  </data>
+  <data name="QuickPlateLink_Name" xml:space="preserve">
+    <value>Koble til glamour plate</value>
+  </data>
+  <data name="QuickPlateLink_NoMatchingGearsets" xml:space="preserve">
+    <value>Fant ingen utstyrssett som passer med {0}</value>
+  </data>
+  <data name="QuickPlateLink_ToUsePlate" xml:space="preserve">
+    <value>→ plate </value>
+  </data>
+  <data name="QuickPlateLink_Usage" xml:space="preserve">
+    <value>Bruk: /pgl -j &lt;jobber&gt; -n &lt;platenummer&gt;
+/pgl -r &lt;rolle&gt; -n &lt;platenummer&gt;
+/pgl -g &lt;navn/numre på utstyrssett&gt; -n &lt;platenummer&gt;</value>
+  </data>
+  <data name="ResetEnmity_Description" xml:space="preserve">
+    <value>Avslutter kamp med treningsdukker. Godtar argumentene t(arget) for målet eller a(ll) for alle. Standard er alle.</value>
+  </data>
+  <data name="ResetEnmity_Name" xml:space="preserve">
+    <value>Nullstill enmity</value>
+  </data>
+  <data name="TestCommand_Description" xml:space="preserve">
+    <value>Dette er en testkommando.</value>
+  </data>
+  <data name="TestCommand_ExecutedWithArgument" xml:space="preserve">
+    <value>Testkommando utført med argumentet {0}.</value>
+  </data>
+  <data name="TestCommand_Name" xml:space="preserve">
+    <value>Testkommando</value>
+  </data>
+  <data name="UseItem_Description" xml:space="preserve">
+    <value>Bruker en gjenstand fra inventaret ditt.</value>
+  </data>
+  <data name="UseItem_ItemNotFound" xml:space="preserve">
+    <value>Fant ikke gjenstanden «{0}».</value>
+  </data>
+  <data name="UseItem_Name" xml:space="preserve">
+    <value>Bruk gjenstand</value>
+  </data>
+  <data name="UseItem_NoItemNameOrIDProvided" xml:space="preserve">
+    <value>Navn eller ID på gjenstanden mangler.</value>
+  </data>
+</root>
