@@ -68,20 +68,26 @@ public unsafe class TradeAllCollectibles : Feature {
 
     private void ToggleTrade() {
         if (!Trading) {
-            // Don't start a run that has nothing to do; say so instead.
-            if (!TryGetAddonByName<AtkUnitBase>("CollectablesShop", out var addon) || !addon->IsVisible) return;
-            if (GetTradeCount(addon) == 0) {
-                PrintModuleMessage(Strings.TradeAllCollectibles_NothingToTrade);
-                return;
-            }
-
-            Trading = true;
-            TryTradeAll();
+            StartTrading();
         }
         else {
             Trading = false;
             TaskManager.Abort();
         }
+    }
+
+    internal void StartTrading() {
+        if (Trading) return;
+
+        // Don't start a run that has nothing to do; say so instead.
+        if (!TryGetAddonByName<AtkUnitBase>("CollectablesShop", out var addon) || !addon->IsVisible) return;
+        if (GetTradeCount(addon) == 0) {
+            PrintModuleMessage(Strings.TradeAllCollectibles_NothingToTrade);
+            return;
+        }
+
+        Trading = true;
+        TryTradeAll();
     }
 
     // How many collectables the window's hand-in list is offering.

@@ -39,7 +39,7 @@ public unsafe class EntrustChocoboDuplicates : Feature {
         base.Enable();
     }
 
-    private void EntrustDuplicates() {
+    internal void EntrustDuplicates() {
         var inv = InventoryManager.Instance();
         var queued = 0;
         foreach (var inventory in playerInventory) {

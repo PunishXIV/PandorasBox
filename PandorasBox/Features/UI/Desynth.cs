@@ -56,7 +56,7 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
 
     private AddonButton? button;
 
-    private bool Desynthing { get; set; } = false;
+    internal bool Desynthing { get; private set; } = false;
 
     // Slots whose desynth didn't go through this run, so the loop moves on instead of retrying them forever.
     private readonly HashSet<(InventoryType, int)> failedSlots = [];
@@ -128,7 +128,7 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
             StartDesynth();
     }
 
-    private void StartDesynth() {
+    internal void StartDesynth() {
         if (Desynthing) return;
 
         failedSlots.Clear();
@@ -308,8 +308,13 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
         return gearsetItemIds.Contains(id);
     }
 
+    // Condition row 39 is the desynth event handler's; the game refuses the desynth with "unable to execute command while
+    // occupied" whenever a condition its Permission row forbids is active, not just Occupied.
+    private static bool CanDesynthNow
+        => Conditions.Instance()->HasPermission(Svc.Data.GetExcelSheet<Lumina.Excel.Sheets.Condition>().GetRow(39).Permission.RowId);
+
     private bool? DesynthItem(InventoryType inventory, int slot, uint itemId) {
-        if (Svc.Condition[ConditionFlag.Occupied]) return false;
+        if (!CanDesynthNow) return false;
         if (!TryGetAddonByName<AtkUnitBase>(SelectorAddon, out var addon)) return null;
 
         // Make sure the slot still holds the item we picked, and that it's still allowed, before handing it to the game.
@@ -328,7 +333,7 @@ public unsafe class Desynth : Feature<Desynth.Configs> {
     private const int GuaranteeNqEvent = 15;
 
     private bool? ConfirmDesynth() {
-        if (Svc.Condition[ConditionFlag.Occupied]) return false;
+        if (!CanDesynthNow) return false;
         if (!TryGetAddonByName<AtkUnitBase>("SalvageDialog", out var addon) || !addon->IsVisible) return false;
         if (Config.GuaranteeNqResults)
             ECommons.Automation.Callback.Fire(addon, false, GuaranteeNqEvent, true);

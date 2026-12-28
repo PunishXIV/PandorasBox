@@ -127,4 +127,73 @@ Valid role names: {0}</value>
   <data name="UseItem_NoItemNameOrIDProvided" xml:space="preserve">
     <value>No item name or ID provided.</value>
   </data>
+  <data name="DesynthAllCommand_Description" xml:space="preserve">
+    <value>Opens the Desynthesis window if needed and desynths everything in its list, using the Desynth All feature's settings.</value>
+  </data>
+  <data name="DesynthAllCommand_Name" xml:space="preserve">
+    <value>Desynth All</value>
+  </data>
+  <data name="ExtractAllCommand_Description" xml:space="preserve">
+    <value>Opens the Materia Extraction window if needed and extracts materia from all fully spiritbonded gear.</value>
+  </data>
+  <data name="ExtractAllCommand_Name" xml:space="preserve">
+    <value>Extract All Materia</value>
+  </data>
+  <data name="ReduceAllCommand_Description" xml:space="preserve">
+    <value>Opens the Aetherial Reduction window if needed and reduces everything in its list.</value>
+  </data>
+  <data name="ReduceAllCommand_Name" xml:space="preserve">
+    <value>Reduce All</value>
+  </data>
+  <data name="WindowRunCommand_CannotOpenWindow" xml:space="preserve">
+    <value>That window can't be opened right now.</value>
+  </data>
+  <data name="WindowRunCommand_FeatureDisabled" xml:space="preserve">
+    <value>Enable the "{0}" feature to use this command.</value>
+  </data>
+  <data name="CleanupCommand_Description" xml:space="preserve">
+    <value>Runs Extract All Materia, then Reduce All, then Desynth All, opening each window in turn. Steps whose feature is off, or that have nothing to do, are skipped.</value>
+  </data>
+  <data name="CleanupCommand_Name" xml:space="preserve">
+    <value>Inventory Cleanup</value>
+  </data>
+  <data name="EntrustDuplicatesCommand_Description" xml:space="preserve">
+    <value>Opens the saddlebag if needed and entrusts every item you also have in it.</value>
+  </data>
+  <data name="EntrustDuplicatesCommand_Name" xml:space="preserve">
+    <value>Entrust Saddlebag Duplicates</value>
+  </data>
+  <data name="OpenCoffersCommand_Description" xml:space="preserve">
+    <value>Opens every coffer-like stack in your inventory, or only those whose name contains the text given after the command.</value>
+  </data>
+  <data name="OpenCoffersCommand_Name" xml:space="preserve">
+    <value>Open Coffers</value>
+  </data>
+  <data name="OpenCoffersCommand_NothingToOpen" xml:space="preserve">
+    <value>You aren't carrying anything matching to open.</value>
+  </data>
+  <data name="RepairCommand_Description" xml:space="preserve">
+    <value>Opens the Repair window if needed and presses the game's own Repair All, confirming it.</value>
+  </data>
+  <data name="RepairCommand_Name" xml:space="preserve">
+    <value>Repair</value>
+  </data>
+  <data name="TradeCollectablesCommand_Description" xml:space="preserve">
+    <value>Trades in every collectable of the type selected in the collectables window. If no appraiser is in reach, MappingTheRealm travels to the nearest one first.</value>
+  </data>
+  <data name="TradeCollectablesCommand_Name" xml:space="preserve">
+    <value>Trade Collectables</value>
+  </data>
+  <data name="TradeCollectablesCommand_NeedsMappingTheRealm" xml:space="preserve">
+    <value>No collectables appraiser is in reach, and MappingTheRealm isn't installed or ready to travel to one.</value>
+  </data>
+  <data name="TradeCollectablesCommand_NoAppraiserInReach" xml:space="preserve">
+    <value>Arrived, but couldn't find a collectables appraiser to talk to.</value>
+  </data>
+  <data name="TradeCollectablesCommand_TravelFailed" xml:space="preserve">
+    <value>MappingTheRealm couldn't reach a collectables appraiser: {0}</value>
+  </data>
+  <data name="TradeCollectablesCommand_NoAppraiserUnlocked" xml:space="preserve">
+    <value>You haven't unlocked any collectables appraisers yet.</value>
+  </data>
 </root>

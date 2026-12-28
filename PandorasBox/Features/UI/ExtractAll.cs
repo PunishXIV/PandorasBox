@@ -127,24 +127,28 @@ public unsafe class ExtractAll : Feature {
     private bool NeedsFallbackAbort => Extracting && progressWindow?.IsShown != true;
 
     private void ToggleExtract() {
-        if (!Extracting) {
-            // Don't start a run that has nothing to do; say so instead.
-            if (!HasSpiritbondedItems()) {
-                PrintModuleMessage(Strings.ExtractAll_NothingToExtract);
-                return;
-            }
-
-            totalToExtract = CountSpiritbondedItems();
-            shownExtractedCount = 0;
-            isShowingFinished = false;
-            currentSection = 0;
-            progressWindow?.ShowProgress(0, totalToExtract, ProgressMessage);
-            Extracting = true;
-            TryExtractAll();
-        }
-        else {
+        if (!Extracting)
+            StartExtracting();
+        else
             Abort();
+    }
+
+    internal void StartExtracting() {
+        if (Extracting) return;
+
+        // Don't start a run that has nothing to do; say so instead.
+        if (!HasSpiritbondedItems()) {
+            PrintModuleMessage(Strings.ExtractAll_NothingToExtract);
+            return;
         }
+
+        totalToExtract = CountSpiritbondedItems();
+        shownExtractedCount = 0;
+        isShowingFinished = false;
+        currentSection = 0;
+        progressWindow?.ShowProgress(0, totalToExtract, ProgressMessage);
+        Extracting = true;
+        TryExtractAll();
     }
 
     private void Abort() {

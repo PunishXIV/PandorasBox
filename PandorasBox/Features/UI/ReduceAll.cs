@@ -116,25 +116,29 @@ public unsafe class ReduceAll : Feature {
     }
 
     private void ToggleReduce() {
-        if (!Reducing) {
-            // Don't start a run that has nothing to do; say so instead.
-            if (!TryGetAddonByName<AtkUnitBase>("PurifyItemSelector", out var addon)) return;
-            if (GetItemCount(addon) == 0) {
-                PrintModuleMessage(Strings.ReduceAll_NoItemsInList);
-                return;
-            }
-
-            reducedCount = 0;
-            totalToReduce = GetItemCount(addon);
-            progressWindow?.ShowProgress(0, totalToReduce, Strings.ReduceAll_AetherialReduction);
-            Reducing = true;
-            TaskManager.Enqueue(YesAlready.Lock);
-            TaskManager.Enqueue(TryReduceAll);
-            TaskManager.Enqueue(YesAlready.Unlock);
-        }
-        else {
+        if (!Reducing)
+            StartReducing();
+        else
             StopReducing();
+    }
+
+    internal void StartReducing() {
+        if (Reducing) return;
+
+        // Don't start a run that has nothing to do; say so instead.
+        if (!TryGetAddonByName<AtkUnitBase>("PurifyItemSelector", out var addon)) return;
+        if (GetItemCount(addon) == 0) {
+            PrintModuleMessage(Strings.ReduceAll_NoItemsInList);
+            return;
         }
+
+        reducedCount = 0;
+        totalToReduce = GetItemCount(addon);
+        progressWindow?.ShowProgress(0, totalToReduce, Strings.ReduceAll_AetherialReduction);
+        Reducing = true;
+        TaskManager.Enqueue(YesAlready.Lock);
+        TaskManager.Enqueue(TryReduceAll);
+        TaskManager.Enqueue(YesAlready.Unlock);
     }
 
     private void StopReducing() {

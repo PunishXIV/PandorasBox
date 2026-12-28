@@ -35,7 +35,7 @@ public class OpenAllCoffers : Feature {
     }
 
     // Stacking items that are opened from the inventory, such as coffers.
-    private static bool CanOpenAll(uint itemId) =>
+    internal static bool CanOpenAll(uint itemId) =>
         Svc.Data.GetExcelSheet<Item>().TryGetRow(itemId, out var sheetItem)
         && sheetItem.StackSize > 1
         && sheetItem.ItemAction.RowId is 388 or 367 or 2462;
@@ -46,9 +46,11 @@ public class OpenAllCoffers : Feature {
         var menuItem = new MenuItem {
             Name = OpenString
         };
-        menuItem.OnClicked += _ => TaskManager.Enqueue(() => OpenItem(ItemId));
+        menuItem.OnClicked += _ => OpenAll(ItemId);
         return menuItem;
     }
+
+    internal void OpenAll(uint itemId) => TaskManager.Enqueue(() => OpenItem(itemId));
 
     private unsafe bool? OpenItem(uint ItemId) {
         var invId = AgentModule.Instance()->GetAgentByInternalId(AgentId.Inventory)->GetAddonId();
