@@ -201,6 +201,15 @@
   <data name="MainWindow_NoCommandsMatchYourSearch" xml:space="preserve">
     <value>No commands match your search.</value>
   </data>
+  <data name="MainWindow_InstallMappingTheRealm" xml:space="preserve">
+    <value>Install MappingTheRealm</value>
+  </data>
+  <data name="MainWindow_EnableMappingTheRealm" xml:space="preserve">
+    <value>Enable MappingTheRealm</value>
+  </data>
+  <data name="MainWindow_InstallingMappingTheRealm" xml:space="preserve">
+    <value>Installing...</value>
+  </data>
   <data name="MainWindow_NoFeaturesMatchYourFilters" xml:space="preserve">
     <value>No features match your filters.</value>
   </data>

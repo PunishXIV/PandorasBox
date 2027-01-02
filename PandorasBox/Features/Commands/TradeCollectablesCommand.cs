@@ -97,7 +97,7 @@ public unsafe class TradeCollectablesCommand : WindowRunCommand<TradeAllCollecti
             return false;
         }
 
-        travel = mappingTheRealm.PathToNearestEnpcAsync(unlocked);
+        travel = mappingTheRealm.PathToNearestEnpcAsync(unlocked, options: new() { UseMount = true, UseFlight = true, UseAetherytes = true, UseAethernet = true, UseWarps = true, PreferCheapest = false, MinimumPaidTravelSavingsSeconds = 0, MinimumGilReserve = 0 });
         return true;
     }
 

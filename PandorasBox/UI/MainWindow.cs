@@ -790,6 +790,9 @@ internal class MainWindow : Window {
             ImGui.TextWrapped($"{feature.Description}");
             ImGui.PopStyleColor();
 
+            if (feature is Features.Commands.TradeCollectablesCommand)
+                DrawInstallMappingTheRealm();
+
             if (feature.Parameters.Count > 0) {
                 ImGui.PushStyleColor(ImGuiCol.Text, Theme.TextFaint);
                 ImGui.TextUnformatted(Strings.MainWindow_Parameters);
@@ -811,6 +814,28 @@ internal class MainWindow : Window {
             ImGui.PushStyleColor(ImGuiCol.Text, Theme.TextMuted);
             ImGui.TextWrapped(Strings.MainWindow_NoCommandsMatchYourSearch);
             ImGui.PopStyleColor();
+        }
+    }
+
+    private bool installingMappingTheRealm;
+
+    private void DrawInstallMappingTheRealm() {
+        var mappingTheRealm = Svc.PluginInterface.InstalledPlugins.FirstOrDefault(x => x.InternalName == "MappingTheRealm");
+        if (mappingTheRealm is { IsLoaded: true }) return;
+
+        if (mappingTheRealm != null) {
+            if (ImGui.Button(Strings.MainWindow_EnableMappingTheRealm))
+                Svc.Commands.ProcessCommand("/xlenableplugin MappingTheRealm");
+            return;
+        }
+
+        using (ImRaii.Disabled(installingMappingTheRealm)) {
+            if (ImGui.Button(installingMappingTheRealm ? Strings.MainWindow_InstallingMappingTheRealm : Strings.MainWindow_InstallMappingTheRealm)) {
+                installingMappingTheRealm = true;
+                // Same repo Pandora's Box is published on
+                ECommons.Reflection.DalamudReflector.AddPlugin("https://love.puni.sh/ment.json", "MappingTheRealm")
+                    .ContinueWith(_ => installingMappingTheRealm = false);
+            }
         }
     }
 

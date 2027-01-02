@@ -30,6 +30,18 @@
   <data name="AutoChocobo_UseWhilstInCombat" xml:space="preserve">
     <value>Use whilst in combat</value>
   </data>
+  <data name="AutoChocoboStance_Description" xml:space="preserve">
+    <value>Switches your chocobo companion's stance based on your HP: Attacker Stance while healthy, then Free Stance, then Healer Stance as your HP drops.</value>
+  </data>
+  <data name="AutoChocoboStance_FreeStanceBelowHp" xml:space="preserve">
+    <value>Use Free Stance at or below this HP (%)</value>
+  </data>
+  <data name="AutoChocoboStance_HealerStanceBelowHp" xml:space="preserve">
+    <value>Use Healer Stance at or below this HP (%)</value>
+  </data>
+  <data name="AutoChocoboStance_Name" xml:space="preserve">
+    <value>Auto-Chocobo Stance</value>
+  </data>
   <data name="AutoCollect_Description" xml:space="preserve">
     <value>When switching to FSH, ensures Collector's Glove will always be on.</value>
   </data>
